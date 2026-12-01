@@ -5,68 +5,72 @@ sidebar_position: 1
 description: Search and filter data assets and read the dataset details page in Hanas Catalog.
 ---
 
-This page shows you how to find a dataset in Hanas Catalog and read the information that comes with it: schema, description, owner, tags, terms, lineage, and quality check results. What is displayed depends on the metadata that has been [collected](metadata-ingestion.md) or declared.
+This page shows you how to find a dataset in Hanas Catalog in Hanas Data Platform and read its schema, descriptions, ownership, lineage, and quality results. Data stewards and analysts can use the details page to identify a suitable dataset before querying it.
 
 ## Requirements
 
 :::note Requirements
 
-Every signed-in user can view Hanas Catalog (viewer level). You only see the assets that the query engine, dbt, or Superset allow you to see. Permission to edit metadata requires the editor level. See [Data access control](access-control.md).
+The deployment must enable the Data Governance module. Signed-in users can search at the viewer level. Results depend on the metadata collected and your access to the assets. Editing metadata requires the editor level. See [Data access control](access-control.md).
 
 :::
 
 ## Search and filter
 
-1. Open **Data Governance** in Hanas Console. The landing page is the metadata search.
-2. Enter a keyword in the search box. Results include the names, descriptions, and metadata of assets.
-3. Use the **Type**, **Platform**, **Environment**, **Owner**, **Tag**, and **Platform Instance** filters to narrow the results. Use **Sort by** to change the ordering.
-4. Use the browse panel on the side to follow the platform and container structure.
-5. Select a result to open the details page. If you are an editor, you can add tags or terms directly in the results table.
+1. Open **Data Governance** from the Hanas Console sidebar to go to metadata search.
+2. Enter an asset name, part of a path, or a descriptive keyword in the search box.
+3. Narrow the results using filters such as **Type**, **Platform**, **Glossary Term**, **Tag**, **Owner**, or **Environment**.
+4. Open **More** if the filter row has additional entries. Use **Add filter** to find filters such as **Column Name** or **Description**.
+5. Use **Sort by** to order results by relevance or name.
+6. Select a result to open its details page.
 
-If you need to update descriptions for many assets, editors can import descriptions in bulk from a CSV file.
+Keyword search supports prefix matching on individual words, combined with AND in the text index. Search can also match the full phrase within a name or qualified path. If you know where an asset lives, use the left-hand browse panel to open its platform, instance, or container.
+
+The available list filters depend on the results and indexed metadata. An applied filter can remain visible even when the current results have no matching values for that field. Check the active filters if a familiar keyword returns fewer results than expected.
 
 :::caution Current limitations
 
-Search only returns assets that are already in Hanas Catalog. A table newly created in the query engine does not appear until a metadata ingestion run collects it.
+Results contain assets already collected in Hanas Catalog that you have permission to view. A new table appears once the catalog collects it through a full run or an event-driven refresh. See [Metadata ingestion](metadata-ingestion.md).
 
 :::
 
 ## Dataset details page
 
-The details page groups a dataset's information into tabs. The tabs shown can differ depending on the asset type and the type of metadata the source brings in.
+The available tabs and their contents depend on the asset type and on the metadata the catalog has collected.
 
 | Area | Content |
 |---|---|
-| Schema (Columns) | The list of columns, data types, descriptions, tags, and terms of each column. |
-| Documentation | A text description and related documentation links. |
-| Ownership, Tags, Terms | Owners, tags, and glossary terms attached at the dataset level. |
-| Lineage | The upstream and downstream graph. See [Lineage](lineage.md). |
-| Quality | Assertion results and run history, when the source brings in this metadata. |
-| Properties | Dataset properties provided by the source. |
+| **Columns** | Column names, data types, descriptions, tags, and terms. Select a column to open its detail panel. |
+| **View Definition** | The view definition or dbt model SQL, when the catalog has the corresponding metadata. |
+| **Documentation** | A description and related documentation links. |
+| **Lineage** | Upstream and downstream relationships. See [Lineage](lineage.md). |
+| **Properties** | Dataset properties supplied by the source. |
+| **Quality** | Assertions from the source and their result history, when available. |
+| **Runs** | Jobs that produced this dataset, when the catalog has run records. |
 
-For a view, the page also has a view definition section. A dataset produced by a pipeline or job can have additional run history.
+The right-hand panel summarizes owners, tags, terms, and related information. When the catalog can link a dbt model to its target table, the page can show metadata from both records that you have permission to view.
 
 ### Edit metadata
 
-If you have editor permission, you can:
+Editors can update the dataset description in **Documentation** and edit column descriptions in the **Columns** detail panel. You can apply tags and terms to the dataset or individual columns, assign dataset owners, and add documentation links using `http://` or `https://`.
 
-- Edit the description of the dataset and of each column.
-- Apply or remove tags, terms, and owners. See [Glossary, tags, and ownership](glossary-and-tags.md).
-- Add or remove documentation links.
+To update multiple descriptions, select **Import descriptions from CSV** on the search toolbar. The file requires the `dataset` and `description` columns. Add `column` for a column description or `platform_instance` to distinguish datasets with the same path. Review the preview and select **Save descriptions**. The catalog skips blank descriptions, overwrites changed descriptions, and blocks saving if a row has an error.
 
-Admins also have the action to delete an entity from the catalog. The system shows a preview of the deletion scope before you confirm.
+Admins can delete an entity from the catalog after reviewing the preview. The scope can include linked entities and assets within a container. The catalog blocks deletion when the scope includes assets outside the caller's view permissions.
 
 ### Assertions
 
-Hanas Catalog shows assertions and run history when the metadata source brings them in, for example dbt test results. Catalog does not run quality checks itself. If the Quality tab is empty, the dataset's source has not provided this type of metadata.
+Hanas Catalog displays collected assertions and their results, such as dbt test results. Use **Quality** to review assertion results and **Runs** to inspect the job that produced the dataset when run metadata is available.
 
 ## Troubleshooting
 
 | Symptom | Common cause | Resolution |
 |---|---|---|
-| You do not see a dataset | You lack view permission on the query engine, or it has not been collected | Check permissions; ask an admin to run metadata ingestion |
-| The edit button is hidden | You are at the viewer level | Ask an administrator to grant the editor role |
-| Lineage or assertions are empty | The source does not bring in that metadata | See [Lineage](lineage.md) |
+| A dataset is missing | The dataset has yet to be collected or falls outside your access. | Check view permissions and ask an admin to review the relevant metadata source. |
+| An edit action is missing | Your account has viewer access. | Check the Data Governance role in your current session. |
+| A filter is missing | The current results have no values for that list filter. | Review active filters and open **More** or **Add filter**. |
+| **Quality** or **Lineage** is empty | The catalog has yet to collect the corresponding metadata. | Check the ingestion report for the source. |
+| Deletion is blocked | The scope includes an asset outside your view permissions. | Review the scope in the dialog before selecting another asset. |
 
 ## Next steps
 

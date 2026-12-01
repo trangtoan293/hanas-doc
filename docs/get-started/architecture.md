@@ -2,167 +2,95 @@
 title: Kiến trúc nền tảng
 sidebar_label: Kiến trúc nền tảng
 sidebar_position: 2
-description: Các lớp của Hanas Data Platform, luồng dữ liệu end-to-end và luồng danh tính khi truy vấn chạy dưới danh nghĩa người dùng.
+description: Các lớp của Hanas Data Platform, thành phần thật của từng mô-đun, luồng dữ liệu end-to-end và luồng danh tính khi truy vấn chạy dưới danh nghĩa người dùng.
 ---
 
-import Diagram from '@site/src/components/Diagram';
-
-Trang này mô tả các lớp của Hanas Data Platform, cách dữ liệu đi từ nguồn đến người dùng cuối và cách danh tính của bạn được chuyển tiếp qua các dịch vụ. Nội dung dành cho kiến trúc sư, data engineer và quản trị viên cần hiểu ranh giới giữa các thành phần trước khi cấu hình hoặc tích hợp.
-
-<Diagram name="01-tong-quan" alt="Kiến trúc tổng thể Hanas Data Platform" />
+Hanas Data Platform kết hợp truy vấn SQL, lưu trữ lakehouse và các mô-đun xử lý, quản trị, ngữ nghĩa và phân tích. Trang này mô tả trách nhiệm của từng thành phần và danh tính mà các dịch vụ dùng khi đọc dữ liệu.
 
 ## Các lớp của nền tảng
 
-Hanas Data Platform gồm tám lớp. Mỗi lớp có trách nhiệm riêng và có thể được bật hoặc tắt độc lập theo cấu hình triển khai.
-
 | Lớp | Thành phần | Trách nhiệm |
 |---|---|---|
-| Lưu trữ | Apache Iceberg trên object storage (MinIO hoặc dịch vụ tương thích) | Lưu data file, metadata bảng và snapshot; Iceberg catalog tra cứu bảng |
-| Query / data plane | Query engine | Thực thi SQL, quản lý dataset, view, job, Reflection; cung cấp REST API, JDBC, ODBC, Arrow Flight |
-| Xử lý và biến đổi | Ingestion, dbt Studio, Pipeline, Compute (Spark) | Nạp dữ liệu vào Iceberg, phát triển model, điều phối bước xử lý, chạy Spark |
-| Quản trị | Hanas Catalog | Tìm kiếm metadata, ownership, glossary, tag, lineage |
-| Semantic / Ontology | Ontology Workspace và Ontology API | Mô hình object type, link type, metric gắn với dataset |
-| AI | Kapas | Hội thoại, agent, tool; gọi query engine, Ontology và các dịch vụ khác |
-| Trình bày | Hanas Console, Analytics (Apache Superset) | Giao diện chung, dataset BI, chart, dashboard |
-| Danh tính và bảo mật | Keycloak, User API | SSO, group, role; chuyển tiếp danh tính giữa các ứng dụng |
+| Giao diện và danh tính | Hanas Console, User API, Keycloak | Điều hướng, xác thực SSO và quản lý người dùng, group, role. |
+| Truy vấn | query engine | Truy vấn nguồn kết nối và bảng lakehouse, quản lý view, job và Reflection. |
+| Lưu trữ | Apache Iceberg, Iceberg catalog, object storage | Quản lý bảng, metadata bảng, snapshot và data file. |
+| Nạp và biến đổi | Ingestion, dbt runner, Pipeline, hanas-compute và Spark Operator | Nạp dữ liệu, chạy model, điều phối bước xử lý và chạy Spark. |
+| Quản trị và ngữ nghĩa | Hanas Catalog, Ontology API | Thu thập metadata, quản lý lineage và ánh xạ mô hình nghiệp vụ vào dữ liệu. |
+| Phân tích và AI | Apache Superset, Kapas | Xây dựng dashboard BI và hỏi đáp với các công cụ đã được cấp. |
 
 ```mermaid
-flowchart TD
-    subgraph PRES["Trình bày"]
-        CON["Hanas Console"]
-        SUP["Analytics (Superset)"]
-    end
-    subgraph AI["AI"]
-        KAP["Kapas"]
-    end
-    subgraph SEM["Semantic"]
-        ONT["Ontology API"]
-    end
-    subgraph GOV["Quản trị"]
-        CAT["Hanas Catalog"]
-    end
-    subgraph PROC["Xử lý và biến đổi"]
-        ING["Ingestion"]
-        DBT["dbt Studio"]
-        PIP["Pipeline"]
-        SPK["Compute (Spark)"]
-    end
-    subgraph QP["Query / data plane"]
-        QE["Query engine"]
-    end
-    subgraph STO["Lưu trữ"]
-        ICE[("Iceberg trên object storage")]
-    end
-    subgraph IDN["Danh tính và bảo mật"]
-        KC["Keycloak"]
-    end
-
-    CON --> QE
-    CON --> CAT
-    CON --> ONT
-    CON --> KAP
-    CON --> SUP
-    KAP --> QE
-    KAP --> ONT
-    ONT --> QE
-    SUP --> QE
-    ING --> ICE
-    DBT --> QE
-    PIP --> DBT
-    SPK --> ICE
-    QE --> ICE
-    CAT -. "metadata" .-> QE
-    KC -. "SSO, token" .-> CON
-    KC -. "SSO, token" .-> KAP
-    KC -. "SSO, token" .-> QE
+flowchart LR
+    U["Người dùng"] --> C["Hanas Console"]
+    K["Keycloak"] --> C
+    C --> Q["query engine"]
+    C -.-> I["Ingestion"]
+    C -.-> P["Pipeline"]
+    C -.-> D["dbt runner"]
+    C -.-> S["hanas-compute"]
+    Q --> R["Iceberg catalog"]
+    Q --> O["Object storage"]
+    I --> R
+    I --> O
+    D --> Q
+    S --> W["Spark Operator"]
+    W --> J["Spark driver và executor"]
+    J --> R
+    J --> O
 ```
 
-### Lưu trữ: Iceberg trên object storage
+## Phần lõi
 
-Bảng lakehouse được lưu theo định dạng Apache Iceberg trên object storage. Mỗi bảng gồm data file, metadata và snapshot, nên hỗ trợ time travel và thay đổi schema có kiểm soát. Iceberg catalog quản lý việc tra cứu bảng; đây là thành phần khác với Hanas Catalog.
+Hanas Console, User API, Keycloak và query engine tạo thành phần lõi. Helm có thể dùng dịch vụ sẵn có khi cấu hình triển khai tham chiếu đến dịch vụ đó. **Home**, **Connections** và **SQL Studio** phục vụ công việc hằng ngày. **Overview**, **Engine** và **Settings** là các khu vực quản trị.
 
-### Query / data plane
+Query engine chạy truy vấn tương tác trên các nguồn được hỗ trợ, kể cả bảng Iceberg. Bạn có thể lưu định nghĩa SQL dưới dạng view, theo dõi job và thiết lập Reflection. Các công cụ bên ngoài kết nối qua giao diện được mô tả tại [Tích hợp](../develop/index.md).
 
-Query engine là điểm thực thi SQL duy nhất cho truy vấn tương tác. Nó đọc cả nguồn đã kết nối (truy vấn trực tiếp) lẫn bảng Iceberg, lưu view, ghi lịch sử job và quản lý Reflection. Ontology, Kapas, Analytics và SQL client đều đi qua query engine khi cần đọc dữ liệu.
+Trong lakehouse, object storage giữ data file, metadata bảng và snapshot của Apache Iceberg. Iceberg catalog cho phép query engine và các engine xử lý định vị bảng và metadata của bảng. Bộ cài có tùy chọn triển khai Iceberg REST catalog. Hanas Catalog phục vụ tìm kiếm và quản trị metadata nghiệp vụ.
 
-### Xử lý và biến đổi
-
-- **Ingestion** nạp dữ liệu từ nguồn vào bảng Iceberg theo lịch, có log và checkpoint.
-- **dbt Studio** phát triển và chạy dbt project; câu lệnh SQL của model chạy trên query engine.
-- **Pipeline** điều phối nhiều bước theo dependency và lịch.
-- **Compute** chạy PySpark và notebook trên Kubernetes, đọc ghi Iceberg bằng danh tính nền tảng.
-
-### Quản trị
-
-Hanas Catalog lưu metadata thu thập từ các nguồn và phục vụ tìm kiếm, glossary, tag, ownership và lineage. Catalog mô tả tài sản dữ liệu nhưng không thực thi truy vấn.
-
-### Semantic / Ontology
-
-Ontology định nghĩa object type, property, link type và metric, rồi ánh xạ chúng vào dataset. PostgreSQL lưu định nghĩa và trạng thái Ontology; record nghiệp vụ vẫn nằm trong dữ liệu và được đọc qua query engine.
-
-### AI
-
-Kapas chạy agent theo từng người dùng. Agent gọi query engine để chạy SQL, gọi Ontology để duyệt đối tượng và tính metric, và có thể gọi dbt Studio hay Analytics tuỳ agent được cấp.
-
-### Trình bày
-
-Hanas Console là điểm vào chung. Analytics nhúng Apache Superset để tạo dataset BI, chart và dashboard trên dữ liệu đã kết nối.
-
-### Danh tính và bảo mật
-
-Keycloak cung cấp SSO, group và role. User API chuyển các thao tác quản trị user, role, group sang Keycloak và đồng bộ với query engine. Mỗi dịch vụ vẫn tự kiểm tra quyền khi nhận yêu cầu.
-
-## Luồng dữ liệu end-to-end
-
-<Diagram name="02-vong-doi-du-lieu" alt="Vòng đời dữ liệu trên Hanas" />
-
-1. **Kết nối**: bạn thêm source để truy vấn trực tiếp, hoặc cấu hình Ingestion để nạp dữ liệu vào bảng Iceberg.
-2. **Xử lý**: dbt model, Pipeline hoặc Spark biến đổi dữ liệu thô thành các lớp được chuẩn hóa.
-3. **Ngữ nghĩa**: bạn lưu SQL thành view, tạo Reflection khi cần tăng tốc, và có thể ánh xạ dataset vào object type và metric trong Ontology.
-4. **Sử dụng**: analyst truy vấn trong SQL Editor, người dùng nghiệp vụ khám phá đối tượng, đội BI dựng dashboard, và Kapas trả lời câu hỏi bằng ngôn ngữ tự nhiên.
-5. **Quản trị**: Hanas Catalog thu thập metadata để tìm kiếm, gắn glossary và xem lineage trên các bước trên.
-
-## Luồng danh tính
-
-Query chạy dưới danh nghĩa người dùng, nên quyền trên source, table và view được kiểm tra theo tài khoản của bạn thay vì một tài khoản dùng chung.
-
-```mermaid
-sequenceDiagram
-    participant U as "Người dùng"
-    participant C as "Hanas Console"
-    participant K as "Keycloak"
-    participant S as "Dịch vụ Hanas (Kapas, Ontology...)"
-    participant Q as "Query engine"
-
-    U->>K: "Đăng nhập SSO"
-    K-->>C: "Mã xác thực, token"
-    C->>Q: "Truy vấn với token của bạn"
-    U->>S: "Yêu cầu qua Console"
-    S->>K: "Token exchange (audience query engine)"
-    K-->>S: "Token cho query engine"
-    S->>Q: "SQL dưới danh nghĩa người dùng"
-    Q-->>S: "Kết quả theo quyền của người dùng"
-```
-
-1. Bạn đăng nhập qua Keycloak. Console nhận session và token để gọi query engine và các dịch vụ Hanas khác.
-2. Khi một dịch vụ như Kapas cần chạy SQL thay bạn, nó dùng token của bạn. Nếu không có sẵn token query engine, dịch vụ đổi token Keycloak của bạn sang audience của query engine bằng **token exchange** (RFC 8693).
-3. Query engine nhận token đã đổi và áp quyền của chính người dùng đó. Dịch vụ không dùng tài khoản dùng chung cho truy vấn SQL của Kapas.
+## Mô-đun tuỳ chọn
 
 :::note Điều kiện
 
-Token exchange cần cấu hình client và quyền exchange trong Keycloak, cùng External Token Provider ở query engine. Xem [Xác thực và SSO với Keycloak](../operate/identity.md).
+Danh sách mô-đun của Helm quyết định thành phần nào được triển khai hoặc kết nối với dịch vụ sẵn có. Console dùng lựa chọn này để giới hạn menu, lối tắt và các trang tương ứng. Cờ tính năng và quyền người dùng tiếp tục áp dụng trong mô-đun đã chọn.
+
+:::
+
+| Mô-đun | Thành phần và luồng thực thi |
+|---|---|
+| **Ingestion** | Ingestion service quản lý luồng, lịch, log và checkpoint. Console lấy cấu hình nguồn và lakehouse đích từ các kết nối người dùng được phép truy cập. Engine phụ thuộc loại nguồn và chế độ đồng bộ. Ví dụ, OLake hỗ trợ các nguồn database và Kafka tương thích, còn dlt xử lý nguồn REST API. OLake chạy dưới dạng tiến trình của worker hoặc Kubernetes Job, tùy cấu hình. |
+| **dbt Studio** | dbt runner quản lý project, Git và các lần chạy dbt. Model thực thi trên engine đích của kết nối, chẳng hạn query engine hoặc Spark khi project được cấu hình dùng Compute Engine. |
+| **Pipeline** | Điều phối các bước và lịch theo dependency. Helm trong cấu hình hiện tại dùng engine tích hợp với dbt runner. Mã nguồn cũng hỗ trợ dịch vụ điều phối riêng dùng Temporal khi dịch vụ đó được triển khai và Console được cấu hình để dùng. |
+| **Compute Engine** | hanas-compute tiếp nhận yêu cầu chạy và tạo tài nguyên SparkApplication. Spark Operator tạo Spark driver và executor trên Kubernetes. Compute dùng hạ tầng project của dbt runner. |
+| **Data Governance** | Hanas Catalog dùng API và ingest runner để quản lý tìm kiếm, glossary, tag, ownership và lineage từ metadata đã thu thập. |
+| **Ontology** | Ontology API phục vụ object type, link type và metric gắn với dataset. Định nghĩa và trạng thái lưu trong PostgreSQL. Graph worker là thành phần tùy chọn cho các tác vụ đồ thị. |
+| **Kapas** | Agent gọi dịch vụ theo công cụ và quyền được cấp. Bộ cài sử dụng PostgreSQL có extension vector và Redis cho Kapas. |
+| **Analytics** | Apache Superset phục vụ dataset BI, chart và dashboard trong Console. |
+
+## Luồng dữ liệu end-to-end
+
+1. Kết nối nguồn trong **Connections** để truy vấn trực tiếp hoặc dùng Ingestion nạp dữ liệu vào bảng Iceberg.
+2. Chạy dbt model hoặc Spark để chuẩn hóa dữ liệu. Dùng Pipeline khi cần điều phối các bước theo dependency.
+3. Lưu SQL thành view để tái sử dụng. Khi dùng Ontology, ánh xạ dataset vào object type hoặc metric.
+4. Đọc dữ liệu qua **SQL Studio**, ứng dụng BI hoặc agent có quyền phù hợp. Tra cứu metadata và lineage đã thu thập trong Hanas Catalog.
+
+## Luồng danh tính
+
+Khi bạn chạy SQL trong Console, query engine kiểm tra quyền trên source, table và view theo phiên của bạn. Kapas có thể dùng token query engine nhận từ Console. Khi thiếu token này và tích hợp đã được cấu hình, Kapas có thể đổi token Keycloak của bạn lấy token cho query engine.
+
+:::note Điều kiện
+
+Token exchange cần cấu hình client, quyền exchange trong Keycloak và External Token Provider tương ứng trong query engine. Xem [Xác thực và SSO với Keycloak](../operate/identity.md).
 
 :::
 
 :::caution Giới hạn hiện tại
 
-Không phải mọi tích hợp đều dùng danh tính riêng của người dùng. Ingestion và Spark truy cập storage bằng credential riêng, nên chính sách trong query engine không tự áp dụng cho các đường đọc này. Một số tích hợp metadata và dbt có thể dùng service credential tuỳ cấu hình. Khi nhúng Kapas vào ứng dụng, ứng dụng chủ phải cung cấp credential đúng hợp đồng; xem [Nhúng Kapas vào ứng dụng](../develop/kapas-embed.md).
+Spark và Ingestion có thể đọc hoặc ghi trực tiếp qua catalog và object storage bằng credential đã cấu hình. Hãy kiểm tra quyền tại những điểm truy cập đó. Khi nhúng Kapas, ứng dụng chủ phải cung cấp credential theo hợp đồng tích hợp. Xem [Nhúng Kapas vào ứng dụng](../develop/kapas-embed.md).
 
 :::
 
 ## Tiếp theo
 
-- [Khái niệm chính](concepts.md).
-- [Kiến trúc triển khai](../operate/deployment-architecture.md).
-- [Xác thực và SSO với Keycloak](../operate/identity.md).
-- [Làm quen Hanas Console](console-tour.md).
+- [Khái niệm chính](concepts.md)
+- [Kiến trúc triển khai](../operate/deployment-architecture.md)
+- [Xác thực và SSO với Keycloak](../operate/identity.md)
+- [Làm quen Hanas Console](console-tour.md)

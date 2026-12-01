@@ -8,7 +8,7 @@ slug: /
 
 Hanas Data Platform is an enterprise data platform that combines a lakehouse, SQL querying, transformation, metadata governance, Ontology, and AI. Hanas Console provides a single interface for connecting data, developing models, and using analysis results. The platform runs on Kubernetes in your organization's on-premises or private cloud infrastructure.
 
-This documentation helps you use each component, understand the data flow, and identify the requirements for your deployment. If you are new to Hanas, read the [platform introduction](get-started/introduction.md), then complete the [quickstart](get-started/quickstart.md).
+Each deployment selects the modules that serve the organization’s work. Console shows items based on the modules, feature flags, and your access. If you are new to Hanas, read the [platform introduction](get-started/introduction.md) and complete the [quickstart](get-started/quickstart.md).
 
 ## Get started by role
 
@@ -32,10 +32,10 @@ You connect sources, load data into Iceberg, develop models, and orchestrate pro
 
 ### Administration and operations
 
-You prepare infrastructure, manage identities, and keep services running according to the deployment configuration.
+You prepare infrastructure, choose modules per deployment, manage identities, and keep services running.
 
 - [Deployment architecture](operate/deployment-architecture.md): review the services and infrastructure dependencies.
-- [Install with helmfile](operate/install.md): deploy the selected components on Kubernetes.
+- [Install with helmfile](operate/install.md): deploy the selected modules on Kubernetes.
 - [Authentication and SSO](operate/identity.md): configure Keycloak and identity connections between applications.
 - [Backup and recovery](operate/backup-recovery.md): identify stateful data and the recovery order.
 
@@ -50,24 +50,24 @@ You use APIs or SQL clients to bring data and analytics into other applications.
 
 ## Product components
 
-| Component | Role | Documentation |
-|---|---|---|
-| Hanas Console | Shared interface for data, development, analysis, and administration | [Get to know Console](get-started/console-tour.md) |
-| Query Engine | SQL queries, views, jobs, and Reflections | [Query Engine](query/index.md) |
-| Ingestion | Loads data from sources into Iceberg tables; tracks schedules and checkpoints | [Ingestion](connect/ingestion.md) |
-| dbt Studio | Model development, Git management, and dbt runs and tests | [dbt Studio](transform/dbt-studio.md) |
-| Pipeline | Orchestrates processing steps by dependency, schedule, and run identity | [Pipelines](transform/pipelines.md) |
-| Compute | Runs Spark, PySpark, and notebooks on Kubernetes | [Compute](transform/compute.md) |
-| Hanas Catalog | Metadata search, ownership, glossary, tags, and lineage | [Catalog](govern/catalog.md) |
-| Ontology | Object models, relationships, and metrics bound to data | [Ontology](ontology/index.md) |
-| Kapas AI | Conversations, agents, and tools that support data exploration | [Kapas AI](kapas/index.md) |
-| Analytics / Apache Superset | Create and use BI datasets, charts, and dashboards | [Analytics](bi/superset.md) |
-| Keycloak | Identity, SSO, groups, and roles for applications | [Authentication and SSO](operate/identity.md) |
-| Apache Iceberg and object storage | Stores lakehouse tables, table metadata, and snapshots; can use MinIO | [Iceberg tables](query/iceberg-tables.md) |
+| Component | Role | Module | Documentation |
+|---|---|---|---|
+| Hanas Console | Shared interface for data, development, analysis, and administration | Core | [Get to know Console](get-started/console-tour.md) |
+| Query Engine | SQL queries, views, jobs, and Reflections | Core | [Query Engine](query/index.md) |
+| Ingestion | Loads data from sources into Iceberg tables; tracks schedules and checkpoints | `ingestion` | [Ingestion](connect/ingestion.md) |
+| dbt Studio | Model development, Git management, and dbt runs and tests | `dbt` | [dbt Studio](transform/dbt-studio.md) |
+| Pipelines | Orchestrates processing steps by dependency, schedule, and run identity | `pipeline` | [Pipelines](transform/pipelines.md) |
+| Compute Engine | Runs Spark, PySpark, and notebooks on Kubernetes | `compute` | [Compute](transform/compute.md) |
+| Hanas Catalog | Metadata search, ownership, glossary, tags, and lineage | `governance` | [Catalog](govern/catalog.md) |
+| Ontology | Object models, relationships, and metrics bound to data | `ontology` | [Ontology](ontology/index.md) |
+| Kapas AI | Conversations, agents, and tools that support data exploration | `agent` | [Kapas AI](kapas/index.md) |
+| Analytics / Apache Superset | Create and use BI datasets, charts, and dashboards | `analytics` | [Analytics](bi/superset.md) |
+| Keycloak | Identity, SSO, groups, and roles for applications | Core | [Authentication and SSO](operate/identity.md) |
+| Apache Iceberg and object storage | Stores lakehouse tables, table metadata, and snapshots; can use MinIO | Infrastructure | [Iceberg tables](query/iceberg-tables.md) |
 
 :::note Requirements
 
-Which components are enabled, which menus appear, and which actions are allowed depend on your environment configuration and your permissions. Access to Console does not mean you can use every service or read every dataset.
+Hanas Console and the query engine are core components. Modules such as Compute Engine and Ingestion must be selected for the deployment. See [when Console menus appear](get-started/console-tour.md).
 
 :::
 

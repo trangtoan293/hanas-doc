@@ -2,88 +2,96 @@
 title: Pipeline điều phối nhiều bước
 sidebar_label: Pipeline
 sidebar_position: 3
-description: Ghép các Step dbt, SQL và Python thành đồ thị phụ thuộc, đặt lịch, backfill và theo dõi từng lần chạy trong Hanas Console.
+description: Điều phối các Step Ingestion, dbt, SQL và Spark, đặt lịch và theo dõi từng lần chạy trong Hanas Console.
 ---
 
-import Diagram from '@site/src/components/Diagram';
-
-Pipeline trong Hanas Data Platform cho phép bạn ghép nhiều bước xử lý thành một đồ thị có thứ tự, chạy theo lịch hoặc chạy tay, rồi theo dõi kết quả từng bước. Trang này dành cho data engineer cần điều phối công việc vượt quá một command dbt.
-
-<Diagram name="04-pipeline-run" alt="Một lần chạy Pipeline" />
+Pipeline trong Hanas Data Platform giúp data engineer chạy nhiều bước xử lý theo thứ tự phụ thuộc trong Hanas Console. Ví dụ, bạn có thể nạp giao dịch, xây dựng mô hình dbt, rồi kiểm tra kết quả trên cùng một lịch.
 
 ## Khái niệm
 
-| Khái niệm | Ý nghĩa |
-|---|---|
-| Pipeline | Định nghĩa đồ thị có hướng không chu trình (DAG) gồm các Step và quan hệ phụ thuộc. |
-| Step | Một đơn vị công việc: dbt, SQL trên query engine, Python, Branch hoặc Pipeline con. |
-| Run | Một lần thực thi Pipeline, có trạng thái chung và kết quả từng Step. |
-| Step result | Trạng thái, thời gian, log và lỗi của một Step trong một Run. |
-| Logical date | Mốc thời gian nghiệp vụ mà Run đại diện, dùng khi backfill. |
-
-Mỗi Step chỉ chạy khi các Step phía trước thỏa quy tắc kích hoạt. Quy tắc gồm `all_success`, `all_done`, `none_failed`, `one_success`, `one_failed`. Nhờ vậy bạn có thể tạo nhánh xử lý lỗi hoặc bước dọn dẹp luôn chạy.
+Pipeline là đồ thị có hướng không chu trình (DAG). Mỗi Step là một công việc, điểm rẽ nhánh hoặc điểm trả kết quả. Mỗi run ghi lại phiên bản thực thi, danh tính chạy, trạng thái và kết quả từng Step. Logical date là mốc dữ liệu mà run đại diện, hữu ích khi xử lý bù một giai đoạn.
 
 ```mermaid
 flowchart LR
-    S["Start"] --> A["dbt: build staging"]
-    A --> B["SQL: kiểm tra đối soát"]
-    B --> C["Branch"]
-    C -->|"đạt"| D["dbt: build mart"]
-    C -->|"không đạt"| E["Python: gửi cảnh báo"]
-    D --> F["End"]
-    E --> F
+    A["Start"] --> B["Ingestion"]
+    B --> C["dbt build"]
+    C --> D["SQL (Hanas)"]
+    D --> E["Returned result"]
 ```
 
 ## Điều kiện cần
 
 :::note Điều kiện
 
-Menu **Data Pipeline** chỉ hiển thị khi quản trị viên bật dịch vụ điều phối. Engine mới cần thêm Temporal và cơ sở dữ liệu PostgreSQL của dịch vụ. Quyền theo role viewer, operator, editor và admin; mặc định các role này dùng role dbt tương ứng.
+Mô-đun Pipeline và quyền truy cập **Dev Tools** quyết định mục **Pipelines** có xuất hiện hay không. Hướng dẫn này dùng engine Temporal, cần bật engine trong Console và triển khai dịch vụ điều phối cùng Temporal, PostgreSQL. Bộ Helm hiện tại cài engine legacy qua dịch vụ dbt. Khi chỉ có engine legacy, **Pipelines** mở canvas gắn với project dbt hoặc Compute.
+
+Bạn cần vai trò editor để tạo Pipeline. Chủ sở hữu hoặc quản trị viên Pipeline sửa định nghĩa, lịch, thông báo và danh tính chạy. Xem [Chia sẻ và thông báo](../govern/sharing.md) để cấp quyền xem, chạy hoặc nhận quyền sở hữu.
 
 :::
 
-Run được thực thi dưới danh tính chủ Pipeline hoặc một service account (quản lý bằng nút **Service accounts** trên trang Pipelines). Khi Step truy cập query engine hoặc dbt, danh tính này cần có quyền dữ liệu tương ứng.
-
 ## Tạo và chạy Pipeline
 
-1. Mở menu **Data Pipeline**. Trang **Pipelines** có hai tab: **Pipelines** và **Runs**.
-2. Chọn **Create pipeline** và đặt tên mô tả mục đích.
-3. Trên canvas, thêm các Step từ palette và nối chúng theo thứ tự phụ thuộc.
-4. Chọn từng Step để nhập cấu hình: project và selector cho dbt, câu lệnh cho SQL, file cho Python.
-5. Đặt quy tắc kích hoạt, retry và timeout cho Step khi cần.
-6. Lưu Pipeline. Hệ thống kiểm tra đồ thị trước khi chấp nhận.
-7. Chọn **Run now**, theo dõi trạng thái trên canvas và mở chi tiết Run để đọc log từng Step.
+1. Trong **Dev Tools** → **Pipelines**, chọn **Create pipeline**.
+2. Đặt tên rồi chọn **Create**.
+3. Mở **Tasks** → **Task graph** và chọn **Add task**. Khi thêm bước xử lý, Console nối bước đó sau Step đang chọn hoặc sau **Start** nếu bạn chưa chọn Step.
+4. Chọn từng Step để nhập cấu hình và kiểm tra **Depends on**. Dùng **Advanced canvas** nếu bạn cần bố trí và nối các Step trực tiếp.
+5. Mở **Checks** và xử lý các lỗi cấu hình.
+6. Chọn **Save** để lưu bản nháp.
+7. Chọn **Publish** để đưa bản nháp vào sử dụng.
+8. Chọn **Run now**, rồi mở run trong **Runs** để theo dõi kết quả.
 
-Canvas có thể chứa các ghi chú trình bày; những phần tử này không thực thi công việc dữ liệu.
+**Run now**, lịch và backfill dùng phiên bản đã publish. Để thử bản nháp đã lưu, chủ sở hữu hoặc quản trị viên có thể chọn **Run the draft** từ menu cạnh **Run now**. Với Step có nút **Test this task**, bạn có thể chạy riêng Step bằng cấu hình đang sửa cùng tham số mẫu từ **Start**. Lần thử thiếu kết quả từ các Step trước và vẫn thực hiện các thao tác ghi dữ liệu.
 
-## Lịch và backfill
+| Step | Cấu hình chính |
+|---|---|
+| **Ingestion** | Chọn luồng trong **Ingestion flow**. Step khởi chạy luồng và chờ kết quả. Step sau có thể dùng `rows_written`. |
+| **dbt** | Chọn project, command, target và selector phù hợp. Step mới chọn bản đã commit theo mặc định. Xem [Chạy và lập lịch dbt](dbt-runs.md) để biết cách chọn mã chạy. |
+| **SQL (Hanas)** / **SQL loop** | Nhập câu lệnh SQL, hoặc nhập truy vấn lấy danh sách và câu lệnh xử lý từng phần tử. |
+| **Python** | Chọn project và cấu hình mã hoặc tệp Python. |
+| **Spark** | Chọn project Compute và chạy pipeline của project hoặc một tệp `.py`. Có thể truyền tham số và dùng đầu ra như `total_rows` ở Step sau. |
+| **Run pipeline** | Chọn Pipeline con cần chạy. |
+| **If/else condition** | Đặt tên các nhánh và cấu hình điều kiện dựa trên kết quả các Step trước. |
 
-Bạn có thể gắn lịch cron cho Pipeline cùng múi giờ riêng. Mỗi Run theo lịch mang một logical date. Khi cần xử lý lại giai đoạn trước, dùng backfill để xem trước danh sách Run sẽ tạo, rồi xác nhận chạy.
+:::note Điều kiện
 
-Rerun một Run đã có kết quả cho phép tái sử dụng các Step đã thành công và chỉ chạy lại phần cần thiết. Hãy kiểm tra tính idempotent của từng Step trước khi chạy lại; Pipeline không hoàn nguyên dữ liệu đã ghi.
+Step **dbt** và **Python** cần mô-đun dbt Studio. Step **Ingestion** cần mô-đun Ingestion và luồng thuộc chủ Pipeline. Để thêm **Spark**, bạn cần mô-đun Compute và quyền chạy Compute. Khi thực thi Step, chủ Pipeline cần quyền chạy Compute và mức **Can edit** trên project. Step Spark mặc định dùng đích production. Xem [Compute](compute.md).
 
-## Theo dõi Run
+:::
 
-Tab **Runs** liệt kê các Run theo Pipeline hoặc toàn workspace. Chi tiết Run hiển thị đồ thị với trạng thái từng Step, thời gian bắt đầu, kết thúc và thông báo lỗi. Bạn có thể hủy Run đang chạy; Step đang thực thi nhận tín hiệu hủy.
+## Nhánh, retry và chạy lại
 
-Cài đặt thông báo cho phép gửi email hoặc webhook khi Run lỗi, tùy cấu hình bản triển khai. Lịch sử thông báo được lưu để đối chiếu.
+Trong **Run if**, chọn cách đánh giá các phụ thuộc. **All dependencies succeeded** là mặc định cho Step xử lý mới. Dùng **None failed, at least one succeeded** khi hợp nhất các nhánh điều kiện, **All done (any outcome)** cho bước dọn dẹp, hoặc **At least one failed** để xử lý lỗi. Step nối trực tiếp vào nhánh điều kiện không được chọn sẽ bị bỏ qua. **If/else condition** chọn nhánh khớp đầu tiên. Đặt `ELSE` cuối danh sách để xử lý trường hợp không có điều kiện nào khớp.
 
-## Engine Temporal và legacy
+Trong **Retries & timeout**, bật **Retry on failure** cho lỗi có thể phục hồi. **Max attempts (incl. the first)** tính cả lần thử đầu. Bạn có thể đặt khoảng chờ, hệ số backoff và timeout mỗi lần thử. Engine kết thúc Step khi vượt timeout hoặc gặp lỗi vĩnh viễn. Nhánh **on failure** chỉ được xét khi Step đã kết thúc với lỗi sau các lần thử áp dụng.
 
-Hai engine có thể cùng tồn tại trên một bản triển khai.
+Trong **Runs**, mở run để xem trạng thái, đầu ra và log theo từng lần thử. **Re-run** tạo run mới và tái sử dụng kết quả thành công khi cấu hình Step cùng các phụ thuộc đủ điều kiện giữ lại. **Rerun from here** buộc Step đã chọn và các Step phía sau chạy lại. Hãy kiểm tra thao tác ghi có thể chạy lặp an toàn trước khi thử lại hoặc backfill.
 
-| | Engine mới (Temporal) | Engine legacy |
-|---|---|---|
-| Phạm vi | Pipeline độc lập; mỗi Step mang project riêng. | Pipeline gắn với một project dbt. |
-| Step | dbt, SQL, Python, Branch, Pipeline con. | dbt, SQL, Branch và Step Compute. |
-| Lịch, backfill | Có lịch, múi giờ, logical date, backfill. | Theo khả năng của engine legacy. |
-| Cập nhật trạng thái | Giao diện hỏi lại định kỳ. | Có log trực tiếp. |
+## Lịch và thông báo
 
-Engine mặc định phụ thuộc cấu hình triển khai; giao diện cho phép chọn engine cho từng Pipeline.
+1. Mở **Tasks** và bật **Schedule & notifications** nếu bảng bên cạnh đang ẩn.
+2. Trong **Schedule & triggers**, chọn **Add schedule** hoặc **Edit**.
+3. Chọn tần suất hoặc nhập biểu thức cron. Đặt khoảng ngày và cách xử lý khi run trước còn chạy nếu cần.
+4. Chọn **Save**.
+5. Kiểm tra múi giờ và thời điểm chạy tiếp theo trong phần tóm tắt. Trình sửa lịch của Console lưu lịch theo múi giờ mặc định của engine.
+6. Trong **Notifications**, chọn **Add recipient** hoặc **Edit** để đặt người nhận và sự kiện. Xem [Chia sẻ và thông báo](../govern/sharing.md) để cấu hình email, Teams hoặc webhook.
+
+**Backfill** cho phép xem trước các mốc theo lịch trong một khoảng thời gian rồi xác nhận chạy bù. Pipeline cần có lịch cron và bản đã publish. Nếu **Start** có đầu vào bắt buộc, hãy đặt giá trị mặc định để lịch chạy được.
+
+**Schedule with a Pipeline** trong phần lịch của Ingestion, dbt Studio và Compute mở danh sách **Pipelines**. Bạn tạo và cấu hình Pipeline tại đó. Thao tác mở liên kết giữ nguyên cài đặt lịch riêng. Khi chuyển hẳn việc nạp sang Pipeline, đặt lịch của luồng về **Manual only** để tránh hai lượt chạy trùng nhau.
+
+## Danh tính chạy và service account
+
+**Details** → **Runs as** mặc định là **Pipeline owner**. Chạy tay và chạy theo lịch dùng danh tính này, kể cả khi người bấm chạy là người được chia sẻ quyền. Khi danh tính thay đổi, run đang chạy giữ danh tính đã ghi lúc khởi chạy.
+
+:::note Điều kiện
+
+Quản trị viên đăng ký và kiểm tra Keycloak client trong **Pipelines** → **Service accounts**, rồi chỉ định editor được dùng tài khoản đó. Dịch vụ điều phối cần khóa mã hoá để lưu client secret. Chủ Pipeline hoặc quản trị viên chọn tài khoản được phép dùng trong **Runs as**. Cấp cho tài khoản quyền trên project dbt và dữ liệu mà các Step cần.
+
+:::
 
 :::caution Giới hạn hiện tại
 
-Với engine mới: chưa có log realtime, giao diện cập nhật bằng cách hỏi lại định kỳ; chưa có thao tác chạy riêng một Step; bộ kiểm tra định nghĩa chưa đầy đủ bằng engine legacy; Step Spark/Compute chưa được hỗ trợ chính thức trên engine này, nên dùng engine legacy nếu cần Step Compute. Loại Step chưa có executor sẽ báo lỗi khi chạy.
+Step Ingestion và Spark cần **Runs as** là **Pipeline owner**. Với hai loại Step này, engine từ chối cấu hình chạy bằng service account.
 
 :::
 
@@ -91,14 +99,15 @@ Với engine mới: chưa có log realtime, giao diện cập nhật bằng các
 
 | Hiện tượng | Cách xử lý |
 |---|---|
-| Không thấy menu Data Pipeline | Nhờ quản trị viên kiểm tra dịch vụ điều phối đã được bật. |
-| Step bị bỏ qua | Kiểm tra quy tắc kích hoạt và trạng thái các Step phía trước. |
-| Step SQL hoặc dbt bị từ chối | Kiểm tra quyền dữ liệu của chủ Pipeline hoặc service account. |
-| Run theo lịch chạy sai giờ | Kiểm tra múi giờ của lịch; lịch dbt riêng tính theo UTC. |
-| Trạng thái chậm cập nhật | Engine mới hỏi lại định kỳ; làm mới trang hoặc chờ chu kỳ kế tiếp. |
+| Mục **Pipelines** mở canvas cũ | Kiểm tra bản triển khai đã bật engine Temporal và cấu hình dịch vụ điều phối cho Console. |
+| Luồng nạp đang tạm dừng hoặc có run hoạt động | Mở luồng để bật lại hoặc kiểm tra lịch riêng và run hiện tại. |
+| Không chọn được **Spark** hoặc Step Spark bị từ chối | Kiểm tra vai trò Compute, quyền trên project và danh tính trong **Runs as**. |
+| Run theo lịch dùng cấu hình cũ | Kiểm tra bản đã publish trong **Versions**. |
+| Step bị bỏ qua | Kiểm tra kết quả nhánh và quy tắc **Run if** của Step. |
 
 ## Tiếp theo
 
-- [Chạy và lập lịch dbt](dbt-runs.md).
-- [Compute: Spark và notebook](compute.md).
-- [Chuẩn mô hình hóa](modeling-standards.md).
+- [Chia sẻ và thông báo](../govern/sharing.md)
+- [Lịch chạy Ingestion](../connect/ingestion-schedules.md)
+- [Chạy và lập lịch dbt](dbt-runs.md)
+- [Compute](compute.md)

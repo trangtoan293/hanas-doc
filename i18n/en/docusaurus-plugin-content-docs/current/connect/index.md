@@ -2,46 +2,47 @@
 title: Connect data
 sidebar_label: Connect data
 sidebar_position: 0
-description: Two ways to bring data into Hanas Data Platform - query external sources in place or ingest into the Iceberg lakehouse - and the matching guides.
+description: Connect sources for direct queries, upload files through SQL Studio, or ingest data into the Iceberg lakehouse.
 ---
 
-This section shows you how to bring data into **Hanas Data Platform**: connect sources to query in place, upload files, or ingest data from operational systems into the lakehouse. It is intended for data engineers and data administrators.
+This section shows data engineers and data administrators how to bring data into **Hanas Data Platform** from **Hanas Console**.
 
-## Two ways to bring data into the platform
-
-Hanas has two separate paths for two different needs.
-
-| Criterion | Query in place (federation) | Ingest into the lakehouse (Ingestion) |
+| Approach | Where the data lives | When to use it |
 |---|---|---|
-| Where the data lives | Stays in the source system | Copied into Iceberg tables |
-| How you do it | Add a source in Connections, query with SQL | Create a connection, a destination, and an ingestion flow |
-| Data freshness | Read directly at query time | On a schedule or on change (CDC) |
-| Load on the source system | Every query reads from the source | Increases only while an ingestion run executes |
-| Best when | Quick exploration, reconciliation, data that rarely changes | Repeated analysis, history retention, offloading operational systems |
+| Direct query | Data stays in the source system. The query engine caches metadata for queries. | Explore data or compare results with the source system. |
+| File upload | The file and its dataset are stored in your home space. | Query a local file, such as reference data for a one-off analysis. |
+| Lakehouse ingestion | An ingestion flow writes data to Apache Iceberg tables. | Run recurring analytics, retain change history, or move most queries to the lakehouse. |
 
 ```mermaid
 flowchart LR
-  A["Object storage, lakehouse catalog"] -->|"Add source"| Q["Query engine"]
-  B["Databases, Kafka, REST API"] -->|"Ingestion flow"| I["Ingestion"]
-  I --> L["Iceberg tables in the lakehouse"]
-  L --> Q
-  U["Uploaded files"] --> Q
-  Q --> S["SQL Editor, views, Reflections"]
+  C["Connections"] -->|"Direct query"| Q["Query engine"]
+  C -->|"Compatible source and destination catalog"| I["Ingestion"]
+  A["Kafka or REST API connection"] --> I
+  I --> T["Iceberg tables"]
+  T --> Q
+  U["File in home space"] --> Q
+  Q --> S["SQL Studio"]
 ```
 
-The two approaches complement each other: data ingested into the lakehouse is also queried through the query engine like any other source. You typically explore data with federation, then switch to ingestion when you need stable, fast data.
+For a compatible database table, select **Load into Lakehouse** from the details panel to open the wizard with the source and table selected. The destination updates with each run's results, including when the flow reads changes through CDC.
+
+:::note Requirements
+
+The deployment must enable the Ingestion module to show **Ingestion Flows** and **Load into Lakehouse** for compatible tables. File uploads depend on the query engine configuration.
+
+:::
 
 ## Pages in this section
 
-| Page | Contents |
+| Page | What it covers |
 |---|---|
-| [Query data sources in place](./data-sources.md) | Connector groups, steps to add a source, metadata refresh options, formatting files as datasets. |
-| [Upload files](./file-upload.md) | Upload files from the DATA tree in SQL Editor and choose a format. |
-| [Ingest data into the lakehouse (Ingestion)](./ingestion.md) | Concepts, ingestion engines, the flow-creation wizard, data type mapping, limitations. |
-| [Schedules, checkpoints, and reruns](./ingestion-schedules.md) | Schedules, checkpoints, reruns, run monitoring, and error handling. |
+| [Direct query data sources](./data-sources.md) | Add a source, configure metadata, format files, and preview tables. |
+| [Upload files](./file-upload.md) | Save a local file as a dataset in your home space from **SQL Studio**. |
+| [Ingest data into the lakehouse](./ingestion.md) | Choose an engine, check the source and destination, configure tables, and share flows. |
+| [Schedules, checkpoints, and reruns](./ingestion-schedules.md) | Set schedules, monitor watermarks, read logs, and recover from failed runs. |
 
 ## Next steps
 
-- Query the data you just connected in [SQL Editor](../query/sql-studio.md).
-- Speed up queries on external sources with [Reflections](../query/acceleration.md).
-- Collect metadata to search data assets: [Metadata ingestion](../govern/metadata-ingestion.md).
+- [SQL Studio](../query/sql-studio.md)
+- [Reflection](../query/acceleration.md)
+- [Metadata ingestion](../govern/metadata-ingestion.md)

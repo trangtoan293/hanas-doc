@@ -2,77 +2,192 @@
 title: Tham chiếu cấu hình
 sidebar_label: Cấu hình
 sidebar_position: 4
-description: Feature flag, tham số vận hành chính và danh sách tên khoá secret của bộ cài Hanas Data Platform.
+description: Mô-đun, feature hạ tầng, tham số vận hành chính và danh sách tên khoá secret của bộ cài Hanas Data Platform.
 ---
 
-Trang này là tham chiếu cho các khoá cấu hình mà người vận hành thường chỉnh. Giá trị là cấu hình mẫu của bộ cài, không phải khuyến nghị production. Trang chỉ liệt kê tên khoá secret, không có giá trị.
+Trang này mô tả các khoá cấu hình của bộ cài Hanas Data Platform. Các giá trị mẫu lấy từ cấu hình bộ cài.
 
 ## Nguồn cấu hình
 
-Helmfile nạp ba file theo thứ tự: `images.yaml` (image và digest), file cấu hình môi trường, rồi `secrets.yaml`. URL nội bộ và public được suy ra từ `hosts`, `scheme` và tên release; chỉ ghi đè qua `urls.*` khi cần.
+Môi trường `default` nạp lần lượt `environments/images.yaml`, `environments/local.yaml` và `environments/secrets.yaml`. Môi trường `deployment` nạp hai file đầu, sau đó nạp file cấu hình và file secret riêng của bản triển khai. Lớp sau ghi đè lớp trước.
 
-## Feature flag
+URL nội bộ và public được suy ra từ `hosts`, `scheme`, tên release và namespace; chỉ ghi đè qua `urls.*` khi cần. Cách suy ra này giữ hai lớp URL khớp nhau khi bạn đổi namespace.
+
+## Mô-đun
+
+`modules` là danh sách quyết định cả release được cài lẫn menu của Console. Danh sách hợp lệ: `governance`, `ontology`, `agent`, `analytics`, `ingestion`, `pipeline`, `dbt`, `compute`. Danh sách rỗng nghĩa là chỉ phần lõi.
+
+| Id | Release được cài | Ghi chú |
+|---|---|---|
+| `governance` | Hanas Catalog, PostgreSQL | Cần secret `hanasCatalog.*`. |
+| `ontology` | Ontology API, graph-worker, PostgreSQL, Redis | Cần embedding 1024 chiều. |
+| `agent` | Kapas, PostgreSQL, Redis | Cần PostgreSQL, Redis, JWT và credential. |
+| `analytics` | Superset, PostgreSQL, Redis, Job PAT | Superset tự cài cần query engine tự cài. |
+| `dbt` | dbt runner, PostgreSQL, Redis | Console nhận URL dbt; Hanas Catalog nhận URL dbt nếu bật. |
+| `pipeline` | dbt runner | Helm chưa cài orchestration service; dùng engine cũ trong dbt runner. |
+| `compute` | dbt runner, container Compute, Spark Operator và namespace cho Spark | Tự bật dbt runner; cần image Spark và image Compute. |
+| `ingestion` | Ingestion service, PostgreSQL | Cần image, khoá mã hoá và mật khẩu database. |
+
+Khi có `modules`, helmfile tính lại các công tắc mô-đun tương ứng trong `features`. Ba feature hạ tầng trong bảng bên dưới vẫn dùng giá trị đã khai.
+
+Nếu không có `modules`, helmfile suy ra các mô-đun Hanas Console từ `features`. `modules: []` giữ giao diện phần lõi.
+
+:::caution Giới hạn hiện tại
+
+Bộ cài không triển khai orchestration service và Temporal. Pipeline đi kèm dbt runner hoạt động trong project dbt Studio hoặc Compute. Khi chọn `pipeline`, hãy chọn ít nhất một trong hai mô-đun đó để dùng engine đi kèm.
+
+:::
+
+## Feature hạ tầng
+
+Feature hạ tầng nằm ngoài khái niệm mô-đun và luôn khai trong `features`.
 
 | Khoá | Mẫu | Tác động và điều kiện |
 |---|---|---|
-| `superset` | `true` | Bật Apache Superset và Job cấp PAT. Cần secret Superset và client secret tương ứng. |
-| `kapas` | `true` | Bật Kapas. Ontology nhận URL chat nội bộ. Cần PostgreSQL, Redis, JWT và các credential được bộ kiểm tra yêu cầu. |
-| `dbtRunner` | `true` | Bật dbt runner. Console nhận URL dbt; Hanas Catalog nhận URL dbt nếu bật. |
-| `minio` | `true` | Tạo MinIO trong cluster. Khi tắt, bạn phải trỏ `externalS3` tới object storage ngoài. |
-| `hanasCatalog` | `false` | Bật API, runner và PostgreSQL của Hanas Catalog. Cần image, khoá mã hoá và mật khẩu database. |
-| `ingestion` | `false` | Bật Ingestion, PostgreSQL và thư mục làm việc bền vững. Cần image, khoá mã hoá và mật khẩu database. |
-| `compute` | `false` | Cần `dbtRunner`. Bật RBAC, quota, admission policy và Spark Operator; cần image Spark. |
+| `minio` | `true` | Cài MinIO khi tự cài query engine. Nếu tắt MinIO trong cấu hình này, khai object storage ngoài. |
+| Iceberg catalog | Tắt | Cài catalog và PostgreSQL riêng. Job bootstrap đăng ký source trong query engine tự cài. |
+| `apisixRoutes` | `false` | Bật Job tạo upstream và route APISIX. Cần `apisix.adminUrl` và `apisix.adminKey`. |
 
-Tắt feature là thay đổi vòng đời release: lần apply sau có thể gỡ release. Đây không phải thao tác ẩn menu. Kiểm tra diff, chính sách giữ PVC và backup trước khi tắt.
+Tên khoá YAML của các feature hạ tầng:
+
+```yaml
+features:
+  minio: true
+  polaris: false
+  apisixRoutes: false
+```
+
+Trước khi tắt một feature, kiểm tra danh sách release sẽ bị gỡ, chính sách giữ PVC và bản sao lưu.
+
+## Dùng hệ thống có sẵn
+
+Khối `existing` cho phép thay một dịch vụ bằng hệ thống đang chạy thay vì cài mới. Dịch vụ khai ở đây không được triển khai; Console và các dịch vụ tự cài trỏ sang URL đó. Mô-đun vẫn phải có trong `modules` để Console hiện menu.
+
+| Khoá | Dạng URL | Ghi chú |
+|---|---|---|
+| `keycloak` | Gốc Keycloak | Realm phải có sẵn. Seed tuỳ chọn dùng `keycloakSeed.existingRealm.enabled`. |
+| Query engine và client đăng nhập | Gốc query engine và ID client | Dùng client public PKCE. Audience đầu tiên của token phải khớp cấu hình External Token Provider. |
+| `userApi` | Gốc phục vụ `/user-api/` | Proxy Console giữ tiền tố. |
+| `catalog` | Gốc phục vụ `/catalog-api/` | Proxy Console giữ tiền tố. Cần `governance`. |
+| `ontology` | Gốc API Ontology | Thay `/ontology-api`. |
+| `kapas` | Gốc Kapas có `/api` | Cần mô-đun `agent`. |
+| `superset` | Gốc Superset | Dùng cho cả trình duyệt và server. |
+| `dbtRunner` | Base URL dbt runner | Với dịch vụ sau Console, dùng URL kết thúc bằng `/dbt-runner`. |
+| `compute` | Base URL có endpoint `/compute/` và `/sse/compute-runs/` | Với dịch vụ sau Console, dùng URL kết thúc bằng `/compute-api`. |
+| `ingestion` | Base URL Ingestion | Với dịch vụ sau Console, dùng URL kết thúc bằng `/ingest-api`. |
+
+Ví dụ khai query engine và client đăng nhập đã tạo trong Keycloak:
+
+```yaml
+existing:
+  dremio: https://query.example.com
+  dremioLoginClient: console-query-login
+```
+
+Nếu dùng query engine có sẵn, hãy tắt Iceberg catalog do bộ cài quản lý và dùng Superset có sẵn hoặc bỏ `analytics`. Job bootstrap catalog và Job cấp PAT cho Superset dựa vào query engine tự cài.
+
+Nếu bật `compute` với dbt runner có sẵn, phải khai thêm `existing.compute`. Bạn có thể chỉ triển khai workload UI của Console bằng cách dùng lại dịch vụ lõi và các dịch vụ của mô-đun đã chọn. Cấu hình gateway và xác thực cho các dịch vụ có sẵn theo [Xác thực và SSO](identity.md).
 
 ## Tham số vận hành chính
 
 | Nhóm | Mẫu | Ý nghĩa |
 |---|---|---|
-| `scheme`, `hosts.*`, `gatewayIP` | HTTP, host theo môi trường | Issuer public, redirect, URL cho trình duyệt và hostAliases của pod. |
+| `scheme`, `hosts.*`, `gatewayIP` | `http`, host theo môi trường | Quyết định issuer public, redirect, URL trình duyệt và hostAliases. |
+| `edge.node`, `edge.port` | Chưa khai trong cấu hình mặc định | Bật nginx gateway khi có khối `edge`; mặc định cổng 80 nếu không khai cổng. |
+| `apisix.adminUrl`, `apisix.idPrefix` | Theo site, tiền tố mặc định rỗng | Admin API và tiền tố ID dùng khi Job tạo route. |
 | `realm` | `data-platform` | Một realm Keycloak dùng chung cho cả nền tảng. |
 | `clients.*` | Xem [Xác thực và SSO](identity.md) | Client ID cho từng ứng dụng. Client của Kapas phân biệt hoa thường. |
+| `rbacClients.*` | Theo `clients.*` | Chọn client chứa role cho query engine, Superset và Kapas. |
 | `urls.*` | Rỗng | Dùng URL suy ra. Không đặt DNS nội bộ của Service vào URL dành cho trình duyệt. |
 | `storageClass` | `longhorn` | Phải tồn tại trước khi cài. |
-| `externalS3.*` | MinIO trong cluster | Endpoint, bucket và path của object storage cho query engine. Phải đồng bộ với dữ liệu hiện có. |
+| `externalS3.*` | Endpoint MinIO trong cấu hình mặc định | Khai kết nối object storage. Bucket của Iceberg catalog được cấu hình riêng. |
 | `minio.size` | `10Gi` | Dung lượng nhỏ để kiểm bộ cài; tăng khi dùng dữ liệu thật. |
+| `imageRegistry` | Rỗng | Registry nội bộ cho cài offline. Phải là host thật, không kèm scheme. |
+| `mirrors.pipIndexUrl`, `mirrors.dbtPackageHubUrl` | Rỗng | Mirror package cho code người dùng trong dbt và Kapas. |
 | `keycloakSeed.enabled` | `true` | Tắt khi cài mới sẽ làm mất bước seed realm mà query engine cần. |
-| `keycloakSeed.groupsClaim` | `true` | Thêm mapper claim `groups` (đường dẫn đầy đủ); Ingestion dùng làm team. |
-| `keycloakSeed.translations.enabled` | `true` | Import bản dịch vi/en vào realm; khoá có trong file sẽ ghi đè chỉnh tay mỗi lần Job chạy lại. |
+| `keycloakSeed.existingRealm.enabled` | `false` | Chạy seed ở chế độ chỉ tạo client và role trên realm có sẵn. |
+| `keycloakSeed.groupsClaim` | `true` | Thêm mapper claim `groups` (đường dẫn đầy đủ); dùng khi chia sẻ luồng nạp cho group. |
+| `keycloakSeed.translations.enabled` | `true` | Nạp bản dịch vi/en vào Realm Localization; khoá có trong file ghi đè phần chỉnh tay mỗi lần Job chạy lại. |
 | `keycloakSeed.compositeAdmin.skipClients` | rỗng | Mặc định gom mọi client role vào realm role `admin`; đây không phải thiết lập least privilege. |
 | `dbtRunner.maxConcurrentRuns` | `10` | Giới hạn số run dbt đồng thời. |
+| `dbtRunner.backup` | `enabled: true`, `30 2 * * *`, giữ 14 ngày | CronJob `pg_dumpall` database dbt và Compute, lưu trên PVC `4Gi`. |
+| `dbtRunner.logLevel` | `DEBUG` | Mức log của dbt runner. |
+| `compute.admissionPolicies` | `true` | Cần Kubernetes 1.30; đặt `false` trên cụm cũ hơn. |
+| `compute.env` | Rỗng | Biến môi trường bổ sung cho container Compute. Chart cấp ServiceAccount trong cụm. |
 | `hanasCatalog.maxConcurrentRuns` | `4` | Số run đồng thời của runner Hanas Catalog. |
+| `hanasCatalog.workerEnabledTypes` | Bốn loại nguồn trong cấu hình mẫu | Chọn các loại nguồn runner xử lý. |
 | `hanasCatalog.dbtStudioClientId` | rỗng | Cần khi Hanas Catalog chạy nguồn dbt theo lịch. |
 | `ingestion.workerThreads` | `2` | Số worker trong pod Ingestion. |
+| `ingestion.dltBucketUrl` | `s3://warehouse/lake` | Storage root mặc định của engine dlt. |
 | `ontology.allowDestructiveMigrations` | `false` | Chỉ áp dụng cho migration được ứng dụng đánh dấu; không bảo đảm chặn mọi lệnh xoá. |
+| `ontology.embeddings.baseUrl`, `.model` | OpenRouter, bge-m3 | Endpoint embedding 1024 chiều; giá trị admin lưu trên UI thắng giá trị này. |
 | Ontology `api.workers` | `4` | Ảnh hưởng số kết nối database và bộ nhớ. |
+| Iceberg catalog | Xem ví dụ YAML bên dưới | Giao diện quản trị mặc định tắt. Khi bật, cung cấp hostname, image và cấu hình SSO. |
+| `kapas.defaultModel` | rỗng | Provider, model và base URL đặt sẵn khi cài. Chỉ áp dụng khi chưa có model active. |
+| `kapas.externalServices.*` | Theo môi trường | Thay các endpoint dịch vụ tri thức, skill, TTS và STT bằng endpoint của site. |
 | Kapas web | 1 replica, PVC RWO | Có shared state; không tăng replica tuỳ ý. |
 | Kapas mode, cookie secure, xác nhận TLS | `development`, `false`, `false` | Phải đổi đồng bộ khi chuyển sang HTTPS production. |
 
-Các khoá của Job bootstrap và Job cấp PAT được giữ nguyên tên định danh trong cấu hình:
+Ví dụ cấu hình Iceberg catalog và các Job của query engine:
+
+```yaml
+polaris:
+  catalog: lakehouse
+  bucket: lakehouse
+  dremioSource: Lakehouse
+  dbtNamespace: dbt
+  console: false
+```
+
+Khi bật giao diện quản trị, khai `hosts` và image giao diện theo [API gateway và tên miền](gateway.md).
 
 ```yaml
 dremioBootstrap:
   localAdmin:
-    username: admin      # local admin, khác danh tính SSO admin
-  patMaxDays: 36525      # trần tuổi thọ PAT; query engine nhận 1 đến 36525
+    username: query-local-admin  # dùng tên khác tài khoản SSO admin
+  patMaxDays: 36525          # trần tuổi thọ PAT; không phải tuổi thọ của mọi token
 dremioPat:
   secretName: superset-dremio-pat   # Secret do Job ghi, Superset đọc
 ```
 
-Tắt Job cấp PAT khi Superset đang bật thì không còn cơ chế cấp PAT cho Superset.
+Job cấp PAT cung cấp Secret mà Superset tự cài dùng trong kết nối với query engine.
 
-Các thông số Ontology (giới hạn truy vấn, graph, embedding) và Kapas (token budget, sandbox, NetworkPolicy) cũng nằm trong cấu hình môi trường. Các giá trị mẫu chưa được tinh chỉnh theo tải thực tế.
+## Sizing theo môi trường
+
+Khối sizing chồng lên values của chart query engine khi được khai. Profile lite có override riêng cho môi trường development.
+
+```yaml
+dremioSizing:
+  coordinatorReplicas: 0          # 0 = chỉ master coordinator
+  executorReplicas: 2
+  masterCoordinator:
+    requests: { cpu: "2", memory: 8Gi }
+    limits: { cpu: "4", memory: 16Gi }
+  executor:
+    requests: { cpu: "2", memory: 8Gi }
+    limits: { cpu: "4", memory: 16Gi }
+  commandPoolSize: 4              # số query lập kế hoạch song song
+```
+
+Đo thời gian chờ lập kế hoạch và tải đồng thời trước khi đổi kích thước pool. Giá trị trong ví dụ chỉ minh hoạ cú pháp.
+
+`valueOverrides` cho phép chồng values bất kỳ của một release, áp dụng sau cùng:
+
+```yaml
+valueOverrides:
+  superset: { supersetWorker: { replicaCount: 2 } }
+  kapas:    { web: { resources: { requests: { cpu: 500m } } } }
+```
 
 ## Tên khoá secret
 
-Khối dưới liệt kê tên khoá trong `secrets.example.yaml`. Không lưu giá trị vào Git hay tài liệu.
+Khối dưới liệt kê tên khoá trong file secret của bản triển khai. Không lưu giá trị vào Git hay tài liệu.
 
 ```yaml
 # Client credentials
-clientSecrets: [dremio, superset, bootstrap, ontology, kapas]
+clientSecrets: [dremio, superset, bootstrap, ontology, kapas, dbt]
 # Keycloak
-keycloak: [masterAdminPassword, appAdminPassword, db.password, db.postgresPassword]
+keycloak: [masterAdminPassword, appAdminPassword, existingAdminPassword, db.password, db.postgresPassword]
 # Query engine và S3
 dremio: [authPassword, s3AccessKeyID, s3AccessKeySecret, licenseKeyB64]
 # Ontology
@@ -80,25 +195,44 @@ ontology: [postgresPassword, embeddingApiKey, graphWorkerSharedSecret, dremioPat
 # Superset
 superset: [secretKey, guestTokenJwtSecret, postgresPassword, password]
 # Kapas
-kapas: [postgresPassword, redisPassword, jwtSecret, authPassword, hanasPassword, kpServiceToken, braveApiKey, vnstockApiKey]
+kapas: [postgresPassword, redisPassword, jwtSecret, defaultModelApiKey, authPassword, hanasPassword, kpServiceToken, braveApiKey, vnstockApiKey]
 # dbt
 dbtRunner: [appEncryptionKey, postgresPassword, postgresAdminPassword, redisPassword]
 # Hanas Catalog
 hanasCatalog: [databasePassword, appEncryptionKey, dremioServicePat, dbtStudioClientSecret]
+# Iceberg catalog
+polaris: [databasePassword, rootClientSecret, tokenSecret]
 # Ingestion
 ingestion: [databasePassword, appEncryptionKey, datahubToken]
+# APISIX
+apisix: [adminKey]
 ```
 
-Các nhóm trên tương ứng: client credentials, Keycloak, query engine và S3, Ontology, Superset, Kapas, dbt, Hanas Catalog, Ingestion.
+Các nhóm trên tương ứng: client credentials, Keycloak, query engine và S3, Ontology, Superset, Kapas, dbt, Hanas Catalog, Iceberg catalog, Ingestion và gateway.
 
-Một số khoá chỉ cần khi bật tính năng liên quan, ví dụ PAT của Hanas Catalog cho nguồn chạy theo lịch. Ngược lại, helmfile kiểm tra `clientSecrets` cho mọi client đã khai, nên đừng xoá cả nhóm khi chưa kiểm tra.
+Một số khoá chỉ cần khi bật tính năng liên quan, ví dụ PAT của Hanas Catalog cho nguồn chạy theo lịch hay `kapas.defaultModelApiKey` khi khai model mặc định. Ngược lại, helmfile kiểm `clientSecrets` cho mọi client đã khai, nên đừng xoá cả nhóm khi chưa kiểm tra.
 
 Các ràng buộc cần nhớ:
 
 - Mật khẩu PostgreSQL và Redis của Kapas và dbt chỉ được dùng ký tự `A-Za-z0-9._~-`, vì chúng nằm trong connection URL.
-- Secret của Superset không được chứa chuỗi mở template kép (hai dấu ngoặc nhọn liên tiếp).
-- Mật khẩu PostgreSQL phía server và phía ứng dụng của Superset đều lấy từ `superset.password`; mật khẩu admin là khoá khác.
+- Secret của Superset không được chứa chuỗi mở template kép (hai dấu ngoặc nhọn liên tiếp), vì chart đưa giá trị qua `tpl`.
+- Giữ credential database của Superset đồng bộ với cấu hình ứng dụng và trạng thái database đã khởi tạo.
+- Giữ credential của principal quản trị Iceberg catalog và khoá ký token nội bộ cùng cấu hình phục hồi.
 - Các khoá mã hoá phải giữ nguyên theo database đã tạo.
+
+## Kiểm tra cấu hình khi render
+
+Helmfile dừng trước khi apply nếu gặp cấu hình sai. Một số mã lỗi thường gặp:
+
+| Mã | Nguyên nhân |
+|---|---|
+| A2 | Secret còn placeholder `CHANGE-ME` hoặc rỗng. |
+| A12 | Realm role của composite admin không có trong danh sách role được tạo. |
+| A13 | URL dùng bởi một số tích hợp tự cài vi phạm quy tắc DNS nội bộ hoặc URL trình duyệt. |
+| A14 | Tên release Superset không chứa `superset`, hoặc đặt `nameOverride`. |
+| A15 | Mật khẩu đi vào connection URL có ký tự ngoài bộ cho phép. |
+| A16, A17, A18 | Bật Hanas Catalog, Ingestion hoặc Compute mà thiếu tag image. |
+| A19 | Bật `apisixRoutes` mà thiếu `apisix.adminUrl`. |
 
 ## Tiếp theo
 

@@ -2,49 +2,44 @@
 title: Chạy, kiểm thử và lập lịch dbt
 sidebar_label: Chạy và lập lịch dbt
 sidebar_position: 2
-description: Chạy command dbt với target và selector, đọc log và artifacts, kiểm thử dữ liệu và cấu hình lịch chạy.
+description: Chọn lệnh, target và mã chạy dbt, đọc kết quả từng node và cấu hình lịch trong Hanas Console.
 ---
 
-Hanas Data Platform lưu trạng thái, log và artifacts cho các lần thực thi dbt trong Hanas Console. Trang này hướng dẫn bạn chọn command, kiểm tra kết quả và đưa công việc đã xác nhận vào lịch chạy.
+Hanas Data Platform lưu trạng thái, log và artifacts của các lần chạy dbt. Trang này hướng dẫn bạn kiểm tra một lần chạy trong Hanas Console và xác nhận lịch dùng đúng mã.
 
 ## Khái niệm
 
-Run là một lần thực thi command trên project với target và phạm vi model được chọn. Selector giới hạn tài nguyên dbt cần xử lý; target quyết định cấu hình kết nối được sử dụng.
+Target chọn cấu hình thực thi trong `profiles.yml`. Selector giới hạn phạm vi tài nguyên dbt, ví dụ theo tên model hoặc tag.
 
-| Command | Mục đích |
+| Lệnh | Mục đích |
 |---|---|
-| `dbt compile` | Biên dịch model thành SQL để kiểm tra logic và dependency. |
-| `dbt run` | Xây dựng các model thuộc phạm vi lựa chọn. |
-| `dbt build` | Thực thi tài nguyên và test theo dependency của dbt. |
-| `dbt test` | Chạy các kiểm thử đã khai báo trong project. |
-| `dbt seed` | Nạp dữ liệu seed của project. |
-| `dbt snapshot` | Chạy các định nghĩa snapshot được project cung cấp. |
-| `dbt source freshness` | Kiểm tra độ mới theo cấu hình freshness của source. |
-| `dbt deps` | Cài dependency khai báo cho project. |
-| `dbt docs generate` | Sinh artifacts phục vụ tài liệu và thu thập metadata. |
-
-Command thành công không tự xác nhận dữ liệu đạt mọi yêu cầu nghiệp vụ. Bạn cần khai báo test, điều kiện freshness và phép đối soát tương ứng với mô hình đang xây dựng.
+| `dbt compile` | Xem SQL sau khi biên dịch. |
+| `dbt run` | Build model đã chọn. |
+| `dbt build` | Build tài nguyên và chạy test theo thứ tự dependency. |
+| `dbt test` | Chạy test đã khai báo. |
+| `dbt seed`, `dbt snapshot` | Nạp dữ liệu seed hoặc cập nhật snapshot của dbt. |
+| `dbt source freshness` | Kiểm tra độ mới theo cấu hình source. |
+| `dbt deps`, `dbt docs generate` | Cài package hoặc tạo artifacts cho tài liệu. |
 
 ## Điều kiện cần
 
 :::note Điều kiện
 
-Bạn cần `dbt-editor` hoặc `dbt-admin` để chạy, hủy và lập lịch dbt. Viewer được xem lịch sử, log và các công cụ đọc được cho phép. Connection, target và quyền dữ liệu phải được chuẩn bị trước khi chạy.
+Với role `dbt-editor` trở lên, bạn cần mức **Can run** để chạy hoặc hủy dbt, và **Can edit** để tạo, sửa hoặc xóa lịch. Mức **Can view** cho phép đọc lịch sử và kết quả. Chuẩn bị connection, target và quyền dữ liệu trước khi chạy. Target **Compute Engine (Spark)** cần thêm quyền Compute.
+
+Lịch cron chạy dưới danh tính người tạo. Với connection query engine của nền tảng, cần quyền dữ liệu và credential chạy nền còn hiệu lực. Kiểm tra cảnh báo xác thực trên thẻ lịch.
 
 :::
 
-Lịch không có người thao tác tại thời điểm kích hoạt. Đường chạy query engine theo lịch cần credential ngoại tuyến của người tạo lịch; thiếu hoặc hết hiệu lực sẽ làm công việc lỗi.
+## Chạy và kiểm thử thủ công
 
-## Chạy thủ công
+1. Mở dự án trong **dbt Studio** và lưu thay đổi.
+2. Chọn target dùng để kiểm tra.
+3. Chọn lệnh dbt trong IDE. Dùng **Run** cho model đang mở hoặc **Build All** cho toàn dự án.
+4. Dùng selector khi chạy qua **Terminal** nếu cần giới hạn phạm vi.
+5. Mở **Orchestrate** → **Runs** để kiểm tra trạng thái và kết quả từng node.
 
-1. Mở project trong **dbt Studio** để kiểm tra nội dung model đã lưu.
-2. Chọn **Target** tương ứng với môi trường cần chạy, tránh ghi nhầm dữ liệu sang vùng phục vụ báo cáo.
-3. Chọn command như **Build**, **Run** hoặc **Test** theo mục tiêu của lần thực thi.
-4. Nhập selector khi bạn muốn giới hạn một model hoặc một nhóm dependency cụ thể.
-5. Bắt đầu chạy và mở log để theo dõi tiến độ, cảnh báo và thông báo lỗi đầu tiên.
-6. Mở chi tiết run để đối chiếu trạng thái cùng kết quả từng tài nguyên dbt sau khi hoàn tất.
-
-Ví dụ command tương đương dưới đây dùng target `dev` và model giao dịch đã có trong project:
+Ví dụ các lệnh cho model `fct_transaction` đã có trong dự án. Dấu cộng trước tên model đưa các dependency upstream vào phạm vi build.
 
 ```bash
 dbt compile --target dev --select fct_transaction
@@ -52,15 +47,10 @@ dbt build --target dev --select +fct_transaction
 dbt test --target dev --select fct_transaction
 ```
 
-Dấu cộng trước tên model chọn thêm các dependency upstream theo cú pháp selector của dbt. Kiểm tra phạm vi lựa chọn trước khi chạy trên các model có thao tác ghi dữ liệu.
-
-## Bổ sung kiểm thử dữ liệu
-
-Ví dụ YAML sau minh họa kiểm tra khóa giao dịch không null và không trùng. Chỉ dùng test `unique` khi grain đã xác định đúng một dòng cho mỗi `transaction_id`.
+Khai báo test theo grain của model. Ví dụ dưới đây giả định mỗi dòng tương ứng một giao dịch. Bạn có thể bổ sung kiểm tra quan hệ và tổng tiền theo kỳ khi cần đối soát.
 
 ```yaml
 version: 2
-
 models:
   - name: fct_transaction
     description: Mỗi dòng là một giao dịch đã chuẩn hóa.
@@ -74,65 +64,77 @@ models:
           - not_null
 ```
 
-Bạn nên bổ sung kiểm tra quan hệ, trạng thái hợp lệ và tổng số tiền theo kỳ nếu mô hình cần đối soát. Freshness chỉ có ý nghĩa khi source có cấu hình thời gian và ngưỡng được nhóm dữ liệu thống nhất.
+## Chọn mã cho lịch hoặc bước dbt
 
-## Theo dõi và hủy run
-
-Mở **dbt Studio** → **Orchestrate** rồi chọn **Runs** để xem lịch sử các run đã ghi nhận. Chi tiết run cung cấp command, target, thời gian, trạng thái và log phục vụ chẩn đoán.
-
-Log trực tiếp được truyền từ runner; artifacts được lưu theo kết quả thực thi. Khi cần dừng công việc, chọn thao tác **Cancel** trên run đang hoạt động, rồi kiểm tra trạng thái cuối cùng.
-
-Hủy hoặc lỗi giữa chừng không tự hoàn nguyên toàn bộ dữ liệu mà các model trước đó đã ghi. Trước khi chạy lại, hãy kiểm tra tính idempotent, materialization và phạm vi các model đã thành công.
-
-## Tạo lịch dbt
-
-1. Mở **dbt Studio** → **Orchestrate** rồi chọn **Schedules** để quản lý lịch của workspace.
-2. Chọn thao tác tạo lịch và nhập tên mô tả rõ công việc cần thực thi.
-3. Chọn project, command, target và selector giống cấu hình đã chạy thử thành công.
-4. Nhập cron hoặc chọn mẫu lịch có sẵn để xác định các thời điểm kích hoạt.
-5. Kiểm tra danh sách thời điểm chạy tiếp theo do backend tính trước khi lưu lịch.
-6. Bật lịch và theo dõi run đầu tiên để kiểm tra credential, quyền dữ liệu và kết quả.
-
-:::note Điều kiện
-
-Lịch dbt hiện tính cron theo UTC. Ví dụ `0 2 * * *` tương ứng 02:00 UTC, tức 09:00 tại Việt Nam. Đối chiếu thời điểm hiển thị trong giao diện trước khi xác nhận lịch.
-
-:::
-
-| Trường | Ý nghĩa |
+| **Code to run** | Mã được lấy khi bắt đầu chạy |
 |---|---|
-| Project | Project chứa tài nguyên dbt cần thực thi. |
-| Command | Command được lịch kích hoạt. |
-| Selector | Phạm vi model và dependency được lựa chọn. |
-| Target | Cấu hình môi trường chạy do admin dbt chuẩn bị. |
-| Cron | Biểu thức lịch; các lần chạy tiếp theo cần được kiểm tra. |
-| Active | Bật hoặc tạm dừng các lần kích hoạt mới. |
-| Webhook | Kênh nhận thông báo lỗi khi đã cấu hình và được phép truy cập. |
+| **Committed version (HEAD)** | Commit HEAD của nhánh hiện tại trong workspace. Các chỉnh sửa chưa commit nằm ngoài lần chạy này. |
+| **Working copy** | Nội dung đã lưu trong workspace, kể cả chỉnh sửa chưa commit. |
 
-## Giới hạn
-
-Runner có cơ chế bỏ qua một số node đã chứng minh không thay đổi. Với table, incremental và snapshot, quyết định còn dựa trên lịch sử snapshot Iceberg khi đọc được metadata cần thiết.
-
-Nếu không chứng minh được trạng thái không đổi, runner vẫn xây dựng node. Có thể yêu cầu xây dựng lại bằng `--rebuild-unchanged`; `--full-refresh` cũng loại bỏ tối ưu này khi được sử dụng.
+Lịch và bước dbt mới mặc định chọn HEAD. Biểu mẫu chuyển sang **Working copy** nếu dự án chưa có commit. Runner lấy HEAD cục bộ tại thời điểm chạy, kể cả khi target đặt tên `prod`. Để dùng commit trên remote, đưa commit đó vào nhánh hiện tại của workspace bằng Git trước giờ chạy. Trường **Code to run** chỉ có hai lựa chọn trên. Kiểm tra commit thực thi trong log. Runner dùng thư mục tạm cho HEAD và có thể lấy `dbt_packages` hoặc `profiles.yml` từ workspace nếu commit thiếu chúng.
 
 :::caution Giới hạn hiện tại
 
-Trường `publish_schema` trong lịch dbt chưa thực hiện publish Iceberg. Không dùng trường này làm bước phát hành dữ liệu; hãy mô hình hóa bảng đích trong project và kiểm tra kết quả ghi.
+Dùng **Working copy** cho DuckDB và **Compute Engine (Spark)**. Hai loại target này chưa chạy được bản HEAD theo cơ chế trên.
+
+:::
+
+## Theo dõi và hủy lần chạy
+
+Trong **Orchestrate** → **Runs**, lọc theo dự án, trạng thái, command hoặc khoảng thời gian. Danh sách tự làm mới khi có run đang chạy. Mở một run để xem trạng thái theo ngôn ngữ giao diện và các thẻ trong panel bên.
+
+| Tab | Nội dung |
+|---|---|
+| **Overview** | Thông tin lần chạy, tiến độ và lỗi nếu có. |
+| **Node results** | Trạng thái từng node. Mở rộng một dòng để xem chi tiết như relation và SQL đã biên dịch, nếu có. |
+| **Logs** | Log của lần chạy, có cập nhật trực tiếp khi run hoạt động. |
+| **run_results.json** | Artifact kết quả, nếu lần chạy tạo được. |
+
+Chọn **Cancel run** khi run đang chạy. Bạn có thể nhập lý do trước khi xác nhận. Chi tiết run đã hủy hiển thị người hủy và lý do nếu đã ghi nhận. Lỗi hoặc hủy giữa chừng có thể để lại dữ liệu đã ghi. Kiểm tra node thành công trước khi chạy lại. Bước dbt trong Pipeline có thể tạo thêm run nếu yêu cầu được gửi lại trước khi Pipeline lưu được mã run, nên hãy kiểm tra lịch sử trước khi thử lại.
+
+## Tạo lịch dbt
+
+1. Mở **dbt Studio** → **Orchestrate** → **Schedules**, rồi chọn **New schedule**.
+2. Nhập **Schedule name** và chọn **Project**, **Command**, **Target environment** và **Model selector** theo phạm vi cần chạy.
+3. Chọn **Code to run**. Kiểm tra target có hỗ trợ chế độ đã chọn.
+4. Nhập **Cron expression** theo UTC và kiểm tra các mốc tiếp theo. Ví dụ `0 2 * * *` là 09:00 tại Việt Nam.
+5. Điền **Webhook URL** nếu muốn nhận POST khi run theo lịch không thành công.
+6. Bật **Active**, chọn **Create schedule** và kiểm tra lần chạy tự động đầu tiên.
+
+Lịch mới chạy tại mốc cron tiếp theo sau khi runner nhận lịch. **Run now** chạy command, selector và target đã lưu bằng **Working copy**, dưới danh tính người bấm. Để kiểm tra HEAD và quyền chạy nền, xem lần chạy tự động. Khi tạm dừng hoặc bật lại lịch dùng HEAD, hãy sửa **Active** trong **Edit schedule** và kiểm tra **Code to run** trước khi lưu. Các nút **Pause** và **Resume** trên thẻ hiện có thể đặt lại chế độ mã.
+
+:::note Điều kiện
+
+Khi bản triển khai có Pipeline engine, dùng **Schedule with a Pipeline** để ghép dbt với ingestion, SQL hoặc Compute trong cùng lịch.
+
+:::
+
+## Tối ưu và thu thập metadata
+
+Runner có thể bỏ qua node đã được chứng minh không đổi. Với bảng Iceberg, quyết định dựa thêm vào metadata snapshot khi đọc được. Dùng `--rebuild-unchanged` để yêu cầu build lại hoặc `--full-refresh` khi cần làm mới toàn bộ.
+
+:::note Điều kiện
+
+Khi dbt runner kết nối với Hanas Catalog, lệnh có ghi dữ liệu có thể gửi yêu cầu cập nhật metadata sau khi chạy. Yêu cầu chạy nền và dùng kết quả node thành công để xác định relation query engine cần thu thập. Tra cứu bảng trong catalog sau khi yêu cầu được xử lý.
+
+:::
+
+:::caution Giới hạn hiện tại
+
+Trường `publish_schema` của lịch chưa thực hiện publish bảng Iceberg. Đặt đích ghi trong cấu hình model và target.
 
 :::
 
 ## Xử lý sự cố
 
-| Hiện tượng | Cách xử lý |
+| Hiện tượng | Cách kiểm tra |
 |---|---|
-| Run lỗi target | Kiểm tra target có thuộc project và connection còn dùng được. |
-| Lịch không chạy đúng giờ | Kiểm cron UTC, trạng thái Active và thời điểm chạy tiếp theo. |
-| Chạy tay được, lịch lỗi xác thực | Nhờ quản trị viên kiểm tra credential ngoại tuyến của người tạo lịch. |
-| Test lỗi sau khi model đã ghi | Đọc tài nguyên lỗi và đối soát dữ liệu trước khi chạy lại. |
-| Run chờ hoặc bị từ chối do tải | Kiểm tra các run đang hoạt động và giới hạn đồng thời của runner. |
+| Lịch dùng mã cũ | Đối chiếu commit trong log với HEAD của nhánh đang mở trong workspace. |
+| Lịch không chạy hoặc lỗi xác thực | Kiểm tra **Active**, cron UTC, lần chạy tiếp theo và credential của người tạo. |
+| Run chờ hoặc bị từ chối do tải | Kiểm tra lần chạy đang hoạt động và giới hạn đồng thời của runner hoặc Compute. |
 
 ## Tiếp theo
 
+- [dbt Studio](dbt-studio.md).
 - [Điều phối nhiều bước bằng Pipeline](pipelines.md).
-- [Thu thập metadata dbt](../govern/metadata-ingestion.md).
-- [Chuẩn mô hình hóa](modeling-standards.md).
+- [Thu thập metadata](../govern/metadata-ingestion.md).

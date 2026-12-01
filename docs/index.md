@@ -6,9 +6,9 @@ description: Hướng dẫn sử dụng, quản trị, vận hành và tích h�
 slug: /
 ---
 
-Hanas Data Platform là nền tảng dữ liệu doanh nghiệp kết hợp lakehouse, truy vấn SQL, biến đổi, quản trị metadata, Ontology và AI. Hanas Console cung cấp giao diện chung để kết nối dữ liệu, phát triển mô hình và sử dụng kết quả phân tích. Nền tảng được triển khai trên Kubernetes trong hạ tầng on-premise hoặc private cloud của tổ chức.
+Hanas Data Platform là nền tảng dữ liệu doanh nghiệp kết hợp lakehouse, truy vấn SQL, biến đổi, quản trị metadata, Ontology và AI. Hanas Console là giao diện web chung để kết nối dữ liệu, phát triển mô hình và sử dụng kết quả phân tích. Nền tảng chạy trên Kubernetes trong hạ tầng on-premise hoặc private cloud của tổ chức.
 
-Tài liệu này giúp bạn sử dụng từng thành phần, hiểu luồng dữ liệu và xác định điều kiện triển khai tương ứng. Nếu mới tiếp cận Hanas, hãy đọc [giới thiệu nền tảng](get-started/introduction.md), sau đó thực hiện [quickstart](get-started/quickstart.md).
+Bản triển khai chọn các mô-đun phù hợp với công việc của tổ chức. Console hiển thị các mục theo mô-đun, cờ tính năng và quyền của bạn. Nếu mới tiếp cận Hanas, hãy đọc [giới thiệu nền tảng](get-started/introduction.md) rồi thực hiện [quickstart](get-started/quickstart.md).
 
 ## Bắt đầu theo vai trò
 
@@ -28,11 +28,11 @@ Bạn kết nối nguồn, nạp dữ liệu vào Iceberg, phát triển model v
 - [Kết nối dữ liệu](connect/index.md): chọn truy vấn trực tiếp, tải tệp hoặc Ingestion.
 - [Nạp dữ liệu vào lakehouse](connect/ingestion.md): cấu hình nguồn, đích và chế độ đồng bộ.
 - [dbt Studio](transform/dbt-studio.md): quản lý project, SQL model và quy trình phát triển.
-- [Pipeline](transform/pipelines.md): tổ chức các bước xử lý theo quan hệ phụ thuộc.
+- [Pipelines](transform/pipelines.md): tổ chức các bước xử lý theo quan hệ phụ thuộc.
 
 ### Quản trị và vận hành
 
-Bạn chuẩn bị hạ tầng, quản lý danh tính và duy trì các dịch vụ theo cấu hình triển khai.
+Bạn chuẩn bị hạ tầng, chọn mô-đun cho từng bản triển khai, quản lý danh tính và duy trì dịch vụ.
 
 - [Kiến trúc triển khai](operate/deployment-architecture.md): xem các dịch vụ và phụ thuộc hạ tầng.
 - [Cài đặt bằng helmfile](operate/install.md): triển khai thành phần đã chọn trên Kubernetes.
@@ -50,24 +50,24 @@ Bạn sử dụng API hoặc SQL client để đưa dữ liệu và khả năng 
 
 ## Các thành phần sản phẩm
 
-| Thành phần | Vai trò | Tài liệu |
-|---|---|---|
-| Hanas Console | Giao diện chung cho dữ liệu, phát triển, phân tích và quản trị | [Làm quen Console](get-started/console-tour.md) |
-| Query Engine | Truy vấn SQL, view, job và Reflection | [Query Engine](query/index.md) |
-| Ingestion | Nạp dữ liệu từ nguồn vào bảng Iceberg, theo dõi lịch và checkpoint | [Ingestion](connect/ingestion.md) |
-| dbt Studio | Phát triển model, quản lý Git, chạy và kiểm thử dbt | [dbt Studio](transform/dbt-studio.md) |
-| Pipeline | Điều phối các bước xử lý theo dependency, lịch và danh tính chạy | [Pipeline](transform/pipelines.md) |
-| Compute | Thực thi Spark, PySpark và notebook trên Kubernetes | [Compute](transform/compute.md) |
-| Hanas Catalog | Tìm kiếm metadata, ownership, glossary, tag và lineage | [Catalog](govern/catalog.md) |
-| Ontology | Mô hình đối tượng, quan hệ và metric gắn với dữ liệu | [Ontology](ontology/index.md) |
-| Kapas AI | Hội thoại, agent và tool hỗ trợ khai thác dữ liệu | [Kapas AI](kapas/index.md) |
-| Analytics / Apache Superset | Tạo và sử dụng dataset BI, chart, dashboard | [Analytics](bi/superset.md) |
-| Keycloak | Danh tính, SSO, group và role cho các ứng dụng | [Xác thực và SSO](operate/identity.md) |
-| Apache Iceberg và object storage | Lưu bảng lakehouse, metadata bảng và snapshot; có thể dùng MinIO | [Bảng Iceberg](query/iceberg-tables.md) |
+| Thành phần | Vai trò | Mô-đun | Tài liệu |
+|---|---|---|---|
+| Hanas Console | Giao diện chung cho dữ liệu, phát triển, phân tích và quản trị | Lõi | [Làm quen Console](get-started/console-tour.md) |
+| Query Engine | Truy vấn SQL, view, job và Reflection | Lõi | [Query Engine](query/index.md) |
+| Ingestion | Nạp dữ liệu từ nguồn vào bảng Iceberg, theo dõi lịch và checkpoint | `ingestion` | [Ingestion](connect/ingestion.md) |
+| dbt Studio | Phát triển model, quản lý Git, chạy và kiểm thử dbt | `dbt` | [dbt Studio](transform/dbt-studio.md) |
+| Pipelines | Điều phối các bước xử lý theo dependency, lịch và danh tính chạy | `pipeline` | [Pipelines](transform/pipelines.md) |
+| Compute Engine | Thực thi Spark, PySpark và notebook trên Kubernetes | `compute` | [Compute](transform/compute.md) |
+| Hanas Catalog | Tìm kiếm metadata, ownership, glossary, tag và lineage | `governance` | [Catalog](govern/catalog.md) |
+| Ontology | Mô hình đối tượng, quan hệ và metric gắn với dữ liệu | `ontology` | [Ontology](ontology/index.md) |
+| Kapas AI | Hội thoại, agent và tool hỗ trợ khai thác dữ liệu | `agent` | [Kapas AI](kapas/index.md) |
+| Analytics / Apache Superset | Tạo và sử dụng dataset BI, chart, dashboard | `analytics` | [Analytics](bi/superset.md) |
+| Keycloak | Danh tính, SSO, group và role cho các ứng dụng | Lõi | [Xác thực và SSO](operate/identity.md) |
+| Apache Iceberg và object storage | Lưu bảng lakehouse, metadata bảng và snapshot; có thể dùng MinIO | Hạ tầng | [Bảng Iceberg](query/iceberg-tables.md) |
 
 :::note Điều kiện
 
-Thành phần được bật, menu hiển thị và thao tác được phép phụ thuộc cấu hình môi trường và quyền của bạn. Có quyền truy cập Console chưa đồng nghĩa được sử dụng mọi dịch vụ hoặc đọc mọi dataset.
+Hanas Console và query engine thuộc phần lõi. Các mô-đun như Compute Engine và Ingestion cần được chọn khi triển khai. Xem [điều kiện hiển thị trong Console](get-started/console-tour.md).
 
 :::
 

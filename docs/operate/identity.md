@@ -2,107 +2,70 @@
 title: Xác thực và SSO với Keycloak
 sidebar_label: Xác thực và SSO
 sidebar_position: 6
-description: Realm, client, role, mapper, SSO giữa các thành phần, token exchange và cách phân biệt URL public với URL nội bộ trong Keycloak.
+description: Realm, client, role, mapper, token exchange và cách phân biệt URL public với URL nội bộ trong Keycloak của Hanas Data Platform.
 ---
 
-import Diagram from '@site/src/components/Diagram';
-
-Hanas Data Platform dùng Keycloak làm nơi cấp danh tính chung. Trang này mô tả realm, client, role và cách các thành phần dùng token, để bạn cấu hình và chẩn đoán đăng nhập.
+Hanas Data Platform dùng Keycloak để cấp danh tính cho Hanas Console và các dịch vụ. Trang này dành cho quản trị viên cấu hình realm, client, quyền ứng dụng và đăng nhập qua gateway.
 
 ## Realm và tài khoản quản trị
 
-Cả nền tảng dùng một realm ứng dụng, tên mẫu `data-platform`. Có hai loại quản trị khác nhau:
+Cấu hình mẫu dùng realm ứng dụng `data-platform`. Quản trị viên Keycloak dùng realm `master` để quản lý Keycloak. Tài khoản quản trị ứng dụng dùng realm ứng dụng để đăng nhập Console và các mô-đun được cấp quyền.
 
-- Quản trị Keycloak: đăng nhập realm `master`, dùng cho Admin API và Admin Console.
-- Quản trị ứng dụng: một người dùng trong realm ứng dụng, được Job seed gán role `admin`, `ontology-admin`, `ingest-admin` và quyền quản trị realm.
+Khi tự cài Keycloak, Job seed chuẩn bị realm, client, role và tài khoản quản trị ứng dụng. Nếu bạn để trống email của tài khoản này, bộ cài suy ra email từ tên người dùng và miền của host Console. Khai email cụ thể nếu hệ thống nhận dạng của bạn cần một địa chỉ đã xác minh. Job seed có thể nạp bản dịch vi/en vào realm. Khi bật tính năng này, các khoá bản dịch đi kèm được nạp lại mỗi lần Job chạy.
 
-Keycloak chạy chế độ production, nhận `X-Forwarded-*` từ gateway và dùng hostname public. Job seed tạo realm trước khi query engine khởi động.
+## Client và quyền ứng dụng
 
-## Client
-
-| Client ID | Loại | Vai trò |
-|---|---|---|
-| `odc` | Public SPA, PKCE | Đăng nhập Hanas Console; có mapper `groups`. |
-| `hd` | Confidential | OAuth của query engine; callback về trang đăng nhập SSO của Console. |
-| `superset` | Confidential | Đăng nhập Superset. |
-| `bootstrap` | Direct access grant | Phục vụ Job bootstrap lần cài đầu. |
-| `ontology-web` | Public SPA | Audience cho token mà tool gọi ngược về Ontology. |
-| `ontology` | Confidential | Token exchange cho tích hợp Ontology. |
-| `dbt` | Role holder, tắt đăng nhập | Chứa client role của dbt và Compute. |
-| `data-governance` | Role holder, tắt đăng nhập | Chứa role của Hanas Catalog. |
-
-Client của Kapas có ID phân biệt hoa thường và phải khớp chính xác với giá trị đã seed:
-
-```yaml
-clients:
-  kapas: KaPaS
-```
-
-Đổi hoa thường làm Keycloak coi đó là client khác, và Kapas không đăng nhập được.
+| Client hoặc nhóm client | Vai trò |
+|---|---|
+| Client UI của Console, mặc định `odc` | Client public dùng cho trình duyệt. |
+| Client OAuth của query engine, mặc định `hd` | Confidential, callback về Console. |
+| `bootstrap` | Client phục vụ Job bootstrap. |
+| `superset` và client Kapas | Client đăng nhập ứng dụng. ID client Kapas phân biệt hoa thường. |
+| `ontology-web` và `ontology` | Client phía trình duyệt và client dùng cho token exchange. |
+| `dbt` | Chứa role dbt và Compute. Seed cấu hình token exchange khi có client secret tương ứng. |
+| `data-governance` | Chứa role của Hanas Catalog. |
+| Client của giao diện quản trị Iceberg catalog | Public PKCE. Seed thêm client khi bật catalog và giao diện quản trị. |
 
 :::note Điều kiện
 
-Một số client chỉ tồn tại khi feature tương ứng bật hoặc khi khai tên client trong cấu hình môi trường. Client role holder không được tạo nếu khoá tương ứng để trống.
+Cấp role phù hợp cho mô-đun đã bật. Một số ứng dụng dùng client chứa role riêng với client đăng nhập. Đối chiếu các khoá cấu hình trong [Tham chiếu cấu hình](configuration.md).
 
 :::
 
-## Role và ánh xạ vào ứng dụng
-
-Realm role: `admin`, `user`, `ontology-viewer`, `ontology-editor`, `ontology-admin`, `ingest-admin`, `ingest-viewer`. Job seed gom client role vào composite realm role `admin`.
-
-| Thành phần | Role cần gán |
+| Thành phần | Role hoặc điều kiện |
 |---|---|
-| Ontology | Realm role `ontology-viewer`, `ontology-editor`, `ontology-admin`. Chỉ có role `admin` chưa đảm bảo quyền ontology. |
-| dbt | Client role `dbt-viewer`, `dbt-editor`, `dbt-admin` trên client `dbt`. |
-| Compute | `compute-user`, `compute-admin` trên client `dbt`; cần thêm `dbt-editor` trở lên để chạy. |
-| Hanas Catalog | `data-governance-viewer`, `data-governance-editor`, `data-governance-admin`. Người dùng không có role được xem như viewer. |
-| Ingestion | `ingest-admin`, `ingest-viewer`; team lấy từ claim `groups`. |
-| Superset | `superset_admin` ánh xạ sang vai trò Admin, `superset_user` sang Gamma; role được đồng bộ mỗi lần đăng nhập. |
+| Ontology | `ontology-viewer`, `ontology-editor`, `ontology-admin`. Có thể dùng realm role hoặc role trên client được ứng dụng cấu hình. |
+| dbt | `dbt-viewer`, `dbt-editor`, `dbt-admin`. |
+| Compute | `compute-user` hoặc `compute-admin`, cùng quyền dbt cần cho thao tác project. |
+| Hanas Catalog | `data-governance-viewer`, `data-governance-editor`, `data-governance-admin`. Quyền xem tài sản vẫn phụ thuộc quyền dữ liệu. |
+| Ingestion | `ingest-viewer`, `ingest-admin`. Quyền trên từng luồng còn phụ thuộc ownership và chia sẻ. |
+| Superset | `superset_admin` ánh xạ sang Admin, `superset_user` sang Gamma trong cấu hình bộ cài. |
+| Giao diện quản trị Iceberg catalog | Role `service_admin` cho quản trị. Người đăng nhập cần principal trùng `preferred_username` và có principal role phù hợp trong catalog. |
 
-Mapper `groups` thêm claim `groups` với đường dẫn đầy đủ (ví dụ `/crm`) vào access token, ID token và userinfo. Job seed không tự cấp quyền cho người dùng đã có.
+Trong cấu hình mặc định, Job seed gom các client role vào composite realm role `admin`. Rà lại danh sách role và ngoại lệ `keycloakSeed.compositeAdmin.skipClients` trước khi cấp role này. Mapper `groups` đưa đường dẫn group đầy đủ vào token khi được bật, phục vụ các luồng như chia sẻ Ingestion cho group.
 
-:::caution Giới hạn hiện tại
+## Đăng nhập và token exchange
 
-Cấu hình `skipClients` mặc định rỗng, nên mọi client role được gom vào `admin`. Đây là thiết lập thuận tiện cho cài đặt ban đầu, chưa phải thiết kế least privilege. Hãy rà lại trước khi dùng cho môi trường nhiều người dùng.
+Trình duyệt đi qua Keycloak để đăng nhập. Với query engine tự cài, luồng OAuth đi qua coordinator đã phát state và trở về Console. Các ứng dụng khác xác minh token Keycloak theo issuer, audience và role được cấu hình cho từng dịch vụ.
 
-:::
+Superset dùng OAuth để đăng nhập và có thể đổi token tới query engine theo danh tính người dùng. Job cấp PAT chuẩn bị actor PAT cho cấu hình Superset tự cài. Khi dùng tích hợp Ontology và Kapas, kiểm tra quyền exchange và audience ở mỗi chiều gọi. Trong Console, **Settings** > **Integrations** > **External Tokens** quản lý cấu hình token bên ngoài. PAT cá nhân nằm ở **Access Tokens** trong menu tài khoản.
 
-## SSO và token exchange
+Với kết nối do nền tảng cấp cho dbt runner, bộ cài chọn token exchange khi issuer public dùng HTTPS. Với issuer HTTP, bộ cài chọn PAT theo từng người dùng. Sau khi đăng nhập, người dùng có thể mở dbt Studio hoặc mô-đun liên quan để Console thiết lập PAT. Kiểm tra lại quyền query engine nếu kết nối vẫn lỗi.
 
-<Diagram name="03-dang-nhap-phan-quyen" alt="Một lần đăng nhập, quyền đi theo người dùng" />
+## Dùng Keycloak có sẵn
 
-1. Trình duyệt đăng nhập Keycloak qua client `odc`. Các ứng dụng dùng chung realm nhưng mỗi backend vẫn tự xác minh token và quyền.
-2. Query engine tự đổi mã OIDC ở phía server và cấp session riêng. Hanas Console còn lấy token Keycloak để gọi các dịch vụ khác.
-3. Ontology chấp nhận token có audience được cấu hình; khi token thiếu claim `tenant`, nó suy ra từ client phát hành token.
-4. Khi Ontology gọi chat của Kapas hoặc Kapas gọi ngược tool, token được đổi (RFC 8693) sang audience tương ứng. Keycloak phải cho phép các lần đổi này; có client secret chưa đồng nghĩa có quyền exchange.
-5. Superset đăng nhập qua OAuth, sau đó đổi token tới query engine, dùng PAT của local admin làm actor và người dùng hiện tại làm subject. Cấu hình mô tả luồng này dừng lại khi lỗi, không quay về quyền của tài khoản proxy.
-6. Hanas Catalog kiểm quyền theo phiên query engine của người xem. Nguồn chạy theo lịch dùng service PAT hoặc service account riêng, khác danh tính người xem.
+Khai URL gốc Keycloak trong `existing.keycloak` và tên realm trong `realm`. Mặc định bản triển khai dùng các client đã cấu hình trên realm đó. Nếu bật `keycloakSeed.existingRealm.enabled`, Job dùng credential quản trị riêng để cấu hình client và role. Cấp quyền phù hợp cho Job và kiểm tra các client có sẵn trước khi bật.
 
-Chưa có bằng chứng kiểm chứng end-to-end về quyền token exchange và claims trong môi trường thực tế; hãy kiểm tra theo [Kiểm tra sức khỏe và giám sát](health-checks.md).
+Với query engine có sẵn, khai client public PKCE dành cho luồng đổi token của Console. Audience đầu tiên phải khớp External Token Provider đang dùng. Xem khối cấu hình mẫu ở [Tham chiếu cấu hình](configuration.md).
 
-Về phía giao diện, token cho tích hợp bên ngoài được quản lý tại **Settings** > **Integrations** > **External Tokens**. Token cá nhân của bạn nằm ở menu tài khoản, mục **Access Tokens**.
+## Kiểm tra URL và credential
 
-## URL public và URL nội bộ
+Dùng URL public cho issuer, redirect URI và các bước chạy trong trình duyệt. Backend có thể đọc JWKS qua DNS nội bộ trong khi vẫn xác minh issuer public. Kapas cần truy cập được JWKS qua host public theo cấu hình bộ cài.
 
-Nhầm hai loại URL là nguyên nhân phổ biến của lỗi đăng nhập.
-
-| Luồng | URL dùng |
-|---|---|
-| Đăng nhập trình duyệt, iframe, redirect URI, issuer trong token | URL public với scheme và cổng đúng. |
-| Query engine gọi Keycloak | URL nội bộ; URL xác thực mở trên trình duyệt là URL public. |
-| Ontology, dbt, Ingestion xác minh JWT | So `iss` với issuer public, lấy JWKS qua URL nội bộ. |
-| Kapas, Superset | Dùng issuer public; pod phải phân giải được tên miền public qua gateway. |
-| Hanas Catalog | Kiểm chữ ký và hạn token qua JWKS nội bộ, không kiểm `iss`, theo mô tả trong chart. |
-| Console đến query engine | Ghim vào master coordinator qua headless DNS để giữ node đã phát state OAuth. |
-
-Console cấp URL public cho SPA và URL nội bộ cho User API. Nếu đặt DNS nội bộ của Service vào URL public, trình duyệt không phân giải được và đăng nhập không hoàn tất.
-
-## Xử lý sự cố
-
-Xem các lỗi `Invalid state`, `401` ở Ontology, và đăng nhập Kapas trong [Xử lý sự cố](troubleshooting.md).
+Nếu đổi mật khẩu tài khoản ứng dụng do Job seed quản lý, cập nhật `keycloak.appAdminPassword` trong file secret của bản triển khai và chạy lại seed theo quy trình triển khai. Job seed có thể đặt lại mật khẩu theo file này. Quản lý mật khẩu realm `master` và local admin của query engine theo vòng đời riêng, rồi xác nhận đăng nhập và các Job phụ thuộc hoạt động.
 
 ## Tiếp theo
 
-- [Quản lý người dùng, group và role](user-management.md).
-- [API gateway và tên miền](gateway.md).
-- [Tham chiếu cấu hình](configuration.md).
+- [Quản lý người dùng, group và role](user-management.md)
+- [API gateway và tên miền](gateway.md)
+- [Xử lý sự cố](troubleshooting.md)

@@ -5,29 +5,34 @@ sidebar_position: 0
 description: The role of Hanas Catalog, how it differs from the query engine's execution catalog, and the data governance guides.
 ---
 
-Hanas Catalog is where you search for, describe, and track the data assets of Hanas Data Platform. This section is for data stewards, analytics engineers, and administrators who need to know where data is, who owns it, where it comes from, and who can access it.
+Hanas Catalog helps you find, describe, and track data assets in Hanas Data Platform. This section is for data stewards, analytics engineers, and administrators who need to identify where data comes from, who owns it, and who can access it.
 
-In Hanas Console, Hanas Catalog lives under the **Data Governance** menu, with the **Glossary**, **Tags**, and **Data Sources** sub-items. The landing page of the menu is the metadata search.
+In the Hanas Console sidebar, select **Data Governance** to open metadata search. It has its own entry beside **Connections**, with **Glossary**, **Tags**, and **Metadata ingestion** as submenu items. **Metadata ingestion** appears for users with Data Governance admin access.
+
+:::note Requirements
+
+The deployment must enable the Data Governance module. Which assets you can see depends on your access and the metadata collected.
+
+:::
 
 ## Two kinds of catalog in the platform
 
-Hanas Console has two concepts called "catalog" that serve different purposes. Keep them distinct so you know where to work.
-
-| | Query engine execution catalog | Hanas Catalog (metadata and governance) |
+| | Query engine execution catalog | Hanas Catalog |
 |---|---|---|
-| Purpose | Browse sources, workspaces, folders, tables, and views to query | Discover, describe, tag, and track the lineage of data assets |
-| Data it manages | Objects the query engine reads and writes directly | Metadata collected by metadata ingestion or declared by users |
-| Typical actions | Run SQL, create views, set Reflections, grant object permissions | Search, edit descriptions, apply tags and terms, view lineage |
-| Scope | Only data the query engine manages | Can also include dbt, Superset, and other metadata collection sources |
+| Purpose | Find sources, workspaces, folders, tables, and views to query. | Discover, describe, label, and trace data assets. |
+| Information it manages | Objects that the query engine uses to read and write data. | Metadata from connectors and information added by editors. |
+| Actions | Run SQL, create views, configure Reflections, and grant object permissions. | Search, edit descriptions, apply tags and terms, and view lineage. |
+| Scope | Objects managed by the query engine. | Can include dbt models, Superset assets, and tables in source systems. |
 
-Hanas Catalog does not replace the query engine. It reads metadata, while whether you can view a dataset is still decided by the query engine based on the viewer's own session.
+The catalog applies query engine visibility when showing related assets. dbt and Superset assets also have service-specific access requirements. See [Data access control](access-control.md).
 
 ```mermaid
 flowchart LR
-  SRC["Metadata sources<br/>query engine, Oracle, dbt, Superset"] --> ING["Metadata ingestion"]
+  SRC["Metadata sources"] --> ING["Metadata ingestion"]
+  DBT["dbt run"] -->|"Sends a refresh request"| ING
+  LOAD["Ingestion run"] -->|"Catalog reads changes"| ING
   ING --> CAT["Hanas Catalog"]
-  USER["Users"] --> CAT
-  CAT --> V["Search, dataset details,<br/>glossary, tags, lineage"]
+  CAT --> V["Search, dataset details, and lineage"]
 ```
 
 ## Pages in this section
@@ -35,14 +40,15 @@ flowchart LR
 | Page | Content |
 |---|---|
 | [Search and discover data assets](catalog.md) | Search, filter, and read the dataset details page. |
-| [Metadata ingestion](metadata-ingestion.md) | Create sources and recipes, run on a schedule, Run History, and Secrets. |
-| [Glossary, tags, and ownership](glossary-and-tags.md) | Standardize terminology, apply labels, and assign owners. |
-| [Lineage](lineage.md) | View upstream and downstream relationships and the limits on lineage sources. |
-| [Data access control](access-control.md) | Permission domains, grants, row access policies, and column masking. |
+| [Metadata ingestion](metadata-ingestion.md) | Create sources, test connections, monitor runs, and refresh on events. |
+| [Glossary, tags, and ownership](glossary-and-tags.md) | Define business terms, label assets, and assign owners. |
+| [Lineage](lineage.md) | View upstream and downstream relationships and add lineage from SQL. |
+| [Data access control](access-control.md) | Identify application permissions, object grants, and row and column policies. |
+| [Sharing and notifications](sharing.md) | Learn about sharing permissions and notifications for failed runs. |
 
 ## Permissions in Hanas Catalog
 
-Hanas Catalog has three levels: viewer, editor, and admin; a higher level includes the lower ones. A user with no role is treated as a viewer. See [Data access control](access-control.md) for details.
+Hanas Catalog has three access levels. Viewers read metadata, editors update it, and admins also manage metadata sources. Signed-in users default to viewer when their token has no Data Governance role.
 
 ## Next steps
 

@@ -5,76 +5,73 @@ sidebar_position: 3
 description: Build a glossary, manage tags, and assign owners for data assets in Hanas Catalog.
 ---
 
-Glossary, tags, and ownership help everyone share one language about data and know who is responsible. This page is for data stewards and data owners.
+Data stewards and owners can use Hanas Catalog in Hanas Data Platform to define terms, classify assets, and identify who is responsible. This information helps users assess datasets in search results and on the details page.
 
 ## Concepts
 
 | Component | Purpose |
 |---|---|
-| Term | A business term with a definition, for example "Individual customer". |
-| Term group | A folder to organize terms in a hierarchy. |
-| Related terms | Relationships between terms, helping readers move from one concept to a related one. |
-| Tag | A lightweight label for classification, for example sensitivity level or data domain. Each tag has a color. |
-| Owner | The person or team responsible for the asset. |
-
-A term describes business meaning; a tag is for filtering and quick classification. If the same concept needs both a definition and filtering, use a term and keep tags for technical classification.
+| Term | A defined business term, such as “Individual customer”. |
+| Term group | A folder that organizes terms by business domain or classification level. |
+| Related terms | Relationships that explain the meaning or structure of terms. |
+| Tag | A label that helps users filter by domain, data tier, or sensitivity. |
+| Owner | A person or group responsible for an asset. |
 
 ## Requirements
 
 :::note Requirements
 
-The viewer level is read-only. Applying and removing tags, terms, and owners, editing descriptions, creating and editing tag definitions, and managing the glossary require the editor level. See [Data access control](access-control.md).
+The deployment must enable the Data Governance module. Viewers can read metadata. You need editor access to manage glossaries, tags, and ownership on assets you can view. See [Data access control](access-control.md).
 
 :::
 
 ## Build a glossary
 
-1. Open **Data Governance** in Hanas Console and choose **Glossary**.
-2. Create a term group for a business domain, for example "Customer" or "Account".
-3. In the group, create a term and enter its name and definition.
-4. Use the **Related terms** action to link related terms.
-5. Add documentation or explanatory links if needed.
-6. Apply the term to the relevant data assets.
+1. Open **Data Governance** in Hanas Console and select **Glossary**.
+2. Select **Create Term Group** to create a group for a business domain such as “Customer”.
+3. Select **Create Glossary Term** to create a term with a name, definition, and parent group.
+4. Open **Related Terms** to add relationships to other terms.
+5. Open **Related Assets** to see datasets that carry the term or to update the asset list.
 
-You can rename terms, move them between groups, or delete them.
+Use **Contains** when one concept includes another, and **Inherits** when a concept is a specific kind of another concept. The reverse relationship appears as **Contained by** or **Inherited by**.
+
+You can rename a term, move it to another group, or delete it. A group must be empty before you can delete it. Within a parent group, term names must be unique among terms and child group names must be unique among groups, regardless of case. The creation dialog limits names to 100 characters.
 
 ## Manage tags
 
-1. Open **Data Governance** and choose **Tags**.
-2. Create a new tag: enter a name and description, choose a color, and choose the tag owner.
-3. Edit or delete tags when needed.
+1. Open **Data Governance** and select **Tags**.
+2. Select **Create Tag** to enter a name and description and choose a color. You can add an owner to the tag definition.
+3. Select **Edit** on the tag's row to update its name, description, or color.
+4. Open **Applied to** to see how many assets carry the tag and go to the filtered results.
 
-:::caution Note when deleting a tag
+The dialog limits tag names to 100 characters. For a new tag, choose a name without commas or parentheses so the name can serve as its identifier.
 
-Deleting a tag definition removes the tag from every asset it is applied to, including assets you do not have permission to view. Check the scope before you delete.
+:::caution Current limitations
+
+Deleting a tag definition removes it from the assets and columns that carry it, including those outside your view permissions. Counts in **Applied to** reflect the assets you can see.
 
 :::
 
 ## Apply to assets
 
-You can apply tags, terms, and owners in several places:
+Use the summary panel on the details page to apply a dataset-level tag, term, or owner. To apply a tag or term to a column, open **Columns** and select the column. After applying it, use **Tag**, **Glossary Term**, or **Owner** when searching for related datasets.
 
-- The dataset details page: for the dataset and for each column.
-- The search results list: quickly apply a tag or term.
-- The term or tag details page: add many assets at once.
+The available owner types include **Technical Owner**, **Business Owner**, **Data Steward**, and **None**. Choose the type that fits the responsibilities of the person or group you assign.
 
-After applying them, you can filter search results by tag, term, or owner. See [Catalog](catalog.md).
+When a target table and its dbt model are linked, Console prefers to save dataset-level tags and terms to the non-dbt table record when it can identify it. This helps preserve labels added by users across dbt source runs.
 
 ## Organization example
 
-A retail banking data team might use:
-
-| Type | Value |
+| Type | Retail banking example |
 |---|---|
-| Term group | Customer, Account, Transaction |
-| Term | Individual customer, Available balance |
-| Tag | `pii`, `gold`, `deprecated` |
-| Owner | Customer data team |
+| Term group | “Customer”, “Account”, “Transaction”. |
+| Term | “Individual customer”, “Available balance”. |
+| Tag | `pii` for columns with personal information, `gold` for datasets in the analytics serving layer. |
+| Owner | The group responsible for customer data. |
 
 ## Limitations
 
-- Custom properties added from the UI are not confirmed to be saved to the server; do not use them to store important information.
-- The Domains screen is no longer a separate page and has been moved to search.
+Tags and terms describe assets. To control who can view the data, configure object permissions or policies in the query engine. See [Data access control](access-control.md).
 
 ## Next steps
 

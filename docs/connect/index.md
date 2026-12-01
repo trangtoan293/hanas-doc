@@ -2,46 +2,47 @@
 title: Kết nối dữ liệu
 sidebar_label: Kết nối dữ liệu
 sidebar_position: 0
-description: Hai cách đưa dữ liệu vào Hanas Data Platform - truy vấn trực tiếp nguồn ngoài hoặc nạp vào lakehouse Iceberg - và các trang hướng dẫn tương ứng.
+description: Kết nối nguồn để truy vấn trực tiếp, tải tệp lên SQL Studio hoặc nạp dữ liệu vào lakehouse Iceberg.
 ---
 
-Mục này hướng dẫn bạn đưa dữ liệu vào **Hanas Data Platform**: kết nối nguồn để truy vấn tại chỗ, tải tệp lên, hoặc nạp dữ liệu từ hệ thống vận hành vào lakehouse. Nội dung dành cho data engineer và quản trị viên dữ liệu.
+Mục này hướng dẫn data engineer và quản trị viên dữ liệu đưa dữ liệu vào **Hanas Data Platform** từ **Hanas Console**.
 
-## Hai cách đưa dữ liệu vào nền tảng
-
-Hanas có hai đường tách biệt, dùng cho hai nhu cầu khác nhau.
-
-| Tiêu chí | Truy vấn trực tiếp (federation) | Nạp vào lakehouse (Ingestion) |
+| Cách tiếp cận | Dữ liệu nằm ở đâu | Khi nào nên dùng |
 |---|---|---|
-| Dữ liệu nằm ở đâu | Vẫn ở hệ thống nguồn | Được sao chép vào bảng Iceberg |
-| Cách thực hiện | Thêm nguồn trong Connections, truy vấn bằng SQL | Tạo connection, destination và luồng nạp |
-| Độ tươi của dữ liệu | Đọc trực tiếp khi truy vấn | Theo lịch chạy hoặc theo thay đổi (CDC) |
-| Tải lên hệ thống nguồn | Mỗi truy vấn đọc từ nguồn | Chỉ tăng khi luồng nạp chạy |
-| Phù hợp khi | Khám phá nhanh, đối chiếu, dữ liệu không đổi nhiều | Phân tích lặp lại, lưu lịch sử, giảm tải cho hệ thống vận hành |
+| Truy vấn trực tiếp | Dữ liệu nằm tại hệ thống nguồn. Query engine lưu metadata để truy vấn. | Khám phá dữ liệu hoặc đối chiếu kết quả với hệ thống nguồn. |
+| Tải tệp lên | Tệp và dataset được lưu trong home space của bạn. | Truy vấn một tệp cục bộ, chẳng hạn tệp tham chiếu dùng một lần. |
+| Nạp vào lakehouse | Luồng nạp ghi dữ liệu vào bảng Apache Iceberg. | Phân tích lặp lại, lưu lịch sử thay đổi hoặc chuyển phần lớn truy vấn sang lakehouse. |
 
 ```mermaid
 flowchart LR
-  A["Object storage, lakehouse catalog"] -->|"Thêm nguồn"| Q["Query engine"]
-  B["CSDL, Kafka, REST API"] -->|"Luồng nạp"| I["Ingestion"]
-  I --> L["Bảng Iceberg trong lakehouse"]
-  L --> Q
-  U["Tệp tải lên"] --> Q
-  Q --> S["SQL Editor, view, Reflection"]
+  C["Connections"] -->|"Truy vấn trực tiếp"| Q["Query engine"]
+  C -->|"Nguồn tương thích và catalog đích"| I["Ingestion"]
+  A["Kết nối Kafka hoặc REST API"] --> I
+  I --> T["Bảng Iceberg"]
+  T --> Q
+  U["Tệp trong home space"] --> Q
+  Q --> S["SQL Studio"]
 ```
 
-Hai cách bổ trợ nhau: dữ liệu nạp vào lakehouse cũng được truy vấn qua query engine như mọi nguồn khác. Thông thường bạn khám phá dữ liệu bằng federation, rồi chuyển sang nạp khi cần dữ liệu ổn định và nhanh.
+Với bảng database tương thích, mở **Load into Lakehouse** từ panel chi tiết để chuyển sang wizard với nguồn và bảng đã chọn. Dữ liệu đích cập nhật theo kết quả từng run, kể cả khi nguồn được đọc bằng CDC.
+
+:::note Điều kiện
+
+Bản triển khai cần bật mô-đun Ingestion để hiển thị **Ingestion Flows** và thao tác **Load into Lakehouse** cho bảng tương thích. Tải tệp lên phụ thuộc cấu hình query engine của môi trường.
+
+:::
 
 ## Các trang trong mục
 
 | Trang | Nội dung |
 |---|---|
-| [Nguồn dữ liệu truy vấn trực tiếp](./data-sources.md) | Nhóm connector, các bước thêm nguồn, tuỳ chọn metadata refresh, format tệp thành dataset. |
-| [Tải tệp lên](./file-upload.md) | Tải tệp từ cây DATA của SQL Editor và chọn định dạng. |
-| [Nạp dữ liệu vào lakehouse (Ingestion)](./ingestion.md) | Khái niệm, các engine nạp, wizard tạo luồng, ánh xạ kiểu dữ liệu, giới hạn. |
-| [Lịch chạy, checkpoint và chạy lại](./ingestion-schedules.md) | Lịch, checkpoint, chạy lại, theo dõi run và xử lý lỗi. |
+| [Nguồn dữ liệu truy vấn trực tiếp](./data-sources.md) | Thêm source, cấu hình metadata, định dạng tệp và xem trước bảng. |
+| [Tải tệp lên](./file-upload.md) | Lưu tệp cục bộ thành dataset trong home space từ **SQL Studio**. |
+| [Nạp dữ liệu vào lakehouse (Ingestion)](./ingestion.md) | Chọn engine, kiểm tra nguồn và đích, cấu hình bảng và chia sẻ luồng nạp. |
+| [Lịch chạy, checkpoint và chạy lại](./ingestion-schedules.md) | Đặt lịch, theo dõi watermark, đọc log và khôi phục run thất bại. |
 
 ## Tiếp theo
 
-- Truy vấn dữ liệu vừa kết nối trong [SQL Editor](../query/sql-studio.md).
-- Tăng tốc truy vấn trên nguồn ngoài bằng [Reflection](../query/acceleration.md).
-- Thu thập metadata để tìm kiếm tài sản dữ liệu: [Thu thập metadata](../govern/metadata-ingestion.md).
+- [SQL Studio](../query/sql-studio.md)
+- [Reflection](../query/acceleration.md)
+- [Thu thập metadata](../govern/metadata-ingestion.md)

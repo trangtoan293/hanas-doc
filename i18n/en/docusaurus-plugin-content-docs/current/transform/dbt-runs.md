@@ -2,49 +2,44 @@
 title: Run, test, and schedule dbt
 sidebar_label: Run and schedule dbt
 sidebar_position: 2
-description: Run dbt commands with targets and selectors, read logs and artifacts, test data, and configure run schedules.
+description: Choose a dbt command, target, and code version, inspect node results, and configure schedules in Hanas Console.
 ---
 
-Hanas Data Platform stores the status, logs, and artifacts of dbt executions in Hanas Console. This page shows you how to choose a command, check the results, and add verified work to a schedule.
+Hanas Data Platform records status, logs, and artifacts for dbt runs. This page shows how to inspect a run in Hanas Console and verify which code a schedule uses.
 
 ## Concepts
 
-A run is one execution of a command on a project with a chosen target and model scope. A selector limits the dbt resources to process; the target determines which connection configuration is used.
+A target selects the execution configuration in `profiles.yml`. A selector limits the dbt resources in scope, for example by model name or tag.
 
 | Command | Purpose |
 |---|---|
-| `dbt compile` | Compile models into SQL to check logic and dependencies. |
-| `dbt run` | Build the models in the selected scope. |
-| `dbt build` | Execute resources and tests following dbt dependencies. |
-| `dbt test` | Run the tests declared in the project. |
-| `dbt seed` | Load the project's seed data. |
-| `dbt snapshot` | Run the snapshot definitions provided by the project. |
-| `dbt source freshness` | Check freshness according to the source's freshness configuration. |
-| `dbt deps` | Install the dependencies declared for the project. |
-| `dbt docs generate` | Generate artifacts for documentation and metadata collection. |
-
-A successful command does not by itself confirm that the data meets every business requirement. You need to declare tests, freshness conditions, and reconciliation checks that fit the model you are building.
+| `dbt compile` | Inspect compiled SQL. |
+| `dbt run` | Build selected models. |
+| `dbt build` | Build resources and run tests in dependency order. |
+| `dbt test` | Run declared tests. |
+| `dbt seed`, `dbt snapshot` | Load seed data or update dbt snapshots. |
+| `dbt source freshness` | Check freshness against the source configuration. |
+| `dbt deps`, `dbt docs generate` | Install packages or generate documentation artifacts. |
 
 ## Requirements
 
 :::note Requirements
 
-You need `dbt-editor` or `dbt-admin` to run, cancel, and schedule dbt. Viewers can see history, logs, and the read tools that are allowed. Connections, targets, and data permissions must be prepared before you run.
+With `dbt-editor` or higher, you need **Can run** to start or cancel a dbt run and **Can edit** to create, change, or delete schedules. **Can view** lets you read run history and results. Prepare the connection, target, and data access before running dbt. A **Compute Engine (Spark)** target requires Compute access as well.
+
+Cron schedules run under the creator's identity. The platform query engine connection requires data access and a valid credential for background runs. Check the schedule card for authentication warnings.
 
 :::
 
-No one is acting at the moment a schedule triggers. The scheduled query engine run path needs the offline credential of the person who created the schedule; a missing or expired credential makes the job fail.
+## Run and test manually
 
-## Run manually
+1. Open the project in **dbt Studio** and save your changes.
+2. Select the target you want to test.
+3. Choose a dbt command in the IDE. Use **Run** for the open model or **Build All** for the project.
+4. Use a selector in **Terminal** if you need to limit the scope.
+5. Open **Orchestrate** → **Runs** to check the status and individual node results.
 
-1. Open the project in **dbt Studio** to check the saved model content.
-2. Choose the **Target** that matches the environment you want to run in, to avoid writing data to the reporting zone by mistake.
-3. Choose a command such as **Build**, **Run**, or **Test** according to the goal of the execution.
-4. Enter a selector when you want to limit the run to a specific model or group of dependencies.
-5. Start the run and open the log to follow progress, warnings, and the first error message.
-6. Open the run details to compare the status with the result of each dbt resource after it completes.
-
-The equivalent commands below use the `dev` target and a transaction model that already exists in the project:
+Here are example commands for an existing model named `fct_transaction`. The plus sign before the model name includes upstream dependencies in the build.
 
 ```bash
 dbt compile --target dev --select fct_transaction
@@ -52,18 +47,13 @@ dbt build --target dev --select +fct_transaction
 dbt test --target dev --select fct_transaction
 ```
 
-The plus sign before a model name also selects its upstream dependencies, following dbt selector syntax. Check the selection scope before you run models that write data.
-
-## Add data tests
-
-The YAML below shows a check that the transaction key is not null and not duplicated. Use the `unique` test only when the grain defines exactly one row per `transaction_id`.
+Declare tests according to the model's grain. The example assumes one row per transaction. Add relationship and periodic total checks when you need to reconcile results.
 
 ```yaml
 version: 2
-
 models:
   - name: fct_transaction
-    description: Each row is one standardized transaction.
+    description: One row per standardized transaction.
     columns:
       - name: transaction_id
         tests:
@@ -74,65 +64,77 @@ models:
           - not_null
 ```
 
-Add relationship checks, valid-status checks, and total-amount-per-period checks if the model needs reconciliation. Freshness is only meaningful when the source has time configuration and thresholds agreed on by the data team.
+## Choose code for a schedule or dbt step
 
-## Monitor and cancel runs
-
-Open **dbt Studio** → **Orchestrate** and then choose **Runs** to see the history of recorded runs. The run details show the command, target, time, status, and logs for diagnosis.
-
-Live logs are streamed from the runner; artifacts are stored according to the execution result. When you need to stop a job, choose **Cancel** on the active run, then check the final status.
-
-Canceling or failing midway does not automatically roll back all the data that earlier models already wrote. Before you rerun, check idempotency, materialization, and the scope of the models that already succeeded.
-
-## Create a dbt schedule
-
-1. Open **dbt Studio** → **Orchestrate** and then choose **Schedules** to manage the workspace schedules.
-2. Choose to create a schedule and enter a name that clearly describes the job to run.
-3. Choose the project, command, target, and selector, matching the configuration that already ran successfully.
-4. Enter a cron expression or choose a built-in schedule template to define the trigger times.
-5. Check the list of upcoming run times calculated by the backend before you save the schedule.
-6. Enable the schedule and watch the first run to verify credentials, data permissions, and results.
-
-:::note Requirements
-
-dbt schedules currently evaluate cron in UTC. For example, `0 2 * * *` is 02:00 UTC, which is 09:00 in Vietnam. Compare the times displayed in the UI before you confirm the schedule.
-
-:::
-
-| Field | Meaning |
+| **Code to run** | Code selected at run start |
 |---|---|
-| Project | The project containing the dbt resources to execute. |
-| Command | The command the schedule triggers. |
-| Selector | The scope of models and dependencies selected. |
-| Target | The run environment configuration prepared by the dbt admin. |
-| Cron | The schedule expression; check the upcoming runs. |
-| Active | Enable or pause new triggers. |
-| Webhook | The channel that receives failure notifications, once configured and accessible. |
+| **Committed version (HEAD)** | The HEAD commit of the current workspace branch. Uncommitted edits are excluded. |
+| **Working copy** | The saved workspace contents, including uncommitted edits. |
 
-## Limitations
-
-The runner has a mechanism that skips some nodes it has proven unchanged. For table, incremental, and snapshot nodes, the decision also relies on Iceberg snapshot history when the required metadata can be read.
-
-If the runner cannot prove that the state is unchanged, it still builds the node. You can force a rebuild with `--rebuild-unchanged`; `--full-refresh` also disables this optimization when used.
+New schedules and dbt steps default to HEAD. The form switches to **Working copy** when the project has no commit. The runner resolves local HEAD at run start, including for targets named `prod`. To use a commit from the remote, bring it into the current workspace branch with Git before the run. **Code to run** offers the two options above. Check the run log for the commit used. The runner uses a temporary directory for HEAD and may copy `dbt_packages` or `profiles.yml` from the workspace if the commit lacks them.
 
 :::caution Current limitations
 
-The `publish_schema` field in a dbt schedule does not yet perform Iceberg publishing. Do not use this field as a data release step; model the target table in the project and check the write result.
+Use **Working copy** for DuckDB and **Compute Engine (Spark)**. These targets do not support HEAD execution through this mechanism yet.
+
+:::
+
+## Monitor and cancel runs
+
+Under **Orchestrate** → **Runs**, filter by project, status, command, or date range. The list refreshes while runs are active. Open a run to see status in the interface language and inspect the tabs in its side panel.
+
+| Tab | Contents |
+|---|---|
+| **Overview** | Run information, progress, and errors when available. |
+| **Node results** | Status per node. Expand a row for details such as the relation and compiled SQL, when available. |
+| **Logs** | Run logs, updated live while the run is active. |
+| **run_results.json** | The results artifact if the run produced it. |
+
+Select **Cancel run** while a run is active. You can enter a reason before confirming. Cancelled run details show who cancelled it and the recorded reason, when available. A failure or cancellation can leave data already written. Check successful nodes before rerunning. A Pipeline dbt step may create another run if it resends the request before recording the run ID. Check run history before retrying.
+
+## Create a dbt schedule
+
+1. Open **dbt Studio** → **Orchestrate** → **Schedules**, then select **New schedule**.
+2. Enter a **Schedule name** and select the **Project**, **Command**, **Target environment**, and **Model selector** for the workload.
+3. Choose **Code to run**. Check that the target supports the selected mode.
+4. Enter a UTC **Cron expression** and check the upcoming times. For example, `0 2 * * *` corresponds to 09:00 in Vietnam.
+5. Enter a **Webhook URL** to receive a POST when a scheduled run ends unsuccessfully.
+6. Enable **Active**, select **Create schedule**, and check the first automatic run.
+
+A new schedule fires at the next matching cron time after the runner picks it up. **Run now** uses the saved command, selector, and target with the **Working copy** and the current user's identity. Check an automatic run to verify HEAD and background access. When pausing or enabling a HEAD schedule again, change **Active** in **Edit schedule** and check **Code to run** before saving. The **Pause** and **Resume** buttons on the card can reset the code mode.
+
+:::note Requirements
+
+When the deployment includes the Pipeline engine, use **Schedule with a Pipeline** to combine dbt with ingestion, SQL, or Compute on one schedule.
+
+:::
+
+## Optimization and metadata collection
+
+The runner can skip nodes it proves unchanged. For Iceberg tables, the decision also uses snapshot metadata when it is available. Use `--rebuild-unchanged` to request a rebuild or `--full-refresh` when you need a full refresh.
+
+:::note Requirements
+
+When the dbt runner connects to Hanas Catalog, a command that writes data can request a metadata refresh after the run. The background request uses successful node results to identify query engine relations for collection. Look up the tables in the catalog after the request is processed.
+
+:::
+
+:::caution Current limitations
+
+The schedule's `publish_schema` field does not publish Iceberg tables yet. Set the write destination in the model and target configuration.
 
 :::
 
 ## Troubleshooting
 
-| Symptom | Resolution |
+| Symptom | What to check |
 |---|---|
-| Run fails on the target | Check that the target belongs to the project and the connection is still usable. |
-| The schedule does not run on time | Check the UTC cron, the Active status, and the next run time. |
-| Manual runs work, but the schedule fails authentication | Ask an administrator to check the offline credential of the person who created the schedule. |
-| A test fails after the model has written | Read the failed resource and reconcile the data before you rerun. |
-| A run waits or is rejected due to load | Check the active runs and the runner's concurrency limit. |
+| A schedule uses older code | Compare the commit in the log with HEAD of the current workspace branch. |
+| A schedule does not run or fails authentication | Check **Active**, the UTC cron, the next run time, and the creator's credentials. |
+| A run waits or is rejected under load | Check active runs and the runner or Compute concurrency limit. |
 
 ## Next steps
 
-- [Orchestrate multiple steps with Pipeline](pipelines.md).
-- [Collect dbt metadata](../govern/metadata-ingestion.md).
-- [Modeling standards](modeling-standards.md).
+- [dbt Studio](dbt-studio.md).
+- [Orchestrate multiple steps with a Pipeline](pipelines.md).
+- [Metadata ingestion](../govern/metadata-ingestion.md).

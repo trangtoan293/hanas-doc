@@ -2,10 +2,10 @@
 title: Action và yêu cầu thay đổi
 sidebar_label: Action
 sidebar_position: 6
-description: Luồng action request với maker-checker và bộ xử lý bên ngoài, cùng giới hạn hiện tại về writeback trực tiếp.
+description: Luồng action request với maker-checker và bộ xử lý bên ngoài, hộp thư phê duyệt, cùng giới hạn hiện tại về writeback trực tiếp.
 ---
 
-Action mô tả một thao tác đề xuất trên một record, ví dụ cập nhật hạn mức hay đổi trạng thái. Trang này giải thích luồng **action request** hiện có và nêu rõ phần nào chưa hoạt động.
+Trong Hanas Data Platform, action mô tả thay đổi đề xuất trên một record, ví dụ cập nhật hạn mức. Trang này hướng dẫn gửi yêu cầu, phê duyệt và theo dõi kết quả xử lý.
 
 :::caution Giới hạn hiện tại
 
@@ -17,12 +17,12 @@ Writeback trực tiếp từ action vào record hiện bị chặn. Endpoint th�
 
 Một action gồm object type đích, parameters, thay đổi đề xuất và chính sách phê duyệt. Mỗi request lưu giá trị trước thay đổi, thay đổi đề xuất, parameters, revision của ontology và chính sách duyệt tại thời điểm gửi.
 
-Luồng dùng nguyên tắc **maker-checker**: người gửi và người duyệt là hai vai trò khác nhau. Phạm vi của người duyệt có thể gắn với giá trị property của record.
+Luồng **maker-checker** yêu cầu người khác quyết định thay đổi do bạn gửi. Quy tắc này áp dụng cho cả phê duyệt và từ chối. Phạm vi của người duyệt có thể gắn với giá trị property của record.
 
 | Vai trò | Việc làm |
 |---|---|
 | Người gửi | Tạo request từ trang chi tiết record, theo dõi và hủy khi còn chờ. |
-| Người duyệt | Xem hộp thư phê duyệt, duyệt hoặc từ chối kèm lý do. |
+| Người duyệt | Xem hộp thư phê duyệt, đối chiếu thay đổi, duyệt hoặc từ chối kèm lý do. |
 | Bộ xử lý bên ngoài | Tài khoản máy có role `ontology-action-worker`, nhận request đã duyệt, thực hiện và báo kết quả. |
 
 ## Vòng đời request
@@ -46,16 +46,29 @@ Trạng thái `completed` ghi nhận kết quả mà worker báo cáo. Nó khôn
 
 ## Các bước dùng
 
+### Gửi yêu cầu
+
 1. Mở trang chi tiết của một record có action.
 2. Chọn action, nhập parameters và gửi request.
-3. Theo dõi trong danh sách request của record hoặc trong **Ontology** > **My requests**.
-4. Người duyệt xử lý request trong hộp thư phê duyệt.
+3. Theo dõi trong danh sách request của record, hoặc trong **Ontology** > **My requests**.
+
+Mục **My requests** tập hợp các yêu cầu bạn đã gửi trong tenant, kèm trạng thái và mã tham chiếu ngoài khi worker cung cấp. Bạn có thể hủy một yêu cầu còn chờ duyệt; nội dung record không thay đổi.
+
+### Duyệt yêu cầu
+
+1. Mở **Ontology** > **Approval inbox**.
+2. Đối chiếu project, người gửi, record và bảng giá trị trước và sau thay đổi đề xuất.
+3. Chọn **Approve** hoặc **Reject** kèm lý do để người yêu cầu biết cần sửa gì.
+
+Hộp thư chỉ hiện các yêu cầu khớp role và phạm vi Maker-Checker của bạn; danh sách có thể trống dù hệ thống có yêu cầu đang chờ người khác duyệt.
 
 :::note Điều kiện
 
-Trang chi tiết chỉ hiện action khi ontology định nghĩa action cho object type. Mục **My requests** trong menu **Ontology** luôn hiển thị; đây là nơi bạn theo dõi các request đã gửi. Nếu bạn cần truy cập hộp thư phê duyệt, liên hệ quản trị viên.
+Để gửi yêu cầu từ Console, bạn cần quyền xem Ontology và một record có action đã được khai báo. Menu **Approval inbox** hiển thị cho người có quyền xem. Quyền quyết định từng yêu cầu do chính sách action xác định.
 
 :::
+
+Nếu yêu cầu đã đổi phiên bản hoặc đã được xử lý, Console báo **The request has changed**. Làm mới danh sách và xem lại yêu cầu còn chờ trước khi quyết định.
 
 ## Dành cho nhà phát triển
 
@@ -68,6 +81,9 @@ Các endpoint request nằm trong nhóm Action trên trang [Ontology API](../dev
 | Gọi endpoint thực thi action cũ nhận lỗi | Dùng endpoint gửi request. |
 | Request đứng ở trạng thái đã duyệt | Chưa có worker nhận; kiểm tra bộ xử lý bên ngoài. |
 | Không thể duyệt request của chính mình | Maker-checker yêu cầu người duyệt khác. |
+| Không thấy yêu cầu trong hộp thư | Yêu cầu nằm ngoài role hoặc phạm vi duyệt của bạn. |
+| Quyết định bị từ chối vì yêu cầu đã đổi | Làm mới danh sách rồi quyết định lại trên bản mới nhất. |
+| Yêu cầu thất bại khi thực hiện | Liên hệ quản trị project và gửi chi tiết lỗi trước khi gửi lại, để tránh thực hiện trùng. |
 
 ## Tiếp theo
 

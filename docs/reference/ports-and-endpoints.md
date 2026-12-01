@@ -2,77 +2,128 @@
 title: Cổng và endpoint
 sidebar_label: Cổng và endpoint
 sidebar_position: 2
-description: Bảng cổng và Service của các thành phần Hanas Data Platform trong cụm Kubernetes, cùng đường dẫn API qua gateway.
+description: Bảng Service, cổng và tiền tố API của các thành phần Hanas Data Platform trong cụm Kubernetes và qua gateway.
 ---
 
-Trang này liệt kê các Service, cổng và đường dẫn mà Hanas Data Platform sử dụng. Bạn dùng nó khi cấu hình firewall, gateway, NetworkPolicy hoặc khi cần biết một client nên kết nối tới đâu.
+Trang này liệt kê các cổng và endpoint của Hanas Data Platform để bạn cấu hình firewall, gateway, NetworkPolicy hoặc client SQL.
 
 :::note Phạm vi
 
-Bảng được suy ra từ cấu hình bộ cài ngày 05/11/2026. Tên Service và cổng thực tế cần được xác nhận sau cài đặt bằng `kubectl get svc,endpoints` trong từng namespace.
+Tên Service, namespace và cổng dưới đây theo cấu hình cơ sở của bộ cài. Các giá trị có thể thay đổi theo bản triển khai. Dùng `kubectl get svc` trong namespace tương ứng để xác nhận Service đang chạy.
 
 :::
 
 ## Service trong cụm
 
-Mọi Service ứng dụng là ClusterIP. Service headless (`clusterIP: None`) phục vụ DNS ổn định và liên lạc nội bộ giữa các pod.
+Các Service ứng dụng dùng ClusterIP theo cấu hình cơ sở. Service headless cung cấp DNS cho các pod cần địa chỉ ổn định.
 
-| Namespace | Service | Cổng | Vai trò |
+| Thành phần | Namespace | Service | Cổng Service và mục đích |
 |---|---|---|---|
-| `dataplatform` | `console-ui` | 80 (container 8080) | Điểm vào Hanas Console, nginx reverse proxy |
-| `dataplatform` | `console-user-api` | 8081 | API người dùng và quyền |
-| `dataplatform` | `dremio-26` | 9047, 31010, 32010 | Query engine: REST/web, SQL client, Arrow Flight |
-| `dataplatform` | `dremio-26-headless` | 9047, 31010, 32010, 45678, 45679, 44349, 50000 | DNS ổn định và liên lạc nội bộ giữa các role |
-| `dataplatform` | `dremio-26-zookeeper` | 2181 (2888, 3888 nội bộ) | Điều phối query engine |
-| `keycloak-dp` | `keycloak` | 80 (container 8080) | Realm, OIDC và Admin API |
-| `keycloak-dp` | `keycloak-postgresql` | 5432 | Cơ sở dữ liệu Keycloak |
-| `hanas-minio` | `hanas-minio` | 9000 | S3 API (MinIO Console tắt) |
-| `superset-dp` | `superset` | 8088 | Superset UI và API |
-| `superset-dp` | `superset-superset-postgresql` | 5432 | Metadata Superset |
-| `superset-dp` | `superset-superset-redis-master` | 6379 | Cache và Celery |
-| `ontology` | `ontology-ontology-platform-api` | 8200 | Ontology REST, readiness `/readyz` |
-| `ontology` | `ontology-ontology-platform-graph-worker` | 8210 | Xử lý đồ thị, nội bộ |
-| `ontology` | `ontology-ontology-platform-postgres` | 5432 | Cơ sở dữ liệu Ontology |
-| `ontology` | `ontology-ontology-platform-redis` | 6379 | Cache |
-| `kapas` | `kapas-web` | 8088 | Giao diện và API Kapas, callback SSO |
-| `kapas` | `kapas-postgres`, `kapas-redis` | 5432, 6379 | Datastore riêng của Kapas |
-| `dbt-studio` | `dbt-dbt-runner` | 8080 | dbt Studio API |
-| `dbt-studio` | `dbt-postgresql`, `dbt-redis-master` | 5432, 6379 | Metadata và Redis của dbt Studio |
-| `hanas-catalog` | `hanas-catalog-api`, `hanas-catalog-postgres` | 8091, 5432 | Chỉ có khi bật Hanas Catalog; runner không có Service HTTP |
-| `ingestion` | `ingestion-service`, `ingestion-service-postgres` | 8090, 5432 | Chỉ có khi bật Ingestion |
-| `hanas-compute` | Service theo từng Spark run | Theo từng run | Sinh động khi chạy Compute |
+| Hanas Console | `dataplatform` | `console-ui` | `80` cho web và reverse proxy, chuyển tới cổng `8080` của container. |
+| User API | `dataplatform` | `console-user-api` | `8081` cho API người dùng và phân quyền. |
+| query engine | `dataplatform` | Service chính | `9047` cho HTTP và REST API, `31010` cho JDBC và ODBC, `32010` cho Arrow Flight. |
+| query engine | `dataplatform` | Service headless | `9047`, `31010`, `32010`, `45678`, `45679`, `44349`, `50000` cho DNS ổn định và kết nối nội bộ. |
+| ZooKeeper | `dataplatform` | Service ZooKeeper của query engine | `2181` cho client nội bộ. Service headless của ZooKeeper dùng `2888` và `3888` để đồng bộ và bầu leader. |
+| Keycloak | `keycloak-dp` | `keycloak` | `80` cho OIDC và Admin API, chuyển tới cổng `8080` của container. |
+| MinIO | `hanas-minio` | `hanas-minio` | `9000` cho S3 API. Giao diện quản trị MinIO mặc định tắt. |
+| Iceberg catalog | Xem lệnh bên dưới | Service chính | `8181` cho REST catalog dưới `/api/catalog`, `8182` cho endpoint quản trị. |
+| Giao diện quản trị Iceberg catalog | Cùng namespace với Iceberg catalog | Service giao diện | `8080` cho giao diện web và proxy `/api/` tới catalog. |
+| Apache Superset | `superset-dp` | `superset` | `8088` cho giao diện và API. |
+| Ontology API | `ontology` | `ontology-ontology-platform-api` | `8200` cho REST API. |
+| Ontology graph worker | `ontology` | `ontology-ontology-platform-graph-worker` | `8210` cho xử lý đồ thị. |
+| Kapas | `kapas` | `kapas-web` | `8088` cho giao diện, API và callback SSO. |
+| dbt runner | `dbt-studio` | `dbt-dbt-runner` | `8080` cho API của dbt runner. |
+| Compute | `dbt-studio` | `dbt-dbt-runner` | `8081` cho API Compute khi Compute được cài trong cùng pod. |
+| Hanas Catalog API | `hanas-catalog` | `hanas-catalog-api` | `8091` cho API catalog. |
+| Ingestion | `ingestion` | `ingestion-service` | `8090` cho API và endpoint kiểm tra sức khỏe. |
 
-Các Service Hanas Catalog, Ingestion và Compute chỉ xuất hiện khi bạn bật tính năng tương ứng trong [Tham chiếu cấu hình](../operate/configuration.md).
+| Datastore | Service theo cấu hình cơ sở | Cổng |
+|---|---|---:|
+| PostgreSQL của Keycloak | `keycloak-postgresql` | 5432 |
+| PostgreSQL và Redis của Superset | `superset-superset-postgresql`, `superset-superset-redis-master` | 5432, 6379 |
+| PostgreSQL và Redis của Ontology | `ontology-ontology-platform-postgres`, `ontology-ontology-platform-redis` | 5432, 6379 |
+| PostgreSQL và Redis của Kapas | `kapas-postgres`, `kapas-redis` | 5432, 6379 |
+| PostgreSQL và Redis của dbt runner | `dbt-postgresql`, `dbt-redis-master` | 5432, 6379 |
+| PostgreSQL của Hanas Catalog và Ingestion | `hanas-catalog-postgres`, `ingestion-service-postgres` | 5432 |
+| PostgreSQL của Iceberg catalog | Service PostgreSQL cùng namespace với Iceberg catalog | 5432 |
+
+:::note Điều kiện
+
+Các Service tùy chọn có mặt khi mô-đun hoặc công tắc hạ tầng tương ứng được bật và bộ cài triển khai dịch vụ tại chỗ. Với dịch vụ dùng lại qua `existing`, tra URL trong cấu hình bản triển khai. Xem [Tham chiếu cấu hình](../operate/configuration.md).
+
+:::
+
+Các lệnh sau dùng tên mặc định. Chạy lệnh thứ hai khi bản triển khai có Iceberg catalog.
+
+```bash
+kubectl -n dataplatform get svc dremio-26 dremio-26-headless dremio-26-zookeeper
+kubectl -n hanas-polaris get svc
+```
+
+:::note Điều kiện
+
+Để công bố giao diện quản trị Iceberg catalog qua APISIX, bật Iceberg catalog, giao diện quản trị và tính năng đăng ký route. Gateway chuyển host riêng của giao diện tới cổng `8080`. Cổng `8182` dành cho truy cập trong cụm. Xem [API gateway và tên miền](../operate/gateway.md).
+
+:::
 
 ## Cổng của query engine
 
-| Cổng | Giao thức | Người dùng |
+| Cổng | Giao thức | Mục đích |
 |---:|---|---|
-| 9047 | HTTP: web và REST API | Người dùng, [REST API](../develop/query-engine-api.md) |
-| 31010 | JDBC và ODBC | [SQL client](../develop/sql-clients.md) |
-| 32010 | Arrow Flight / Flight SQL | [SQL client](../develop/sql-clients.md) |
-| 45678 | Giao tiếp giữa các node | Chỉ nội bộ cụm, không phải API người dùng |
-| 2181 | ZooKeeper | Chỉ nội bộ cụm |
+| 9047 | HTTP | Web và [REST API](../develop/query-engine-api.md). |
+| 31010 | JDBC, ODBC | Điểm kết nối cho [SQL client](../develop/sql-clients.md). |
+| 32010 | Apache Arrow Flight, Flight SQL | Điểm kết nối riêng cho [SQL client](../develop/sql-clients.md). |
+| 45678, 45679 | Giao tiếp giữa các node | Lưu lượng nội bộ của query engine. |
+| 2181 | ZooKeeper | Điều phối trong cụm. |
 
-Cổng 31010 và 32010 là hai endpoint riêng biệt; không dùng cổng JDBC cho Arrow Flight.
+Connector của Hanas Catalog dùng Apache Arrow Flight để thu thập metadata từ query engine. Cổng mặc định là `32010`.
 
 ## Đường dẫn qua Hanas Console
 
-Nginx trong Hanas Console chuyển tiếp các tiền tố sau tới dịch vụ phía sau. Gateway production có thể đặt đường dẫn khác; hãy đối chiếu với cấu hình của bạn trong [API gateway và tên miền](../operate/gateway.md).
+Hanas Console tạo cấu hình proxy khi container khởi động. Bộ cài Helm bật phân giải DNS theo request cho proxy. Gateway có thể xử lý một số đường dẫn trước khi request đến Hanas Console. Xem [API gateway và tên miền](../operate/gateway.md).
 
-| Tiền tố | Dịch vụ | Tài liệu |
-|---|---|---|
-| `/ontology-api` | Ontology | [Ontology API](../develop/ontology-api.md) |
-| `/api/chat` | Kapas | [Kapas API và SSE](../develop/kapas-api.md) |
-| `/catalog-api` | Hanas Catalog | [Hanas Catalog API](../develop/catalog-api.md) |
-| `/dbt-runner` | dbt Studio | [dbt Studio](../transform/dbt-studio.md) |
-| `/ingest-api` | Ingestion | [Nạp dữ liệu](../connect/ingestion.md) |
+| Tiền tố | Dịch vụ | Điều kiện | Tài liệu |
+|---|---|---|---|
+| `/api/`, `/apiv2/`, `/oauth/` | query engine | Lõi | [REST API của query engine](../develop/query-engine-api.md) |
+| `/user-api/` | User API | Lõi | [Quản lý người dùng, group và role](../operate/user-management.md) |
+| `/catalog-api/` | Hanas Catalog | `governance` | [Hanas Catalog API](../develop/catalog-api.md) |
+| `/ontology-api/`, `/api/chat/` | Ontology API | `ontology` | [Ontology API](../develop/ontology-api.md) |
+| `/api/kapas/` | Kapas | `agent`. APISIX có thể xử lý đường dẫn này. | [Kapas API và SSE](../develop/kapas-api.md) |
+| `/ingest-api/` | Ingestion | `ingestion` | [Nạp dữ liệu](../connect/ingestion.md) |
+| `/dbt-runner/` | dbt runner | `dbt`, `pipeline` hoặc `compute` | [dbt Studio](../transform/dbt-studio.md) |
+| `/compute-api/compute/`, `/compute-api/sse/compute-runs/` | Compute | `compute` | [Compute](../transform/compute.md) |
+
+Khi mô-đun bị tắt, proxy của Hanas Console trả HTTP `503` với mã `module_not_deployed` cho tiền tố tương ứng. Với mô-đun đã bật, lỗi `503` kèm mã kết thúc bằng `_not_configured` cho biết Hanas Console thiếu URL backend. Riêng Kapas có thể được định tuyến tại gateway nếu Hanas Console chưa có URL Kapas.
+
+:::caution Giới hạn hiện tại
+
+Tiền tố `/orchestrator/api/` dành cho orchestration service. Bộ cài Helm hiện dùng dbt runner cho Pipeline trong project. Đường dẫn orchestration trả `503` với mã `orchestrator_not_configured` khi bật `pipeline` mà chưa cấu hình backend riêng.
+
+:::
+
+## Endpoint kiểm tra sức khỏe
+
+Gọi các đường dẫn sau trực tiếp trên Service hoặc pod trong cụm. Với Keycloak, endpoint kiểm tra là tài liệu khám phá OIDC của realm đang dùng.
+
+| Dịch vụ | Đường dẫn trực tiếp | Cổng |
+|---|---|---:|
+| query engine | `GET /apiv2/server_status` | 9047 |
+| Keycloak | `GET /realms/<realm>/.well-known/openid-configuration` | 80 |
+| Ontology API | `GET /readyz` | 8200 |
+| Ontology graph worker | `GET /healthz` | 8210 |
+| Kapas | `GET /api/healthz` | 8088 |
+| dbt runner và Compute | `GET /actuator/health/liveness`, `GET /actuator/health/readiness` | 8080, 8081 |
+| Ingestion | `GET /health` | 8090 |
+| Hanas Catalog API | `GET /catalog-api/health` | 8091 |
+| Iceberg catalog | `GET /q/health/ready`, `GET /q/health/live` | 8182 |
+
+Chart dùng TCP probe cho dbt runner và Compute. Các endpoint Actuator của hai dịch vụ này và Ingestion cung cấp thêm tín hiệu kiểm tra sức khỏe và metrics trong cụm. Hanas Console chặn đường dẫn Actuator của dbt runner và Ingestion. Xem [Kiểm tra sức khỏe và giám sát](../operate/health-checks.md).
 
 ## Lưu ý mạng
 
-- Chỉ công bố ra ngoài cụm những cổng thật sự cần: cổng web của gateway, và 31010 hoặc 32010 nếu client SQL chạy ngoài cụm.
-- Datastore (PostgreSQL, Redis) và cổng liên lạc nội bộ của query engine nên giữ trong cụm.
-- Chi tiết thứ tự phụ thuộc và ranh giới mạng nằm ở [Kiến trúc triển khai](../operate/deployment-architecture.md).
+- Dùng cổng web của gateway cho Hanas Console. Công bố cổng JDBC, ODBC hoặc Arrow Flight khi client cần kết nối từ ngoài cụm.
+- Giữ datastore, cổng quản trị Iceberg catalog và cổng liên lạc giữa các node query engine trong mạng nội bộ.
+- Nếu NetworkPolicy giới hạn egress của pod dbt runner, cho phép container Compute kết nối tới Kubernetes API server. Xem [Kiến trúc triển khai](../operate/deployment-architecture.md).
 
 ## Tiếp theo
 

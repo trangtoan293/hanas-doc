@@ -2,74 +2,129 @@
 title: Deployment architecture
 sidebar_label: Deployment architecture
 sidebar_position: 1
-description: Kubernetes architecture, datastores, access paths, and dependencies between Hanas Data Platform components.
+description: Modules, deployments, Helm releases, datastores, and communication paths of Hanas Data Platform on Kubernetes.
 ---
 
-Hanas Data Platform organizes its applications into multiple Helm releases on Kubernetes, with Keycloak providing shared identity. This page helps operations teams determine access paths, persistent data, and deployment order.
+Hanas Data Platform packages many services into Helm releases on Kubernetes, with Keycloak as the shared identity source. Each deployment selects a set of modules; that selection decides both which releases are installed and which menus Hanas Console shows.
+
+## Modules and deployments
+
+A `modules:` list in the deployment file decides the whole package. Helmfile reads it to enable the matching releases and passes the same list into the `MODULES` variable of Hanas Console.
+
+| Module | Services installed | Console menu |
+|---|---|---|
+| `governance` | Hanas Catalog (API, runner, PostgreSQL) | **Data Governance** |
+| `ontology` | Ontology API, graph-worker, PostgreSQL pgvector, Redis | **Ontology** |
+| `agent` | Kapas, PostgreSQL pgvector, Redis | **AI Agent** |
+| `analytics` | Apache Superset, PostgreSQL, Redis, PAT Job | **Analytics** |
+| `dbt` | dbt runner, PostgreSQL, Redis | **dbt Studio** |
+| `pipeline` | dbt runner; the new engine needs an orchestration service | **Pipelines** |
+| `compute` | Compute container in the dbt runner pod, Spark Operator, namespace `hanas-compute` | **Compute Engine** |
+| `ingestion` | Ingestion service and PostgreSQL | **Ingestion Flows** |
+
+The core is always present: query engine, Keycloak, Hanas Console, User API, **Home**, **Connections**, **SQL Studio**, **Engine**, and **Settings**. The standard lite package uses `[governance, ontology, agent, analytics, dbt]`; an empty list means every module.
+
+The `lite` profile selects `governance`, `ontology`, `agent`, `analytics`, and `dbt`. It excludes Compute, Ingestion, and Pipeline. The profile uses the same chart set and includes overrides for namespaces, hosts, sizing, and the Iceberg catalog management UI image.
+
+A module that is not in the package does not need its services deployed. Hanas Console hides the menu, does not load the page, and the Console nginx returns `503` for that module's API prefix, so no request reaches the missing service.
+
+:::note Condition
+
+`compute` automatically enables dbt runner and deploys Spark Operator when using the bundled Compute service. Pipeline in dbt runner needs a dbt Studio or Compute project.
+
+:::
 
 ## Components and communication paths
 
-Hanas Console is the main web interface and also uses nginx to proxy internal APIs. APISIX receives external traffic and forwards requests to the appropriate Service in the cluster.
-
 ```mermaid
 flowchart TB
-  U["Browser"] --> G["APISIX"]
+  U["Browser"] --> G["APISIX or the expose gateway"]
   G --> C["Hanas Console and nginx"]
   G --> K["Keycloak"]
   G --> B["Apache Superset"]
   G --> A["Kapas"]
+  G --> P["Catalog admin UI"]
   C --> Q["query engine"]
   C --> UA["User API"]
   UA --> K
   UA --> Q
   C --> O["Ontology API and graph-worker"]
-  C --> D["dbt runner"]
-  C -.-> H["Hanas Catalog"]
-  C -.-> I["Ingestion"]
+  C --> D["dbt runner and Compute"]
+  C --> H["Hanas Catalog"]
+  C --> I["Ingestion"]
   O <--> A
   B --> Q
   D --> Q
+  D --> SP["Spark Operator and Spark runs"]
   Q --> Z["ZooKeeper"]
   Q --> S["MinIO or S3"]
-  D -.-> SP["Spark Operator and Spark run"]
+  Q --> L["Iceberg catalog"]
   K --> PK["Keycloak PostgreSQL"]
   O --> PO["PostgreSQL pgvector and Redis"]
   A --> PA["PostgreSQL pgvector and Redis"]
   B --> PB["PostgreSQL and Redis"]
-  D --> PD["PostgreSQL, Redis, and PVC"]
+  D --> PD["PostgreSQL, Redis, and PVCs"]
   H --> PH["Hanas Catalog PostgreSQL"]
   I --> PI["PostgreSQL and state PVC"]
+  L --> PL["Catalog PostgreSQL"]
 ```
 
-Dashed lines indicate components that are optional by feature flag. The diagram omits some authentication connections to show application and data dependencies more clearly.
+The diagram shows the main communication paths for a configuration with optional modules and features.
 
-The installer declares 14 releases; the sample configuration enables 11 and disables Hanas Catalog, Ingestion, and Spark Operator. The number of releases does not equal the number of pods, because a release can contain multiple workloads and datastores.
+The helmfile declares always-installed releases plus those enabled by a module or infrastructure feature. Release count does not equal pod count, because one release can hold several workloads and datastores.
 
 | Group | Main workloads | Sample namespace |
 |---|---|---|
-| Identity | Keycloak, PostgreSQL, and seed Job | `keycloak-dp` |
-| Query | Master coordinator, coordinator, executor, ZooKeeper, and bootstrap | `dataplatform` |
+| Identity | Keycloak, PostgreSQL, and the seed Job | `keycloak-dp` |
+| Query | Master coordinator, coordinator, executor, ZooKeeper, bootstrap | `dataplatform` |
 | Interface | Console UI and User API | `dataplatform` |
-| Object storage | MinIO standalone | `hanas-minio` |
-| BI | Superset web, worker, Celery beat, PostgreSQL, Redis, and PAT-issuing Job | `superset-dp` |
-| Ontology | API, graph-worker, migration Job, PostgreSQL pgvector, and Redis | `ontology` |
-| AI | Kapas web, PostgreSQL pgvector, and Redis | `kapas` |
-| Transformation | dbt runner, PostgreSQL, Redis, and PVC | `dbt-studio` |
-| Metadata governance | Hanas Catalog API, runner, and PostgreSQL | `hanas-catalog` |
-| Data ingestion | API, worker, and PostgreSQL | `ingestion` |
+| Object storage | Standalone MinIO | `hanas-minio` |
+| Iceberg catalog | Catalog API, PostgreSQL, and the admin UI | `hanas-polaris` |
+| BI | Superset web, worker, Celery beat, PostgreSQL, Redis, PAT Job | `superset-dp` |
+| Ontology | API, graph-worker, migration Job, PostgreSQL pgvector, Redis | `ontology` |
+| AI | Kapas, PostgreSQL pgvector, Redis | `kapas` |
+| Transformation | dbt runner, Compute, PostgreSQL, Redis, PVCs | `dbt-studio` |
 | Compute | Spark Operator and per-run Spark workloads | `hanas-compute` |
+| Metadata | Hanas Catalog API, runner, PostgreSQL | `hanas-catalog` |
+| Ingestion | Ingestion service and PostgreSQL | `ingestion` |
+| Gateway | nginx edge for deployments without a gateway | `dataplatform` |
 
-## Public and internal networking
+## Compute in the dbt runner pod
 
-Application Services use ClusterIP by default. PostgreSQL, Redis, and graph-worker serve internal communication only; regular users do not need a public route to them.
+Compute runs in its own container alongside dbt runner. The two containers share the workspace and storage PVCs and use the same Service on different ports.
 
-The browser uses public domain names for sign-in, callbacks, iframes, and the application interface. Backends typically use Service DNS to call APIs, fetch JWKS, or connect to datastores.
+```mermaid
+flowchart LR
+  UI["Hanas Console"] -->|"/dbt-runner/"| S["dbt runner Service :8080 and :8081"]
+  UI -->|"/compute-api/"| S
+  S --> R["dbt-runner container :8080"]
+  S --> CC["hanas-compute container :8081"]
+  CC -->|"in-cluster token"| K8S["API server"]
+  K8S --> SP["SparkApplication"]
+  SP --> EX["Driver and executors"]
+  EX --> Q["query engine and Iceberg catalog"]
+```
 
-Superset and Kapas specifically need to reach the public Keycloak domain from inside their pods. The hostAliases configuration in the installer supports this path, but it does not replace DNS on users' machines.
+The Compute container uses the `compute-runner` ServiceAccount created by the chart, takes an in-cluster token, and needs no kubeconfig. The pod sets `automountServiceAccountToken: false`; the token is mounted only into the Compute container, so user dbt code running in the runner container cannot read it. That is the main security boundary between the two containers.
 
-Console and the bootstrap Job pin the query engine SSO connection to the master coordinator through headless DNS. This routing keeps an OAuth request on the node that issued the state; replacing it with round-robin can cause sign-in session errors.
+## Public and internal networks
 
-Application ingress is mostly disabled in the current values. APISIX is managed outside Helmfile, so a successful apply does not create a public access path to the platform.
+Application Services default to ClusterIP. PostgreSQL, Redis, and the graph-worker serve internal traffic; regular users do not need a public route to them.
+
+Browsers use public domain names for sign-in, callbacks, iframes, and application UIs. Backends typically use Service DNS to call APIs, fetch JWKS, or reach datastores.
+
+There are two ways to expose services:
+
+- **Existing gateway:** enable `features.apisixRoutes`; the Job in the `apisix-routes` release PUTs upstreams and routes for each public host into the APISIX Admin API.
+- **No gateway:** set `edge.node` and `gatewayIP`; the `<console>-expose` release runs nginx with `hostNetwork` on one node and splits routes by host name.
+
+Both use `*.svc.cluster.local` FQDNs as upstreams, because the gateway resolver does not use the pod search domain.
+
+Hanas Console generates all of its nginx proxies at container start from the `MODULES` list and URL variables. Each request re-resolves DNS, so a missing Service only makes that prefix return `502`; nginx keeps running. That is why you no longer need separate routes for Ontology, dbt, Hanas Catalog, Ingestion, or Compute with the current Console.
+
+Superset and Kapas still need to reach the public Keycloak domain from inside the pod. The installer adds hostAliases via `gatewayIP` for that path, but it does not replace DNS on user machines.
+
+Console and the bootstrap Job pin the query engine SSO connection to the master coordinator through headless DNS. That routing keeps the OAuth request on the node that issued the state; round-robin can break the sign-in session.
 
 ## Deployment order
 
@@ -77,53 +132,56 @@ Application ingress is mostly disabled in the current values. APISIX is managed 
 flowchart LR
   K["Keycloak"] --> S["Seed realm and clients"]
   S --> Q["Query engine"]
-  M["Object storage ready"] --> Q
-  Q --> B["Bootstrap identity and PAT"]
-  B --> BI["Superset if enabled"]
+  M["MinIO or S3 ready"] --> Q
+  M --> P["Iceberg catalog when enabled"]
+  P --> B["Identity, PAT, and source bootstrap"]
+  Q --> B
+  B --> PAT["PAT Job"]
+  PAT --> BI["Superset, if enabled"]
   B --> O["Ontology"]
   BI --> O
-  B --> D["dbt if enabled"]
-  D --> H["Hanas Catalog if enabled"]
+  B --> D["dbt runner, if enabled"]
+  D --> H["Hanas Catalog, if enabled"]
   B --> H
   O --> C["Hanas Console"]
   D --> C
   H --> C
-  O --> A["Kapas if enabled"]
-  B --> I["Ingestion if enabled"]
-  D --> SP["Spark Operator if enabled"]
+  O --> A["Kapas, if enabled"]
+  B --> I["Ingestion, if enabled"]
+  D --> SP["Spark Operator, if Compute is enabled"]
 ```
 
-Helmfile uses dependency relationships to order the apply, combined with each release's wait configuration. Superset uses its own migration and gate mechanism, with release-level waiting for Ready turned off.
+Helmfile uses `needs` to order applies, combined with each release's wait settings. Helmfile declares Console as waiting for Ontology, Hanas Catalog, and dbt runner so those Services exist before Console starts. Superset uses its own migration and gate mechanism with `wait: false` at release level.
 
 :::caution Current limitations
 
-A completed apply does not prove that Superset web, worker, and Celery beat are Ready. You must check the workloads and run functional tests after deployment.
+A completed apply does not prove Superset web, worker, and Celery beat are Ready. You must check the workloads and run functional tests after deployment.
 
 :::
 
-## Persistent data and recovery boundaries
+## Durable data and recovery boundaries
 
-Each application has its own PostgreSQL, so no single database holds all platform state. Ontology and Kapas use pgvector; keep the matching extension in place when you restore.
+Each application has its own PostgreSQL, so no single database holds all platform state. Ontology and Kapas use pgvector; recovery must preserve the right extension.
 
-The query engine needs object storage and metadata on a PVC. dbt stores its storage, workspace, and Git SSH data on PVCs; Ingestion keeps engine state in a persistent workdir.
+The query engine uses object storage and metadata on a PVC. dbt keeps storage, workspace, and Git SSH data on PVCs. Ingestion persists engine state in its work directory. The Iceberg catalog's PostgreSQL database stores pointers to table metadata in object storage.
 
-Kapas uses PVCs for data, secrets, and backups, and runs a single replica in the current configuration. Redis for Ontology and Superset has no persistence enabled, while Redis for Kapas and dbt each have their own PVC.
+The dbt runner has a nightly `pg_dumpall` CronJob that writes to a dedicated backup PVC and keeps 14 days by default. Kapas has a similar CronJob but it is disabled in the sample configuration. A dump inside the same cluster is not enough to recover from cluster loss, so copy it out.
 
-## Components outside the installer scope
+## Components outside the installer
 
-StorageClass, APISIX, DNS, TLS, and the backup system must be deployed separately. Some Kapas integrations also depend on a knowledge service, skills, and TTS/STT; Ontology needs an embedding provider as configured.
+StorageClass, APISIX, DNS, TLS, and the backup system must be deployed separately. Some Kapas integrations depend on knowledge, skill, TTS/STT services; Ontology needs a 1024-dimension embedding provider.
 
-:::note Requirements
+:::note Condition
 
-Compute requires the dbt runner to be enabled, a Spark Operator, a Spark image, and permission to create the corresponding Kubernetes resources. External AI services must be configured with endpoints from your deployment environment.
+Compute needs the dbt runner, Spark Operator, a Spark image, a Compute image, and permission to create the corresponding Kubernetes resources. AI services outside the cluster must be configured with the deployment's endpoints.
 
 :::
 
-Do not infer HA capability by increasing the replicas of each application. With RWO PVCs, shared state, and single-instance databases, a topology change needs its own design and testing.
+Do not infer HA from raising replicas per application. With RWO PVCs, shared state, and single-instance databases, a topology change needs its own design and testing.
 
 ## Next
 
 - [Size CPU, RAM, and PVCs](requirements.md).
 - [Install in dependency order](install.md).
 - [Set up the gateway and domains](gateway.md).
-- [Identify the data to back up](backup-recovery.md).
+- [Identify data to back up](backup-recovery.md).

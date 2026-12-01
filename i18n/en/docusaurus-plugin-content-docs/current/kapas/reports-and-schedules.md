@@ -48,7 +48,7 @@ Citations check only tagged figures. Untagged figures and business interpretatio
 
 ## Schedules (Cron jobs)
 
-You set up a schedule so Kapas sends a message or calls an agent repeatedly on a timetable.
+Schedules are managed in Kapas Console, not in Hanas Console. You set up a schedule so Kapas sends a message or calls an agent repeatedly on a timetable.
 
 ### Steps
 

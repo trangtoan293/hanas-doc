@@ -2,30 +2,33 @@
 title: Ask questions about data in natural language
 sidebar_label: Data Q&A
 sidebar_position: 1
-description: How to ask about figures, KPIs, and SQL with Kapas, the processing flow behind it, and how to read results.
+description: How to ask about figures, KPIs, and SQL with Kapas in the AI panel, the processing flow behind it, how to read results, and how to paste images.
 ---
 
 This page shows you how to ask questions about data with Hanas Analyst and SQL Copilot, how Kapas processes a question, and how to verify the results you get.
 
 ## Concepts
 
+- **AI panel**: the chat frame on the right edge of Console, opened with the **AI Agent** tab. The panel switches agent to match the screen and keeps the conversation history.
 - **Hanas Analyst**: the agent that answers data questions. It finds suitable tables and columns, calls a query or metric, and answers in Vietnamese.
 - **Metric**: an indicator declared and published in the Ontology. When a suitable metric exists, Kapas builds SQL from the metric definition instead of letting the model write the formula itself.
-- **SQL Copilot**: the agent that helps write, fix, explain, and check SQL in the **SQL Editor**.
+- **SQL Copilot**: the agent that helps write, fix, explain, and check SQL, used automatically while you are in **SQL Studio**.
 
 ## Requirements
 
 - A Hanas account that signs in through Keycloak (SSO).
+- The deployment includes the `agent` module and the **AI Features** flag is on.
 - Data read permission in the query engine. Kapas queries with your permissions; see [Safety](safety.md).
 - For metric-based questions: a published Ontology workspace with relevant metrics.
 
 ## Steps
 
-1. Sign in to Hanas Console with SSO, then open the **AI Agent** menu in the left sidebar.
-2. Choose **New chat** to start a new conversation, or pick an earlier one from the chat history. Select the **Hanas Analyst** agent in the agent list.
+1. Sign in to Hanas Console with SSO, then select the **AI Agent** tab on the right edge of the screen.
+2. The panel opens with the agent for the current screen. To start a new conversation, choose **New chat**; history is under **Chat history**.
 3. Enter your question. State the indicator, what to group by (grain), and the **as-of date** if you want a balance at a point in time.
-4. Follow the streaming response. Tool call steps appear directly in the chat panel.
+4. Follow the streaming response. Tool call steps appear directly in the chat panel; select one to see its details.
 5. Read the answer, which includes source tables, filters, units, and notes. Open the citation to check the original query.
+6. Use **Stop** to end a running turn. The agent stops at a safe boundary; some tools already called may still finish.
 
 ## Processing flow
 
@@ -63,9 +66,29 @@ The metric compiler rejects or warns when the as-of date is missing, a metric na
 
 Hanas Analyst is instructed to distinguish period figures from balances at a point in time, and not to translate code values on its own. This is guidance for the model, not a hard constraint; verify sensitive business indicators.
 
-## Q&A in the SQL Editor
+## Pasting images into a question
 
-Kapas is also embedded as an **AI Agent** side panel next to the editor in the **SQL Editor** (menu **Workspaces**). SQL Copilot receives the editor content, the selection, and job errors sent by the application. The agent validates SQL with `EXPLAIN` and offers to insert or open SQL; the editor operation is performed by the UI after you confirm. A standalone Kapas Console does not know what the editor contains.
+You can paste an image straight into the AI panel's input, for example a screenshot of figures to compare against or of an error message.
+
+1. Copy the image to the clipboard, then paste it into the chat box.
+2. Check the preview; one message takes up to four images. Select the close icon on an image to remove it.
+3. Send it with your question as usual.
+
+Images are scaled down before sending to fit the model's limits. If an upload fails, the panel reports the error and keeps the question so you can retry; the failed turn's images are sent again when you retry. This only works when the configured model accepts image input.
+
+## Q&A in SQL Studio
+
+When you open the AI panel in **SQL Studio**, the agent is SQL Copilot. It receives the editor content, the selection, the context, and the latest job error sent by the application. The agent validates SQL with `EXPLAIN` and offers to insert or open SQL; the editor operation is performed by the UI after you confirm. Kapas on another screen does not know what the editor contains.
+
+If the agent proposes running a statement that writes data, SQL Studio pauses and waits for your confirmation before running it.
+
+## When the connection drops
+
+If the stream is interrupted while the agent is answering, the panel reports the lost connection and **waits** for the run to finish on the server instead of ending the turn immediately.
+
+- The panel checks the conversation status periodically for up to about 10 minutes.
+- When the run finishes, the panel reloads the transcript and shows the result.
+- If the wait times out, the panel suggests reopening the conversation from **Chat history** to see what the agent did.
 
 ## Charts in conversation
 
@@ -86,12 +109,14 @@ The agent can return a table or chart directly in the chat. This is a temporary 
 
 | Symptom | Common cause | Resolution |
 |---|---|---|
+| The **AI Agent** tab is missing | The deployment lacks the `agent` module, or the **AI Features** flag is off | Ask an administrator to check the module and the flag |
 | Missing or expired query engine token error | Sign-in session expired | Sign in again. Kapas has no fallback account for the query engine. |
 | Agent cannot find a table | You lack permission or the name does not match | Provide the full table name or ask an administrator to grant access. |
 | Agent asks for the as-of date again | A balance question is missing the point in time | Answer with a specific as-of date. |
+| The panel reports a lost connection | Network or server interruption | Wait for the panel to reload the result, or reopen the chat from **Chat history**. |
 
 ## Next
 
 - [Reports, citations, and schedules](reports-and-schedules.md)
 - [Agents, skills, and tools](agents.md)
-- [SQL Editor](../query/sql-studio.md)
+- [SQL Studio](../query/sql-studio.md)

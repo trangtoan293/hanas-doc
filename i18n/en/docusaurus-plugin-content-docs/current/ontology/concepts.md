@@ -60,6 +60,8 @@ A customer with many accounts is an example of a one-to-many relationship. A map
 
 Declaring a cardinality does not fix duplicate keys or bad data in the source. You need to check the actual join to avoid duplicating records and skewing aggregate results.
 
+Each link type can carry a graph policy: whether it is visible and which directions it shows. The record graph draws only the links that policy allows.
+
 ## Interfaces
 
 An **interface** describes a set of shared properties that multiple object types implement. Applications can read the common attributes through one query across those types.
@@ -74,9 +76,11 @@ Interface queries are currently a bounded list that uses flat filters on shared 
 
 ## Metrics and actions
 
-A **metric** is an indicator definition with a name, description, unit, and execution configuration. A metric can use a simple aggregate, a ratio, or an expression derived from other components.
+A **metric** is an indicator definition with a name, description, unit, and execution configuration. In the manifest a metric has one of two kinds: `simple` for a single aggregate over a source column, and `advanced` for a SQL expression or a period comparison. The older `ratio` and `derived` kinds read as `advanced`; the expression is the single source of truth.
 
-A metric in the catalog can have the `catalog_only` status. Only the `executable` status with a suitable configuration lets the runtime compute values; display positions are managed separately through placement.
+The system derives additivity from the execution plan and time policy. See [Metrics](metrics.md) for the values and how to interpret them.
+
+A metric in the catalog can have the `catalog_only` status. Only an `executable` metric with a suitable configuration lets the runtime compute values; display positions are managed separately through placement.
 
 An **action** describes a proposed operation on an object, including parameters, the expected change, and an approval policy. The request flow distinguishes the submitter, the approver, and an external processor.
 
@@ -89,6 +93,10 @@ Actions do not provide active direct writeback. The legacy invoke endpoint is bl
 ## Business groups and workspaces
 
 A **business group** organizes concepts by business domain to make browsing and design easier. A group has a display name and an order, and is versioned with revisions.
+
+In the Project IDE, the concept canvas has an **Arrange by** toggle: table kind or business group. A concept in several groups sits in the first one and is tagged with how many more hold it; concepts in no group gather under **Other**.
+
+On the record graph, the **360 Relationships** panel lists the business groups that hold the focused object type. Picking a group replaces the relationship ports with the group's members and expands them around the focused record.
 
 A business group is not a permission group. It also does not automatically create dataset bindings, links, or metrics for the concepts placed together.
 

@@ -2,16 +2,16 @@
 title: Operations overview
 sidebar_label: Operations
 sidebar_position: 0
-description: Guides for deploying, configuring, managing identity for, and maintaining Hanas Data Platform on Kubernetes.
+description: Deploy, configure, and maintain Hanas Data Platform on Kubernetes with helmfile, per deployment and per module.
 ---
 
-Hanas Data Platform is deployed on Kubernetes with Helmfile, using centralized configuration for applications and datastores. This section is for platform administrators, infrastructure teams, and service operators.
+Hanas Data Platform runs on Kubernetes through a single helmfile, with centralized configuration for images, environment, and each deployment. This section is for platform administrators, infrastructure teams, and service operators.
 
-You will find procedures for installation, gateway configuration, identity management, upgrades, and data recovery. The guides use the unified installer rather than assembling each component separately.
+You will find procedures for installation, gateway configuration, identity management, upgrades, and data recovery. The unified installer replaces assembling each component separately.
 
-:::note Configuration scope
+:::note Scope
 
-The parameters in this section are checked against the installer released in November 2026. They describe declarative configuration; verify the actual deployment state in your own environment.
+The content is checked against the installer as of 01/12/2026. Parameters describe declarative configuration; verify the actual deployment state in your own environment.
 
 :::
 
@@ -19,65 +19,79 @@ The parameters in this section are checked against the installer released in Nov
 
 | Page | Contents |
 |---|---|
-| [Deployment architecture](deployment-architecture.md) | Components, network boundaries, datastores, and dependency order between releases. |
+| [Deployment architecture](deployment-architecture.md) | Modules, deployments, components, network boundaries, and dependency order between releases. |
 | [System requirements and sizing](requirements.md) | Infrastructure prerequisites, CPU, RAM, PVCs, and how to plan resources. |
-| [Install with helmfile](install.md) | Prepare the environment, apply, seed Keycloak, and verify after installation. |
-| [Configuration reference](configuration.md) | Feature flags, URLs, storage, concurrency, and the secret groups you need to manage. |
-| [API gateway and domains](gateway.md) | Configure APISIX, DNS, forwarded headers, and application access paths. |
-| [Authentication and SSO](identity.md) | Realm, client, issuer, audience, and token exchange with Keycloak. |
+| [Install with helmfile](install.md) | Choose a package, prepare secrets, apply, create routes, and verify after installation. |
+| [Configuration reference](configuration.md) | Modules, infrastructure features, URLs, storage, sizing, and secret key names. |
+| [API gateway and domains](gateway.md) | Automatic APISIX routes, the nginx edge alternative, DNS, and forwarded headers. |
+| [Authentication and SSO](identity.md) | Realm, clients, roles, token exchange, and the two URL layers. |
 | [Manage users, groups, and roles](user-management.md) | Create accounts, assign application roles, and verify data permissions. |
-| [Upgrade and rollback](upgrade.md) | Pin images, handle migrations, and choose a rollback approach. |
+| [Configure AI models](ai-models.md) | Providers, default models, and endpoints for Kapas. |
+| [Upgrade and rollback](upgrade.md) | Change images, handle migrations, and return to a previous version. |
 | [Backup and recovery](backup-recovery.md) | Backup scope, encryption keys, and dependency-ordered recovery. |
-| [Health checks and monitoring](health-checks.md) | Smoke tests, functional checks, and operational signals to watch. |
-| [Troubleshooting](troubleshooting.md) | Known symptoms, causes, and corresponding fixes. |
+| [Health checks and monitoring](health-checks.md) | Smoke tests, log events, metrics, and operational signals. |
+| [Troubleshooting](troubleshooting.md) | Known symptoms, causes, and fixes. |
+
+## Three configuration layers
+
+The installer splits configuration into three layers, loaded in order with later layers overriding earlier ones.
+
+| Layer | File | Contents |
+|---|---|---|
+| Images | `environments/images.yaml` | Repository, tag, and digest for every custom image. |
+| Environment | `environments/local.yaml` | Hosts, namespaces, realm, `features`, storage, default sizing. |
+| Deployment | `environments/deployments/<name>.yaml` | `modules`, `existing`, hosts, and sizing for one customer. |
+
+Every deployment shares one codebase and one image set. The difference lives only in the configuration file and its companion secret file, which is why the lite edition is just another deployment.
 
 ## Operations cycle
 
 ```mermaid
 flowchart LR
-  A["Prepare infrastructure"] --> B["Configure and install"]
-  B --> C["Verify functions and permissions"]
-  C --> D["Monitor and back up"]
-  D --> E["Controlled upgrade"]
-  E --> C
-  D --> F["Recovery drill"]
-  F --> C
+  A["Choose package and infrastructure"] --> B["Prepare secrets and configuration"]
+  B --> C["Apply and create routes"]
+  C --> D["Verify functions"]
+  D --> E["Monitor and back up"]
+  E --> F["Upgrade with control"]
+  F --> D
+  E --> G["Practise recovery"]
+  G --> D
 ```
 
-For a first installation, read the architecture and system requirements before filling in the environment configuration. After the releases are deployed, complete the gateway routes and verify sign-in with a regular account.
+On a first installation, read the architecture and requirements before filling in configuration. Once releases are deployed, complete the access path and verify sign-in with a regular account.
 
-During operation, keep a record of the release configuration, image digests, feature flags, and check results. When you change a schema or storage, this record helps you identify the datasets and versions that must be restored together.
+During operations, keep a record of the release configuration, image digests, module list, and check results. When schema or storage changes, that record identifies the data set and version to recover together.
 
 ## Responsibility boundaries
 
-The installer creates application workloads, internal datastores, and initialization Jobs according to the selected configuration. Kubernetes, StorageClass, APISIX, DNS, and TLS certificates must be prepared in the deployment infrastructure.
+The installer creates application workloads, in-cluster datastores, and initialization Jobs for the configuration you choose. Kubernetes, StorageClass, gateway, DNS, and TLS certificates must be prepared in the deployment infrastructure.
 
 | Scope | Responsibility to assign |
 |---|---|
-| Infrastructure | Nodes, networking, DNS, storage, gateway, and the ability to pull images. |
+| Infrastructure | Nodes, networking, DNS, storage, gateway, and image pull. |
 | Platform | Helmfile configuration, images, migrations, secrets, and application state. |
-| Identity | Keycloak realm, admin accounts, groups, roles, and credential lifecycle. |
-| Data | Source permissions, object storage, checkpoints, schedules, and consistency on restore. |
-| Services outside the cluster | Endpoints, credentials, networking, and availability of AI or data source integrations. |
+| Identity | Keycloak realm, administrator accounts, groups, roles, and credential lifecycle. |
+| Data | Source permissions, object storage, checkpoints, schedules, and consistency during restore. |
+| Off-cluster services | Endpoints, credentials, network, and availability of AI or data source integrations. |
 
-Assign an owner to each scope before you accept the environment. An application in the Ready state does not prove that sign-in, query, and scheduled-run flows work correctly.
+Assign an owner for each scope before accepting an environment. A Ready application does not prove that sign-in, queries, and scheduled runs work correctly.
 
-## Known limitations
+## Limits to know
 
 :::caution Current limitations
 
-The sample configuration runs many components with a single replica and MinIO in standalone mode. The installer does not provide a verified HA runbook, backup/restore runbook, or centralized monitoring for the whole platform.
+The sample configuration runs a single replica for most components and uses standalone MinIO. The installer does not provide a verified HA runbook, backup/restore procedure, or centralized monitoring for the whole platform.
 
 :::
 
-Feature flags can control the Helm release lifecycle. Disabling a component and then applying can remove its release, so review the diff and assess the related data first.
+Changing the module list or turning off a feature can remove releases on the next apply. Review the diff and assess related data before changing anything.
 
-A backup must include the datastores, PVCs, object storage, and the matching encryption keys. A single dump file or snapshot is not enough to show that the platform can recover from an incident.
+Backups must cover datastores, PVCs, object storage, the Iceberg catalog database, and the matching encryption keys. A single dump or snapshot does not prove the platform can recover from an incident.
 
-A smoke test helps detect common deployment and connectivity errors, but you must add functional checks. In particular, confirm permissions with a restricted account and try a restore in a separate environment.
+The smoke test catches deployment and connectivity faults, but you still need functional checks. In particular, verify permissions with a restricted account and practise a restore in a separate environment.
 
 ## Next
 
-- [Learn about the deployment architecture](deployment-architecture.md).
+- [Understand the deployment architecture](deployment-architecture.md).
 - [Prepare resources and storage](requirements.md).
 - [Install with helmfile](install.md).

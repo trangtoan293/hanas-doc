@@ -2,77 +2,128 @@
 title: Ports and endpoints
 sidebar_label: Ports and endpoints
 sidebar_position: 2
-description: Table of ports and Services of Hanas Data Platform components in the Kubernetes cluster, and API paths through the gateway.
+description: Services, ports, and API prefixes of Hanas Data Platform components inside Kubernetes and through the gateway.
 ---
 
-This page lists the Services, ports, and paths that Hanas Data Platform uses. Use it when you configure a firewall, gateway, or NetworkPolicy, or when you need to know where a client should connect.
+This page lists Hanas Data Platform ports and endpoints for configuring firewalls, gateways, NetworkPolicies, and SQL clients.
 
 :::note Scope
 
-The tables are derived from the installation bundle configuration as of 05/11/2026. Confirm the actual Service names and ports after installation with `kubectl get svc,endpoints` in each namespace.
+The Service names, namespaces, and ports below follow the installer’s base configuration. Values can vary by deployment. Use `kubectl get svc` in the relevant namespace to confirm running Services.
 
 :::
 
-## Services in the cluster
+## In-cluster Services
 
-All application Services are ClusterIP. Headless Services (`clusterIP: None`) provide stable DNS and internal communication between pods.
+Application Services use ClusterIP in the base configuration. Headless Services provide DNS for pods that need stable addresses.
 
-| Namespace | Service | Port | Role |
+| Component | Namespace | Service | Service ports and purpose |
 |---|---|---|---|
-| `dataplatform` | `console-ui` | 80 (container 8080) | Entry point to Hanas Console, nginx reverse proxy |
-| `dataplatform` | `console-user-api` | 8081 | User and permissions API |
-| `dataplatform` | `dremio-26` | 9047, 31010, 32010 | Query engine: REST/web, SQL client, Arrow Flight |
-| `dataplatform` | `dremio-26-headless` | 9047, 31010, 32010, 45678, 45679, 44349, 50000 | Stable DNS and internal communication between roles |
-| `dataplatform` | `dremio-26-zookeeper` | 2181 (2888, 3888 internal) | Query engine coordination |
-| `keycloak-dp` | `keycloak` | 80 (container 8080) | Realm, OIDC, and Admin API |
-| `keycloak-dp` | `keycloak-postgresql` | 5432 | Keycloak database |
-| `hanas-minio` | `hanas-minio` | 9000 | S3 API (MinIO Console is off) |
-| `superset-dp` | `superset` | 8088 | Superset UI and API |
-| `superset-dp` | `superset-superset-postgresql` | 5432 | Superset metadata |
-| `superset-dp` | `superset-superset-redis-master` | 6379 | Cache and Celery |
-| `ontology` | `ontology-ontology-platform-api` | 8200 | Ontology REST, readiness `/readyz` |
-| `ontology` | `ontology-ontology-platform-graph-worker` | 8210 | Graph processing, internal |
-| `ontology` | `ontology-ontology-platform-postgres` | 5432 | Ontology database |
-| `ontology` | `ontology-ontology-platform-redis` | 6379 | Cache |
-| `kapas` | `kapas-web` | 8088 | Kapas UI and API, SSO callback |
-| `kapas` | `kapas-postgres`, `kapas-redis` | 5432, 6379 | Kapas's own datastores |
-| `dbt-studio` | `dbt-dbt-runner` | 8080 | dbt Studio API |
-| `dbt-studio` | `dbt-postgresql`, `dbt-redis-master` | 5432, 6379 | dbt Studio metadata and Redis |
-| `hanas-catalog` | `hanas-catalog-api`, `hanas-catalog-postgres` | 8091, 5432 | Present only when Hanas Catalog is enabled; the runner has no HTTP Service |
-| `ingestion` | `ingestion-service`, `ingestion-service-postgres` | 8090, 5432 | Present only when Ingestion is enabled |
-| `hanas-compute` | One Service per Spark run | Per run | Created dynamically when Compute runs |
+| Hanas Console | `dataplatform` | `console-ui` | `80` for web and reverse proxy traffic, forwarded to container port `8080`. |
+| User API | `dataplatform` | `console-user-api` | `8081` for the users and permissions API. |
+| query engine | `dataplatform` | Main Service | `9047` for HTTP and REST API, `31010` for JDBC and ODBC, `32010` for Arrow Flight. |
+| query engine | `dataplatform` | Headless Service | `9047`, `31010`, `32010`, `45678`, `45679`, `44349`, `50000` for stable DNS and internal connections. |
+| ZooKeeper | `dataplatform` | Query engine ZooKeeper Service | `2181` for internal clients. The ZooKeeper headless Service uses `2888` and `3888` for synchronization and leader election. |
+| Keycloak | `keycloak-dp` | `keycloak` | `80` for OIDC and the Admin API, forwarded to container port `8080`. |
+| MinIO | `hanas-minio` | `hanas-minio` | `9000` for the S3 API. The MinIO administration UI is disabled by default. |
+| Iceberg catalog | See the command below | Main Service | `8181` for the REST catalog under `/api/catalog`, `8182` for management endpoints. |
+| Iceberg catalog administration UI | Same namespace as the Iceberg catalog | UI Service | `8080` for the web UI and the `/api/` proxy to the catalog. |
+| Apache Superset | `superset-dp` | `superset` | `8088` for the UI and API. |
+| Ontology API | `ontology` | `ontology-ontology-platform-api` | `8200` for the REST API. |
+| Ontology graph worker | `ontology` | `ontology-ontology-platform-graph-worker` | `8210` for graph processing. |
+| Kapas | `kapas` | `kapas-web` | `8088` for the UI, API, and SSO callback. |
+| dbt runner | `dbt-studio` | `dbt-dbt-runner` | `8080` for the dbt runner API. |
+| Compute | `dbt-studio` | `dbt-dbt-runner` | `8081` for the Compute API when Compute is installed in the same pod. |
+| Hanas Catalog API | `hanas-catalog` | `hanas-catalog-api` | `8091` for the catalog API. |
+| Ingestion | `ingestion` | `ingestion-service` | `8090` for the API and health endpoint. |
 
-The Hanas Catalog, Ingestion, and Compute Services appear only when you enable the corresponding feature in the [Configuration reference](../operate/configuration.md).
+| Datastore | Service in the base configuration | Ports |
+|---|---|---:|
+| PostgreSQL for Keycloak | `keycloak-postgresql` | 5432 |
+| PostgreSQL and Redis for Superset | `superset-superset-postgresql`, `superset-superset-redis-master` | 5432, 6379 |
+| PostgreSQL and Redis for Ontology | `ontology-ontology-platform-postgres`, `ontology-ontology-platform-redis` | 5432, 6379 |
+| PostgreSQL and Redis for Kapas | `kapas-postgres`, `kapas-redis` | 5432, 6379 |
+| PostgreSQL and Redis for dbt runner | `dbt-postgresql`, `dbt-redis-master` | 5432, 6379 |
+| PostgreSQL for Hanas Catalog and Ingestion | `hanas-catalog-postgres`, `ingestion-service-postgres` | 5432 |
+| PostgreSQL for the Iceberg catalog | PostgreSQL Service in the Iceberg catalog namespace | 5432 |
+
+:::note Requirements
+
+Optional Services are present when the corresponding module or infrastructure switch is enabled and the installer deploys them locally. For services reused through `existing`, find the URL in the deployment configuration. See the [Configuration reference](../operate/configuration.md).
+
+:::
+
+The commands below use default names. Run the second command when the deployment includes the Iceberg catalog.
+
+```bash
+kubectl -n dataplatform get svc dremio-26 dremio-26-headless dremio-26-zookeeper
+kubectl -n hanas-polaris get svc
+```
+
+:::note Requirements
+
+To expose the Iceberg catalog administration UI through APISIX, enable the catalog, the administration UI, and route registration. The gateway directs the UI’s dedicated host to port `8080`. Port `8182` is for in-cluster access. See [API gateway and domain names](../operate/gateway.md).
+
+:::
 
 ## Query engine ports
 
-| Port | Protocol | Used by |
+| Port | Protocol | Purpose |
 |---:|---|---|
-| 9047 | HTTP: web and REST API | Users, [REST API](../develop/query-engine-api.md) |
-| 31010 | JDBC and ODBC | [SQL clients](../develop/sql-clients.md) |
-| 32010 | Arrow Flight / Flight SQL | [SQL clients](../develop/sql-clients.md) |
-| 45678 | Node-to-node communication | Cluster-internal only, not a user API |
-| 2181 | ZooKeeper | Cluster-internal only |
+| 9047 | HTTP | Web and [REST API](../develop/query-engine-api.md). |
+| 31010 | JDBC, ODBC | Connection endpoint for [SQL clients](../develop/sql-clients.md). |
+| 32010 | Apache Arrow Flight, Flight SQL | Separate connection endpoint for [SQL clients](../develop/sql-clients.md). |
+| 45678, 45679 | Inter-node communication | Internal query engine traffic. |
+| 2181 | ZooKeeper | In-cluster coordination. |
 
-Ports 31010 and 32010 are two separate endpoints; do not use the JDBC port for Arrow Flight.
+The Hanas Catalog connector uses Apache Arrow Flight to collect query engine metadata. The default port is `32010`.
 
 ## Paths through Hanas Console
 
-Nginx in Hanas Console forwards the following prefixes to the services behind it. A production gateway may use different paths; check against your configuration in [API gateway and domain names](../operate/gateway.md).
+Hanas Console generates its proxy configuration at container startup. The Helm installer enables per-request DNS resolution for the proxy. The gateway can handle some paths before requests reach Hanas Console. See [API gateway and domain names](../operate/gateway.md).
 
-| Prefix | Service | Documentation |
-|---|---|---|
-| `/ontology-api` | Ontology | [Ontology API](../develop/ontology-api.md) |
-| `/api/chat` | Kapas | [Kapas API and SSE](../develop/kapas-api.md) |
-| `/catalog-api` | Hanas Catalog | [Hanas Catalog API](../develop/catalog-api.md) |
-| `/dbt-runner` | dbt Studio | [dbt Studio](../transform/dbt-studio.md) |
-| `/ingest-api` | Ingestion | [Data ingestion](../connect/ingestion.md) |
+| Prefix | Service | Requirement | Documentation |
+|---|---|---|---|
+| `/api/`, `/apiv2/`, `/oauth/` | query engine | Core | [Query engine REST API](../develop/query-engine-api.md) |
+| `/user-api/` | User API | Core | [Manage users, groups, and roles](../operate/user-management.md) |
+| `/catalog-api/` | Hanas Catalog | `governance` | [Hanas Catalog API](../develop/catalog-api.md) |
+| `/ontology-api/`, `/api/chat/` | Ontology API | `ontology` | [Ontology API](../develop/ontology-api.md) |
+| `/api/kapas/` | Kapas | `agent`. APISIX can handle this path. | [Kapas API and SSE](../develop/kapas-api.md) |
+| `/ingest-api/` | Ingestion | `ingestion` | [Data ingestion](../connect/ingestion.md) |
+| `/dbt-runner/` | dbt runner | `dbt`, `pipeline`, or `compute` | [dbt Studio](../transform/dbt-studio.md) |
+| `/compute-api/compute/`, `/compute-api/sse/compute-runs/` | Compute | `compute` | [Compute](../transform/compute.md) |
+
+When a module is disabled, the Hanas Console proxy returns HTTP `503` with `module_not_deployed` for its prefix. For an enabled module, a `503` code ending in `_not_configured` indicates that Hanas Console lacks the backend URL. The gateway can route Kapas if Hanas Console has no Kapas URL.
+
+:::caution Current limitation
+
+The `/orchestrator/api/` prefix is reserved for the orchestration service. The Helm installer currently uses dbt runner for in-project Pipelines. The orchestration path returns `503` with `orchestrator_not_configured` if `pipeline` is enabled and the separate backend is unconfigured.
+
+:::
+
+## Health endpoints
+
+Call these paths directly on the Service or pod inside the cluster. For Keycloak, the check uses the OIDC discovery document for the configured realm.
+
+| Service | Direct path | Port |
+|---|---|---:|
+| query engine | `GET /apiv2/server_status` | 9047 |
+| Keycloak | `GET /realms/<realm>/.well-known/openid-configuration` | 80 |
+| Ontology API | `GET /readyz` | 8200 |
+| Ontology graph worker | `GET /healthz` | 8210 |
+| Kapas | `GET /api/healthz` | 8088 |
+| dbt runner and Compute | `GET /actuator/health/liveness`, `GET /actuator/health/readiness` | 8080, 8081 |
+| Ingestion | `GET /health` | 8090 |
+| Hanas Catalog API | `GET /catalog-api/health` | 8091 |
+| Iceberg catalog | `GET /q/health/ready`, `GET /q/health/live` | 8182 |
+
+The chart uses TCP probes for dbt runner and Compute. Actuator endpoints for these services and Ingestion provide additional in-cluster health signals and metrics. Hanas Console blocks the Actuator paths for dbt runner and Ingestion. See [Health checks and monitoring](../operate/health-checks.md).
 
 ## Network notes
 
-- Expose outside the cluster only the ports that are truly needed: the gateway's web port, and 31010 or 32010 if SQL clients run outside the cluster.
-- Keep datastores (PostgreSQL, Redis) and the query engine's internal communication ports inside the cluster.
-- Details on dependency order and network boundaries are in [Deployment architecture](../operate/deployment-architecture.md).
+- Use the gateway web port for Hanas Console. Publish the JDBC, ODBC, or Arrow Flight port when clients need to connect from outside the cluster.
+- Keep datastore ports, the Iceberg catalog management port, and query engine inter-node ports on the internal network.
+- If a NetworkPolicy restricts dbt runner pod egress, allow the Compute container to reach the Kubernetes API server. See [Deployment architecture](../operate/deployment-architecture.md).
 
 ## Next
 

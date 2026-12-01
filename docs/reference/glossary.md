@@ -21,8 +21,6 @@ Bảng này giải thích các thuật ngữ thường gặp trong tài liệu H
 
 ## B
 
-**Bảng Iceberg**: bảng lakehouse theo định dạng Apache Iceberg. Xem [Bảng Iceberg](../query/iceberg-tables.md).
-
 **Bronze, Silver, Gold**: các tầng của kiến trúc medallion, từ dữ liệu thô đến dữ liệu sẵn sàng phân tích. Xem [Chuẩn mô hình hóa](../transform/modeling-standards.md).
 
 ## C
@@ -43,13 +41,15 @@ Bảng này giải thích các thuật ngữ thường gặp trong tài liệu H
 
 ## D
 
-**Dashboard**: tập hợp chart trong Analytics. Xem [Analytics với Superset](../bi/superset.md).
+**Dashboard** là bảng trình bày dữ liệu. Trong Analytics, dashboard tập hợp các chart của Apache Superset. Ontology có dashboard ở mức Preview. Xem [Analytics với Superset](../bi/superset.md) và [Dashboard trên dữ liệu ontology](../ontology/dashboard.md).
 
 **Data Vault**: phương pháp mô hình hóa dùng hub, link và satellite. Xem [Chuẩn mô hình hóa](../transform/modeling-standards.md).
 
 **dbt**: công cụ biến đổi dữ liệu bằng SQL model. Xem [dbt Studio](../transform/dbt-studio.md).
 
 **dbt project**: tập hợp model, test và cấu hình dbt. Xem [dbt Studio](../transform/dbt-studio.md).
+
+**Deployment** (bản triển khai) là cấu hình cài đặt cho một môi trường. Bộ cài dùng `HANAS_DEPLOYMENT` để chọn file trong `environments/deployments/`. Xem [Cài đặt bằng helmfile](../operate/install.md).
 
 **Dimension**: thuộc tính dùng để phân nhóm khi tổng hợp. Xem [Metric](../ontology/metrics.md).
 
@@ -77,15 +77,19 @@ Bảng này giải thích các thuật ngữ thường gặp trong tài liệu H
 
 **Hanas Console**: giao diện web chung của nền tảng. Xem [Làm quen Hanas Console](../get-started/console-tour.md).
 
-**helmfile**: công cụ khai báo triển khai nhiều Helm release lên Kubernetes. Xem [Cài đặt bằng helmfile](../operate/install.md).
+**Helmfile**: công cụ khai báo triển khai nhiều Helm release lên Kubernetes. Xem [Cài đặt bằng helmfile](../operate/install.md).
 
 ## I
 
-**Iceberg catalog**: dịch vụ tra cứu bảng Iceberg; khác với Hanas Catalog. Xem [Bảng Iceberg](../query/iceberg-tables.md).
+**Iceberg catalog** là dịch vụ phân giải tên bảng Iceberg tới vị trí tệp metadata của bảng trên object storage. Xem [Bảng Iceberg](../query/iceberg-tables.md).
+
+**Iceberg table** (bảng Iceberg) là bảng lakehouse theo định dạng Apache Iceberg. Xem [Bảng Iceberg](../query/iceberg-tables.md).
 
 **Ingestion**: dịch vụ nạp dữ liệu từ nguồn vào bảng Iceberg. Xem [Nạp dữ liệu vào lakehouse](../connect/ingestion.md).
 
 **Ingestion flow**: một luồng nạp gồm nguồn, đích, lịch và checkpoint. Xem [Nạp dữ liệu vào lakehouse](../connect/ingestion.md).
+
+**Chia sẻ** (Ingestion): cấp quyền view, run, edit hoặc manage trên luồng nạp cho user hoặc group. Xem [Chia sẻ](../govern/sharing.md).
 
 **Interface** (Ontology): hợp đồng chung mà nhiều object type có thể triển khai. Xem [Khái niệm Ontology](../ontology/concepts.md).
 
@@ -121,6 +125,8 @@ Bảng này giải thích các thuật ngữ thường gặp trong tài liệu H
 
 **Metric**: chỉ số có tên, công thức và quy tắc thời gian trong Ontology. Xem [Metric](../ontology/metrics.md).
 
+**Mô-đun** là một nhóm tính năng được chọn trong cấu hình triển khai. Danh sách mô-đun chi phối việc cài dịch vụ và hiển thị các mục tương ứng trong Hanas Console. Xem [Tham chiếu cấu hình](../operate/configuration.md).
+
 ## O
 
 **Object type**: mô tả một loại đối tượng nghiệp vụ gắn với dataset. Xem [Khái niệm Ontology](../ontology/concepts.md).
@@ -133,7 +139,7 @@ Bảng này giải thích các thuật ngữ thường gặp trong tài liệu H
 
 ## P
 
-**PAT** (personal access token): token cá nhân để client và script gọi API. Xem [Tổng quan tích hợp](../develop/index.md).
+**PAT** (personal access token) là token cá nhân do query engine cấp để client và script xác thực. Xem [Tổng quan tích hợp](../develop/index.md).
 
 **Physical dataset**: bảng hoặc tệp trong source đã được query engine nhận diện. Xem [Nguồn dữ liệu truy vấn trực tiếp](../connect/data-sources.md).
 
@@ -159,13 +165,19 @@ Bảng này giải thích các thuật ngữ thường gặp trong tài liệu H
 
 **Reflection**: cấu trúc dữ liệu lưu sẵn để tăng tốc truy vấn. Xem [Tăng tốc truy vấn với Reflection](../query/acceleration.md).
 
-**Role**: nhóm quyền gán cho user hoặc group. Xem [Quản lý người dùng, group và role](../operate/user-management.md).
+**Release** là một lần cài chart mang tên riêng do Helm quản lý. Khối `releases` trong bộ cài cho phép ghi đè tên release. Xem [Tham chiếu cấu hình](../operate/configuration.md).
+
+**Role** là tập hợp quyền gán cho người dùng hoặc group. Xem [Quản lý người dùng, group và role](../operate/user-management.md).
 
 **Row access policy**: chính sách lọc dòng theo người truy vấn, áp dụng khi truy vấn qua query engine. Xem [Phân quyền dữ liệu](../govern/access-control.md).
 
 ## S
 
+**ServiceAccount của Compute** là danh tính Kubernetes `compute-runner` do chart tạo theo mặc định. Container Compute dùng danh tính này để gọi Kubernetes API trong cụm mà không cần kubeconfig. Xem [Kiến trúc triển khai](../operate/deployment-architecture.md).
+
 **Skill** (Kapas): gói hướng dẫn và công cụ giúp agent thực hiện một loại nhiệm vụ. Xem [Agent, skill và tool](../kapas/agents.md).
+
+**Smoke test** là kiểm tra nhanh sau cài đặt. Script của bộ cài kiểm tra trạng thái release và workload, kết nối nội bộ, xác thực và các route được công bố. Script hiện đọc cấu hình và secret của môi trường mặc định. Xem [Kiểm tra sức khỏe và giám sát](../operate/health-checks.md).
 
 **Snapshot**: trạng thái của bảng Iceberg tại một thời điểm, dùng cho time travel. Xem [Bảng Iceberg](../query/iceberg-tables.md).
 
@@ -173,9 +185,9 @@ Bảng này giải thích các thuật ngữ thường gặp trong tài liệu H
 
 **Spark**: engine xử lý phân tán dùng trong Compute. Xem [Compute](../transform/compute.md).
 
-**SQL Editor**: khu vực Console để viết và chạy SQL, mở từ menu **Workspaces**. Xem [SQL Editor](../query/sql-studio.md).
+**SQL Studio** là mục trong Hanas Console để soạn và chạy SQL. Xem [SQL Studio](../query/sql-studio.md).
 
-**SSE** (server-sent events): cơ chế nhận phản hồi theo luồng từ Kapas API. Xem [Kapas API và SSE](../develop/kapas-api.md).
+**SSE** (server-sent events) là cơ chế truyền sự kiện từ máy chủ. Kapas dùng SSE để truyền phản hồi và Compute dùng SSE cho sự kiện lần chạy. Xem [Kapas API và SSE](../develop/kapas-api.md) và [Compute](../transform/compute.md).
 
 **Superset**: công cụ BI mã nguồn mở dùng trong Analytics. Xem [Analytics với Superset](../bi/superset.md).
 
@@ -193,4 +205,4 @@ Bảng này giải thích các thuật ngữ thường gặp trong tài liệu H
 
 ## W
 
-**Workspace** (space): container logic chứa folder và view, cũng là đơn vị cấp quyền. Xem [Workspace, folder và view](../query/spaces-and-views.md).
+**Workspace** (space) là container logic chứa folder và view. Query engine hỗ trợ cấp quyền trên workspace và folder. Xem [Workspace, folder và view](../query/spaces-and-views.md) và [Phân quyền dữ liệu](../govern/access-control.md).

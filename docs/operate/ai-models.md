@@ -5,7 +5,7 @@ sidebar_position: 8
 description: Khai báo provider và model cho Kapas, dùng endpoint OpenAI-compatible hoặc mô hình on-prem, các biến môi trường chính và khuyến nghị.
 ---
 
-Trang này hướng dẫn quản trị viên cấu hình mô hình ngôn ngữ (LLM) cho Kapas, gồm dịch vụ đám mây và mô hình chạy trong mạng nội bộ.
+Trang này hướng dẫn quản trị viên cấu hình mô hình ngôn ngữ cho Kapas trong Hanas Data Platform.
 
 ## Khái niệm
 
@@ -19,21 +19,54 @@ Khi trả lời, Kapas chọn model theo thứ tự: model chỉ định trong r
 
 ## Điều kiện cần
 
+:::note Điều kiện
+
+Bản triển khai cần bật mô-đun `agent`. Để đặt model qua helmfile, dùng Kapas do bộ cài quản lý.
+
+:::
+
 - Quyền quản trị Kapas khi đổi model mặc định toàn cục.
 - Endpoint LLM truy cập được từ Pod Kapas. Địa chỉ `127.0.0.1` trong Pod là chính Pod, không phải máy chủ model của bạn.
 - Khóa API (nếu provider yêu cầu) được lưu trong Secret, không đặt trong values.
 
+## Đặt model ngay khi cài
+
+Bộ cài cho phép khai model mặc định trong file bản triển khai. Kapas chỉ dùng giá trị này khi chưa có model active, nên lựa chọn sau đó của admin không bị ghi đè.
+
+```yaml
+kapas:
+  defaultModel:
+    provider: openrouter          # id provider có sẵn, hoặc tên tự đặt + baseUrl
+    model: "<MODEL_NAME>"
+    baseUrl: ""                   # rỗng = endpoint mặc định của provider
+```
+
+Khoá API đặt trong file secret, không đặt trong file cấu hình:
+
+```yaml
+kapas:
+  defaultModelApiKey: "<MODEL_API_KEY>"
+```
+
+Với gateway LLM nội bộ kiểu OpenAI, đặt `baseUrl` trỏ tới gateway đó:
+
+```yaml
+kapas:
+  defaultModel:
+    provider: internal
+    model: "<MODEL_NAME>"
+    baseUrl: "http://llm.internal.example:8000/v1"
+```
+
 ## Cấu hình qua giao diện
 
-Trong Hanas Console, phần cấu hình AI nằm ở **Settings** > **Integrations** > **AI Config**.
+Quản lý provider và model trong **Settings** > **Models** của Kapas.
 
-1. Đăng nhập Kapas Console bằng tài khoản quản trị.
-2. Mở **Models**.
+1. Đăng nhập Kapas bằng tài khoản có quyền quản trị.
+2. Mở **Settings** > **Models**.
 3. Chọn provider hoặc thêm provider **OpenAI-compatible** tùy chỉnh. Nhập base URL, khóa API nếu có.
 4. Dùng chức năng khám phá và kiểm tra để lấy danh sách model và thử kết nối.
-5. Đặt model làm **active model** toàn cục, hoặc chọn model riêng cho từng agent.
-
-Người dùng thường chọn được model cho agent của riêng họ; đổi mặc định toàn cục cần quyền admin.
+5. Chọn model đã cấu hình làm active model.
 
 ## Cấu hình ban đầu bằng biến môi trường
 
@@ -49,28 +82,7 @@ env:
   QWENPAW_DEFAULT_API_KEY: "<từ Secret>"
 ```
 
-| Biến | Ý nghĩa |
-|---|---|
-| `QWENPAW_DEFAULT_PROVIDER` | Provider mặc định. |
-| `QWENPAW_DEFAULT_MODEL` | Tên model mặc định. |
-| `QWENPAW_DEFAULT_BASE_URL` | Base URL của endpoint (với OpenAI-compatible thường kết thúc bằng `/v1`). |
-| `QWENPAW_DEFAULT_API_KEY` | Khóa API, nếu provider yêu cầu. |
-| `QWENPAW_DEFAULT_PROVIDER_NAME` | Tên hiển thị của provider tùy chỉnh. |
-| `EMBEDDING_MODEL_NAME`, `EMBEDDING_BASE_URL`, `EMBEDDING_API_KEY` | Endpoint embedding cho tính năng bộ nhớ và tìm kiếm. |
-
-Cấu hình này nằm trong release Kapas của Helm; truyền biến bổ sung qua Secret `extraEnv`. Xem [Tham chiếu cấu hình](configuration.md).
-
-## Biến môi trường tích hợp liên quan
-
-| Nhóm | Biến |
-|---|---|
-| Query engine | `DREMIO_URL`, `DREMIO_KEYCLOAK_AUDIENCE` |
-| Ontology, dbt | `ONTOLOGY_API_URL`, `DBT_RUNNER_URL` |
-| Superset | `SUPERSET_URL`, `SUPERSET_KEYCLOAK_AUDIENCE`, `SUPERSET_DATABASE_NAME` |
-| Giới hạn | `QWENPAW_USER_REQUESTS_PER_MINUTE`, `QWENPAW_GLOBAL_REQUESTS_PER_MINUTE`, `QWENPAW_DAILY_TOKEN_BUDGET`, `QWENPAW_TENANT_DAILY_TOKEN_BUDGET` |
-| Truy vết | `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, `LANGFUSE_BASE_URL` (đủ ba biến thì bật) |
-
-Tên biến giữ nguyên để bạn tra cứu chính xác. Ngân sách token mặc định trong Helm hiện là 5.000.000 mỗi ngày; đây là giá trị cấu hình, bạn nên điều chỉnh theo nhu cầu.
+Hai biến provider và model là bắt buộc để khởi tạo. Với provider tự đặt, khai thêm base URL. Bộ cài đặt các biến khởi tạo từ `kapas.defaultModel` và khoá trong file secret. Với các tích hợp dữ liệu, đối chiếu endpoint của query engine, Ontology, dbt và Superset để Kapas gọi đúng hệ thống. Xem [Tham chiếu cấu hình](configuration.md).
 
 ## Mô hình on-prem
 
@@ -82,8 +94,8 @@ Tên biến giữ nguyên để bạn tra cứu chính xác. Ngân sách token m
 :::caution Giới hạn hiện tại
 
 - Dùng mô hình cục bộ không tự bảo đảm không có lưu lượng ra ngoài. Để chạy hoàn toàn trong mạng nội bộ, cũng cần cấu hình nội bộ cho embedding, truy vết và mọi URL tích hợp.
-- Kapas có cấu hình định tuyến giữa mô hình cục bộ và đám mây, nhưng tính năng này chưa được hỗ trợ chính thức trên luồng chat chính. Đừng dựa vào định tuyến tự động theo độ nhạy dữ liệu.
 - Hanas không kèm máy chủ mô hình trong gói triển khai; bạn tự cung cấp.
+- Sandbox của agent mặc định tắt trong bộ cài. Xem phạm vi thực thi và điều kiện bật ở [An toàn trong Kapas](../kapas/safety.md).
 
 :::
 
@@ -103,9 +115,10 @@ Tên biến giữ nguyên để bạn tra cứu chính xác. Ngân sách token m
 | Danh sách model rỗng | Endpoint không hỗ trợ liệt kê model | Nhập tên model thủ công. |
 | Agent không gọi tool | Model không hỗ trợ tool calling | Đổi sang model hỗ trợ. |
 | Đổi biến môi trường nhưng không có tác dụng | Active model đã được lưu | Đổi trong **Models**; biến chỉ dùng khi chưa có active model. |
+| Chat báo chưa có active model | Bước khởi tạo chưa chạy hoặc cấu hình thiếu. | Kiểm tra log Kapas, khai default model hoặc chọn model trong **Models**. |
 
 ## Tiếp theo
 
-- [Tham chiếu cấu hình](configuration.md)
-- [Xác thực và SSO với Keycloak](identity.md)
-- [An toàn trong Kapas](../kapas/safety.md)
+- [Tham chiếu cấu hình](configuration.md).
+- [Xác thực và SSO với Keycloak](identity.md).
+- [An toàn trong Kapas](../kapas/safety.md).

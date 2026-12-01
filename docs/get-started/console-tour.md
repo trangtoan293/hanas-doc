@@ -2,100 +2,79 @@
 title: Làm quen Hanas Console
 sidebar_label: Làm quen Console
 sidebar_position: 4
-description: Các khu vực menu của Hanas Console, đối tượng sử dụng và điều kiện hiển thị.
+description: Các khu vực của Hanas Console, điều kiện hiển thị và cách dùng các nút điều hướng chung.
 ---
 
-Hanas Console là giao diện web chung của Hanas Data Platform. Trang này giúp bạn xác định khu vực nào phục vụ công việc của mình và vì sao một menu có thể không xuất hiện với tài khoản của bạn.
+Hanas Console là giao diện web của Hanas Data Platform. Trang này giúp bạn tìm đúng khu vực làm việc, mở tour hướng dẫn và theo dõi lỗi từ những lần chạy bạn được phép xem.
 
 ## Điều kiện hiển thị menu
 
-Menu trên Console phụ thuộc ba yếu tố: thành phần có được triển khai và bật hay không, role của bạn và cấu hình tính năng của môi trường. Menu bị ẩn không thay thế kiểm tra quyền ở backend; ngược lại, thấy menu chưa chắc bạn được phép thao tác trên mọi đối tượng.
+:::note Điều kiện
+
+Console hiển thị các khu vực theo mô-đun của bản triển khai, cờ tính năng và quyền của bạn. Nếu bạn mở liên kết đến một mô-đun chưa được triển khai, Console hiển thị thông báo và cung cấp nút để về **Home**.
+
+:::
+
+| Khu vực | Điều kiện hiển thị |
+|---|---|
+| **Data Governance** | Có mô-đun quản trị và bật **Data Governance** trong **Settings** › **System** › **Preferences**. Cờ mặc định tắt khi chưa được cấu hình. |
+| **Ingestion** | Có mô-đun Ingestion. Quyền trên từng luồng được kiểm tra riêng. |
+| **Pipelines**, **dbt Studio**, **Compute Engine** | Có mô-đun tương ứng, cờ **Develop** đang bật và tài khoản có quyền truy cập công cụ phát triển. |
+| **Ontology** | Có mô-đun Ontology và bật **AI Features**. Trong phiên SSO đã xác định được role, tài khoản cần role Ontology. |
+| **Analytics** | Có mô-đun Analytics. Trong phiên SSO đã xác định được role, tài khoản cần role Analytics. |
+| **AI Agent** | Có mô-đun Kapas và bật **AI Features**. Quyền trong Ontology có thể giới hạn panel theo màn hình. |
+| **Overview**, **Engine**, **Settings** | Tài khoản quản trị. |
+
+Quyền thực hiện một thao tác vẫn do dịch vụ đích kiểm tra. Chẳng hạn, mở được **SQL Studio** chưa đủ để tạo view trong một workspace.
 
 ## Các khu vực chính
 
-Thanh menu bên trái liệt kê các khu vực dưới đây theo thứ tự từ trên xuống. Dấu `›` ghi các mục con hiện ra khi bạn rê chuột vào menu.
+Bảng liệt kê các nhóm và mục theo thứ tự trên thanh menu bên trái. Rê chuột hoặc đưa focus bàn phím tới một mục để xem các mục con, nếu có. Dùng nút ở mép thanh menu để mở rộng hoặc thu gọn. Console ghi nhớ lựa chọn trong trình duyệt.
 
-| Menu | Bạn làm gì | Ai thường dùng |
+| Nhóm | Mục | Bạn làm gì |
 |---|---|---|
-| **Home** | Xem các thẻ lối tắt (New Connection, New Object Type, SQL Editor, Analytics, New Project, My Jobs) và hoạt động gần đây theo tab All, Jobs, Projects | Mọi người dùng |
-| **Overview** | Giám sát nền tảng: thống kê schema, phân bố node, quản lý connection, Action Center (cảnh báo) và job gần đây | Quản trị viên, data engineer |
-| **Connections** | Xem nguồn theo nhóm Data Lakehouse, Object Storage, Databases; lọc theo trạng thái; thêm source bằng **New Source** | Analyst, data engineer |
-| **Data Governance** › Glossary, Tags, Data Sources | Tìm kiếm tài sản dữ liệu, quản lý glossary và tag; **Data Sources** thu thập metadata | Data steward, analyst; quản trị Catalog |
-| **Ingestion Flows** › Ingestion Flows, Sources, Destinations, Access Control | Tạo và theo dõi luồng nạp dữ liệu, quản lý nguồn, đích và quyền truy cập | Data engineer |
-| **Data Pipeline** | Xem danh sách **Pipelines** và **Runs**, tạo pipeline, quản lý service account | Data engineer |
-| **Ontology** › Explore, My requests, Workbench, Governance, Settings | Khám phá đối tượng theo project, theo dõi yêu cầu thay đổi, thiết kế và quản trị ontology | Người dùng nghiệp vụ, chuyên gia mô hình hóa |
-| **Workspaces** | Mở **SQL Editor**: viết và chạy SQL, xem kết quả và lịch sử, lưu view, quản lý workspace và folder | Analyst, data engineer |
-| **dbt Studio** › Projects, Explore, Orchestrate | Quản lý dbt project, phát triển model trong IDE, chạy và lập lịch dbt | Data engineer, analytics engineer |
-| **Compute Engine** | Quản lý project PySpark và notebook qua các tab **Projects**, **Runs**, **Streaming jobs**, **Sessions** | Data engineer, data scientist |
-| **AI Agent** | Hội thoại với Kapas để hỏi dữ liệu và tạo báo cáo | Mọi người dùng được cấp agent |
-| **Analytics** | Mở Apache Superset (Dashboards, Charts, Template, Report, Datasets, SQL) | Analyst, đội BI |
-| **Engine** › Monitor, Nodes, Engines, Queues, Routing, Reflections | Giám sát, quản lý engine, queue, quy tắc định tuyến và Reflection | Quản trị query engine |
-| **Settings** › User Administration, Integrations, System, Custom | Quản lý user, role, quyền; ứng dụng BI, token bên ngoài, cấu hình AI; tuỳ chọn hệ thống và cấu hình truy vấn | Quản trị viên |
+| **Dashboard** | **Home** | Xem các chỉ số, mở lối tắt và tiếp tục công việc gần đây. |
+| **Data Integration** | **Connections** | Xem lakehouse, object storage và database. Chọn **New Source** để thêm kết nối hoặc mở một nguồn để duyệt bảng. |
+| **Data Integration** | **Data Governance** | Tìm tài sản trong Hanas Catalog. Mở **Glossary**, **Tags** hoặc **Metadata ingestion** nếu có quyền quản lý nạp metadata. |
+| **Data Integration** | **Ingestion** | Tạo luồng nạp và theo dõi lần chạy. Dùng kết nối từ **Connections** để chọn nguồn và lakehouse đích. |
+| **Data Integration** | **Pipelines** | Mở danh sách Pipeline. Các màn hình điều phối phụ thuộc engine triển khai. |
+| **Semantics** | **Ontology** | Mở **Explore**, **Dashboard**, **My requests** hoặc **Approval inbox**. **Workbench** và **Governance** xuất hiện theo role. |
+| **Dev Tools** | **SQL Studio** | Viết và chạy SQL, lưu view, quản lý workspace và folder từ cây dữ liệu. |
+| **Dev Tools** | **dbt Studio** | Mở **Projects**, **Explore** hoặc **Orchestrate** để phát triển model và theo dõi lần chạy dbt. |
+| **Dev Tools** | **Compute Engine** | Làm việc với project PySpark, notebook, lần chạy Spark và luồng streaming. |
+| **Analytics** | **Analytics** | Mở Apache Superset để làm việc với dataset BI, chart và dashboard. |
+| **Engine** | **Overview**, **Engine** | Xem giám sát nền tảng hoặc mở **Monitor**, **Nodes**, **Engines**, **Queues**, **Routing**, **Reflections**. |
+| **System** | **Settings** | Mở trang thẻ cấu hình. |
 
-Ở góc dưới bên trái, menu tài khoản (nhấp vào avatar) gồm **Access Tokens**, **Language** (English hoặc Vietnamese) và **Sign out**.
+## Home và Overview
 
-## Chi tiết từng khu vực
+**Home** có **Jobs Today**, **Connected Sources** và **Datasets Cataloged** khi bật Data Governance. **Jobs Today** đếm job của bạn trong 24 giờ gần nhất. **Your Recent Activity** có ba tab **All**, **Jobs** và **Projects**. Dùng **My Jobs** để mở lịch sử truy vấn đã lọc theo tài khoản của bạn.
 
-### Home và Overview
+Các lối tắt gồm **New Connection**, **SQL Studio** và **My Jobs**. **New Object Type**, **Analytics** và **New Project** xuất hiện theo mô-đun và điều kiện hiển thị tương ứng.
 
-Home là trang vào: các thẻ lối tắt và danh sách hoạt động gần đây. Overview là trang giám sát nền tảng, gồm thống kê schema, phân bố node, khối **Connection Management** (nút **New Connection**, **Manage All**), **Action Center** hiển thị cảnh báo như lỗi làm mới Reflection hoặc lỗi kết nối source, và danh sách job gần đây.
+Quản trị viên mở **Overview** trong nhóm **Engine** để xem trạng thái nền tảng, số job thành công, phân bố node, nguồn kết nối và **Action Center**. Mục **Recent Jobs** dẫn đến chi tiết từng job. Các danh sách job trên **Home** và **Overview** lọc các truy vấn giám sát do Console tự gửi.
 
-### Connections
+## Settings
 
-Connections liệt kê source theo nhóm Data Lakehouse, Object Storage và Databases, có bộ lọc trạng thái All, Healthy, Warning, Error. Nút **New Source** mở hộp thoại **Add Source**; từ đây bạn mở một table hoặc view để truy vấn hoặc xem lineage. Xem [Nguồn dữ liệu truy vấn trực tiếp](../connect/data-sources.md).
+Mở **Settings** để chọn một trong bốn thẻ. Mỗi thẻ hiển thị liên kết đến các trang cấu hình của nhóm.
 
-### Workspaces và SQL Editor
+| Thẻ | Trang cấu hình |
+|---|---|
+| **User Administration** | **Users**, **Roles**, **Permissions** |
+| **Integrations** | **BI Applications**, **External Tokens**, **AI Config** |
+| **System** | **Preferences**, **Support** và **Compute** khi có mô-đun Compute Engine |
+| **Custom** | **SQL Query Config** |
 
-Menu **Workspaces** mở SQL Editor, nơi làm việc chính với query engine. Panel trái có các tab DATA, SCRIPTS, FUNCTIONS; bạn chọn **Context**, chạy truy vấn bằng nút **Run** (Ctrl/Cmd+Enter), xem kết quả ở tab **Results** và lịch sử ở tab **History**. Khi nhiều câu lệnh được chạy cùng lúc, chuỗi dừng nếu một câu lỗi hoặc bị hủy. Bạn lưu truy vấn thành view bằng **Save as View**. Xem [SQL Editor](../query/sql-studio.md) và [Workspace, folder và view](../query/spaces-and-views.md).
+## Các nút dùng chung
 
-### Data Governance
-
-Khu vực này dùng Hanas Catalog. Trang đầu là tìm kiếm metadata với các bộ lọc như Type, Platform, Environment, Owner, Tag. Bạn mở trang chi tiết dataset và quản lý glossary, tag. Mục **Data Sources** (tab **Sources**, **Run History**, **Secrets**, nút **Create Source**) phục vụ thu thập metadata và chỉ dành cho người quản trị Data Governance. Xem [Tìm kiếm và khám phá tài sản dữ liệu](../govern/catalog.md) và [Thu thập metadata](../govern/metadata-ingestion.md).
-
-### Ingestion Flows, Data Pipeline, dbt Studio, Compute Engine
-
-Bốn khu vực này phục vụ data engineer. **Ingestion Flows** nạp dữ liệu vào Iceberg; trang luồng nạp lọc theo chế độ All, Batch, Stream và trạng thái All, Active, Error, Paused ([Ingestion](../connect/ingestion.md)). **Data Pipeline** có hai tab **Pipelines** và **Runs**, nút **Create pipeline** và **Service accounts** ([Pipeline](../transform/pipelines.md)). **dbt Studio** gồm Projects, Explore, Orchestrate và nút **Open IDE** ([dbt Studio](../transform/dbt-studio.md)). **Compute Engine** chạy Spark; nút **New project** tạo project mới ([Compute](../transform/compute.md)).
-
-### Ontology, AI Agent và Analytics
-
-Ontology tổ chức công việc theo project; menu có các mục Explore, My requests, Workbench, Governance và Settings ([Ontology](../ontology/index.md)). **AI Agent** mở Kapas với **New chat** và lịch sử hội thoại ([Kapas AI](../kapas/index.md)). **Analytics** nhúng Superset ([Analytics với Superset](../bi/superset.md)).
-
-### Engine và Settings
-
-**Engine** dành cho người quản trị tải truy vấn: Monitor (tab **Catalog usage**, **Jobs**, **Resources**), Nodes, Engines, Queues, Routing và Reflections ([Engine, queue và điều phối tải](../query/workload-management.md)). **Settings** gồm:
-
-- **User Administration**: tab Users, Roles, Permissions (nút **New User**).
-- **Integrations**: BI Applications (Power BI, Tableau), External Tokens, AI Config.
-- **System**: Preferences, Support, Compute.
-- **Custom**: SQL Query Config.
-
-Xem [Quản lý người dùng, group và role](../operate/user-management.md).
-
-### Lịch sử job
-
-Console không có menu Jobs riêng. Bạn xem lịch sử job từ thẻ **My Jobs** trên Home, liên kết **View all jobs** trên Overview, tab **History** trong SQL Editor, hoặc Engine › Monitor › tab **Jobs**.
-
-### Menu tài khoản và PAT
-
-Mở menu tài khoản (avatar ở góc dưới bên trái) và chọn **Access Tokens** để mở hộp thoại **Personal Access Tokens**. Hộp thoại liệt kê PAT (Token ID, Label, Creation, Expiration), cho phép tạo PAT mới bằng **Generate Token** với nhãn và hạn dùng, sao chép token vừa tạo và xoá token không còn dùng (**Delete All** xoá toàn bộ). Token chỉ hiển thị khi tạo, nên hãy lưu ở nơi an toàn. Xem [Tổng quan tích hợp](../develop/index.md).
-
-:::note Điều kiện
-
-- dbt cần được bật cho môi trường và bạn cần role dbt tương ứng.
-- Data Governance, Ingestion Flows, Compute Engine, Ontology, AI Agent và Analytics chỉ dùng được khi thành phần đã được triển khai và cấu hình.
-- Engine và Settings dành cho tài khoản quản trị.
-- Chức năng PAT cần query engine được triển khai hỗ trợ cấp token.
-
-:::
-
-:::caution Giới hạn hiện tại
-
-Một số menu có thể bị ẩn tuỳ phiên bản Console, ví dụ khu vực quản lý view riêng; thao tác này được truy cập qua SQL Editor. Một số màn hình trong Engine phụ thuộc bản query engine được triển khai.
-
-:::
+- **Notifications** ở cạnh avatar hiển thị lỗi gần nhất của từng job trong 24 giờ, trong phạm vi dữ liệu đã tải và quyền của bạn. Nguồn gồm Ingestion, dbt, Compute và Pipeline dùng dịch vụ điều phối riêng. Sau lần chạy thành công, mục lỗi có thể vẫn hiện với trạng thái đã phục hồi. Quản trị viên cũng thấy các cảnh báo sức khỏe hệ thống.
+- **AI Agent** nằm ở mép phải và mở panel Kapas. Trong màn tra cứu đối tượng có hỗ trợ ngữ cảnh Ontology, nút có thể mang nhãn **AI Assistant**.
+- Nút trợ giúp cạnh tiêu đề mở tour ở các màn có hướng dẫn, chẳng hạn Ingestion, Pipelines, dbt Studio, Compute Engine và Ontology Workspace. Bạn chủ động mở tour từ nút này.
+- Menu tài khoản có **Language**, **Access Tokens** và **Sign out**. Đổi ngôn ngữ cập nhật nhãn và định dạng số, ngày giờ ở các màn dùng locale của Console. Dùng **Access Tokens** để quản lý PAT cho công cụ tích hợp.
 
 ## Tiếp theo
 
-- [Quickstart](quickstart.md).
-- [Khái niệm chính](concepts.md).
-- [SQL Editor](../query/sql-studio.md).
+- [Quickstart](quickstart.md)
+- [Lịch sử job và profile truy vấn](../query/jobs.md)
+- [Phân quyền dữ liệu](../govern/access-control.md)
+- [Dashboard của Ontology](../ontology/dashboard.md)

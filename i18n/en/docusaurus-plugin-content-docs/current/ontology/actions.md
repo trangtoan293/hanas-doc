@@ -2,28 +2,28 @@
 title: Actions and change requests
 sidebar_label: Actions
 sidebar_position: 6
-description: The action request flow with maker-checker and an external processor, and the current limits on direct writeback.
+description: The action request flow with maker-checker and an external processor, the approval inbox, and the current limits on direct writeback.
 ---
 
-An action describes a proposed operation on a record, for example updating a limit or changing a status. This page explains the current **action request** flow and states clearly which parts do not work yet.
+In Hanas Data Platform, an action describes a proposed change to a record, such as raising a limit. This page covers submitting a request, approving it, and tracking its outcome.
 
 :::caution Current limitations
 
-Direct writeback from actions to records is currently blocked. The legacy action execution endpoint returns an error and requires you to use the request flow. The Ontology records proposals and approvals; an external processor is responsible for changing the source system. Hanas Data Platform does not yet provide a built-in write connector to core systems.
+Direct writeback from actions to records is currently blocked. The legacy action-invoke endpoint returns an error and asks for the request flow. The Ontology records the proposal and the approval; changing the source system is the job of an external processor. Hanas Data Platform does not ship a write connector into core systems.
 
 :::
 
 ## Concepts
 
-An action consists of a target object type, parameters, a proposed change, and an approval policy. Each request stores the pre-change value, the proposed change, the parameters, the ontology revision, and the approval policy at the time of submission.
+An action has a target object type, parameters, a proposed change, and an approval policy. Each request stores the values before the change, the proposed change, the parameters, the ontology revision, and the approval policy at submit time.
 
-The flow follows the **maker-checker** principle: the submitter and the approver are two different roles. The approver's scope can be tied to a property value of the record.
+The **maker-checker** flow requires another person to decide on a request you submit. This rule applies to both approval and rejection. The approver's scope can be tied to record property values.
 
-| Role | Responsibilities |
+| Role | What they do |
 |---|---|
-| Submitter | Creates a request from the record detail page, tracks it, and cancels it while it is pending. |
-| Approver | Views the approval inbox and approves or rejects with a reason. |
-| External processor | A machine account with the `ontology-action-worker` role that picks up approved requests, performs them, and reports the result. |
+| Submitter | Creates a request from the record detail page, follows it, and cancels it while it is still pending. |
+| Approver | Works the approval inbox, compares the change, approves, or rejects with a reason. |
+| External processor | A machine account with the `ontology-action-worker` role that takes approved requests, performs them, and reports the result. |
 
 ## Request lifecycle
 
@@ -31,43 +31,59 @@ The flow follows the **maker-checker** principle: the submitter and the approver
 flowchart LR
   P["pending_approval"] -->|"Approve"| A["approved_waiting_external"]
   P -->|"Reject or cancel"| X["rejected / cancelled"]
-  A -->|"Worker picks up"| R["processing"]
-  R -->|"Complete"| C["completed"]
+  A -->|"Worker takes it"| R["processing"]
+  R -->|"Done"| C["completed"]
   R -->|"Error"| F["failed"]
   F -->|"Retry"| A
 ```
 
-1. The submitter creates a request; the status is `pending_approval`.
-2. The approver approves or rejects. An approved request moves to `approved_waiting_external`.
-3. An external worker picks up the request (`processing`), processes it in the source system, then reports completion with an external reference, or reports an error.
-4. A failed request can be put back into the external queue with the retry operation.
+1. The submitter creates a request; it starts as `pending_approval`.
+2. An approver approves or rejects it. An approved request becomes `approved_waiting_external`.
+3. The external worker takes it (`processing`), performs it in the source system, and reports completion with an external reference, or reports an error.
+4. A failed request can go back to the external queue with a retry.
 
-The `completed` status records the result that the worker reports. It does not by itself prove that the source system has changed.
+The `completed` status records what the worker reported. It does not by itself prove the source system changed.
 
-## Steps
+## Using the flow
+
+### Submitting a request
 
 1. Open the detail page of a record that has an action.
-2. Select the action, enter the parameters, and submit the request.
-3. Track it in the record's request list or in **Ontology** > **My requests**.
-4. The approver handles the request in the approval inbox.
+2. Choose the action, enter parameters, and submit the request.
+3. Follow it in the record's request list, or in **Ontology** > **My requests**.
+
+**My requests** collects the requests you submitted within the tenant, with their status and an external reference when the worker provides one. You can cancel a request still pending approval; the record content is unchanged.
+
+### Approving a request
+
+1. Open **Ontology** > **Approval inbox**.
+2. Review the project, requester, record, and the table of values before and after the proposed change.
+3. Choose **Approve** or **Reject** with a reason so the requester knows what to fix.
+
+The inbox only shows requests matching your maker-checker role and scope; it can be empty while other requests wait for someone else.
 
 :::note Requirements
 
-The detail page shows an action only when the ontology defines an action for the object type. The **My requests** item in the **Ontology** menu is always visible; this is where you track the requests you submitted. If you need access to the approval inbox, contact your administrator.
+Submitting a request from the Console requires Ontology viewer access and a record with a defined action. The **Approval inbox** menu is visible to viewers. The action policy determines who may decide on each request.
 
 :::
 
+If the request version changed or the request was already processed, the Console shows **The request has changed**. Refresh the list and review any pending request before deciding.
+
 ## For developers
 
-The request endpoints are in the Action group on the [Ontology API](../develop/ontology-api.md) page. An external worker uses the `ontology-action-worker` role to list, pick up, complete, report errors for, and retry requests.
+Request endpoints sit under the Action group on the [Ontology API](../develop/ontology-api.md) page. An external worker uses the `ontology-action-worker` role to list, take, complete, fail, and retry requests.
 
 ## Troubleshooting
 
 | Symptom | Resolution |
 |---|---|
-| Calling the legacy action execution endpoint returns an error | Use the submit request endpoint. |
-| Request stays in the approved state | No worker has picked it up; check the external processor. |
+| The old action-invoke endpoint errors | Use the request-submit endpoint. |
+| A request sits in the approved state | No worker has taken it; check the external processor. |
 | Cannot approve your own request | Maker-checker requires a different approver. |
+| A request is missing from the inbox | It falls outside your approval role or scope. |
+| A decision is refused because the request changed | Reload the list and decide again on the latest version. |
+| A request failed while being performed | Contact the project administrator with the error detail before resubmitting, to avoid doing it twice. |
 
 ## Next steps
 

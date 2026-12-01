@@ -5,77 +5,99 @@ sidebar_position: 5
 description: Các miền quyền trong Hanas Data Platform, nơi cấu hình từng loại quyền, grant trên query engine, row access policy và column masking.
 ---
 
-Quyền trong Hanas Data Platform không nằm ở một nơi. Mỗi thành phần có cơ chế riêng, và việc cấp quyền ở một miền không tự cấp quyền ở miền khác. Trang này giúp quản trị viên biết cần cấu hình gì, ở đâu.
+Hanas Data Platform áp dụng quyền ở từng thành phần. Trang này giúp quản trị viên xác định nơi cấp quyền ứng dụng, cấp quyền trên đối tượng và giới hạn dữ liệu theo hàng hoặc cột.
 
 ## Các miền quyền
 
 | Miền | Quyết định điều gì | Cơ chế |
 |---|---|---|
-| Danh tính | Ai là người dùng, thuộc group và role nào | Keycloak, quản lý trong **Settings** > **User Administration** của Hanas Console |
-| Query engine | Ai đọc, ghi, sửa từng source, folder, bảng, view, function | Object grant theo user hoặc role |
-| Row và column | Ai thấy hàng nào, giá trị cột nào | Row access policy, column masking |
-| Hanas Catalog | Ai chỉnh sửa metadata, quản lý ingestion | Role `data-governance-viewer`, `editor`, `admin` |
-| dbt | Ai xem, sửa, chạy dbt | Role `dbt-viewer`, `dbt-editor`, `dbt-admin` |
-| Compute | Ai chạy Spark | Role `compute-user`, `compute-admin` và ACL theo project |
-| Ingestion | Ai quản lý connection và job nạp dữ liệu | Team theo group Keycloak; `ingest-viewer`, `ingest-admin` |
-| Analytics | Ai dùng dashboard, dataset BI | Role Superset ánh xạ từ Keycloak |
-| Ontology | Ai xem và sửa ontology | Role `ontology-viewer`, `ontology-editor`, `ontology-admin` |
+| Danh tính | Người dùng thuộc group và role nào. | Keycloak và **User Administration** trong Hanas Console. |
+| Query engine | Ai được đọc, ghi hoặc quản lý source, folder, bảng, view hay function. | Object grant theo user hoặc role. |
+| Hàng và cột | Người dùng thấy hàng nào hoặc giá trị nào của cột. | Row access policy và column masking. |
+| Hanas Catalog | Ai xem, chỉnh sửa hoặc thu thập metadata. | Role Data Governance và quyền xem tài sản. |
+| dbt | Ai xem, sửa và chạy project. | Role dbt và quyền trên từng project. |
+| Compute | Ai sử dụng Compute và chạy project Spark. | Role Compute và quyền trên từng project. |
+| Ingestion | Ai sử dụng connection hoặc chạy và quản lý luồng nạp. | Quyền sở hữu connection và quyền trên từng luồng. |
+| Analytics | Ai dùng dashboard và dataset BI. | Role Superset ánh xạ từ Keycloak. |
+| Ontology | Ai mở và quản lý tài nguyên ontology. | Role Ontology và các quyền của ứng dụng. |
 
-:::caution Giới hạn hiện tại
-
-Đồng bộ role giữa Keycloak và query engine chỉ đồng bộ membership. Nó không tự cấp object grant, quyền Superset hay quyền lưu trữ. Ẩn menu trên giao diện cũng không thay thế việc kiểm tra quyền ở backend.
-
-:::
+Đồng bộ thành viên role từ Keycloak sang query engine cập nhật membership. Cấu hình object grant, quyền Analytics và quyền lưu trữ ở các thành phần tương ứng.
 
 ## Cấu hình ở đâu
 
 | Việc cần làm | Nơi thực hiện |
 |---|---|
-| Tạo user, group, role; gán role | **Settings** > **User Administration**, các tab **Users**, **Roles** và **Permissions**. Xem [Quản lý người dùng, group và role](../operate/user-management.md) |
-| Cấp quyền trên bảng, view, folder | Tab quyền của đối tượng trong Console, hoặc câu lệnh SQL `GRANT` |
-| Gắn row access policy, column masking | **SQL Editor** (menu **Workspaces**), bằng câu lệnh `ALTER TABLE` hoặc `ALTER VIEW` |
-| Gán role Data Governance | Role của user trên client `data-governance` trong Keycloak |
-| Gán role dbt và Compute | Role của user trong Keycloak; ACL Compute trong cấu hình project |
-| Ánh xạ role Superset | Cấu hình ánh xạ group, role Keycloak sang role Superset khi triển khai |
+| Quản lý user, group và role | **Settings**, sau đó **User Administration**. Xem [Quản lý người dùng, group và role](../operate/user-management.md). |
+| Cấp quyền trên bảng, view hoặc folder | Giao diện quản lý quyền của đối tượng hoặc SQL `GRANT`. |
+| Gắn row access policy hoặc column masking | Dùng `ALTER TABLE` hoặc `ALTER VIEW` trong **SQL Studio**. |
+| Cấp role Data Governance | Gán realm role hoặc client role trên client Data Governance trong Keycloak. |
+| Cấp quyền dbt hoặc Compute | Gán role Keycloak rồi kiểm tra quyền trên project tương ứng. |
+| Ánh xạ role Analytics | Cấu hình ánh xạ từ Keycloak trong bản triển khai Superset. |
 
-Quản lý người dùng nằm ở [Quản lý người dùng, group và role](../operate/user-management.md); đăng nhập một lần nằm ở [Xác thực và SSO với Keycloak](../operate/identity.md).
+:::note Điều kiện
+
+Trong **Settings**, mở **User Administration** rồi chọn **Roles**. Để tạo, sửa hoặc xóa role, token cần quyền `manage-realm` với realm role hoặc `manage-clients` với client role. Role `realm-admin` đáp ứng cả hai. Console vô hiệu hóa các nút tương ứng và hiển thị quyền còn thiếu.
+
+:::
 
 ## Hanas Catalog
 
-Hanas Catalog có ba mức, mức trên bao gồm mức dưới. Khi người dùng có nhiều role, hệ thống lấy mức cao nhất. Không có role nào được xem như viewer.
+:::note Điều kiện
 
-| Chức năng | Viewer | Editor | Admin |
+Bản triển khai cần bật mô-đun Data Governance. Hanas Catalog xét role từ realm hoặc client Data Governance đã cấu hình và lấy mức cao nhất. Nếu token chưa có role tương ứng, catalog dùng mức viewer. Admin của query engine có mức admin Data Governance.
+
+:::
+
+| Chức năng | `data-governance-viewer` | `data-governance-editor` | `data-governance-admin` |
 |---|:-:|:-:|:-:|
-| Tìm kiếm, duyệt, xem chi tiết, lineage, tag, glossary, assertion | Có | Có | Có |
-| Gắn, gỡ tag, term, owner, link; sửa mô tả; related terms | Không | Có | Có |
-| Thêm lineage thủ công | Không | Có | Có |
-| Tạo, sửa, xóa định nghĩa tag; quản lý glossary | Không | Có | Có |
-| Xóa thực thể khỏi catalog | Không | Không | Có |
-| Metadata ingestion và Secrets, kể cả xem | Không | Không | Có |
+| Tìm kiếm, xem chi tiết, lineage, tag, glossary và assertion | Có | Có | Có |
+| Sửa mô tả, gắn tag, term, owner và liên kết | | Có | Có |
+| Thêm lineage và quản lý glossary hoặc định nghĩa tag | | Có | Có |
+| Xóa thực thể khỏi catalog | | | Có |
+| Xem và quản lý source metadata, lần chạy và Secrets | | | Có |
 
-Admin của query engine tự động là admin Data Governance. Role chỉ quyết định bạn làm được gì; bạn thấy dataset nào vẫn do query engine quyết định, và admin cũng không thấy dataset mà query engine không cho xem. Role mới có hiệu lực sau khi người dùng đăng nhập lại.
+Quyền Data Governance xác định thao tác bạn được thực hiện. Catalog áp dụng quyền xem của query engine cho dataset liên quan, kể cả với admin Data Governance. Node dbt cần role dbt và quyền xem dataset hoặc đường dẫn tương ứng theo ánh xạ của catalog. Dataset Superset đã ánh xạ cần quyền Analytics và quyền xem các bảng query engine mà nó đọc. Với dashboard và chart, catalog kiểm tra thêm danh sách tài sản Superset cấp cho người xem.
+
+Đăng nhập lại sau khi thay đổi role nếu token của phiên hiện tại chưa có quyền mới. Để kiểm tra quyền xem SQL của node lineage, xem [Lineage](lineage.md).
+
+## Ingestion
+
+:::note Điều kiện
+
+Bản triển khai cần bật mô-đun Ingestion. Connection thuộc phạm vi của người tạo và admin Ingestion. Luồng nạp mặc định riêng tư, với mức **manage** cho người tạo và `ingest-admin`.
+
+:::
+
+| Mức | Thao tác bổ sung trên luồng |
+|---|---|
+| **view** | Xem luồng, lịch sử chạy, log, audit và watermark. |
+| **run** | Chạy, hủy lần chạy, tạm dừng hoặc tiếp tục luồng. |
+| **edit** | Sửa cấu hình, bảng, lịch hoặc webhook và thực hiện thao tác đặt lại dữ liệu được hỗ trợ. |
+| **manage** | Chia sẻ hoặc xóa luồng. |
+
+Chia sẻ cho người dùng cần tài khoản đã được ghi nhận trong Ingestion. Chia sẻ cho group cần claim `groups` trong token. Quyền trên luồng cho phép dùng luồng đã cấu hình. Secret vẫn được quản lý qua connection.
+
+:::caution Giới hạn hiện tại
+
+Khi Pipeline thực hiện tác vụ Ingestion theo danh tính chủ Pipeline, chủ Pipeline cần sở hữu luồng hoặc có grant trực tiếp từ mức **run**. Grant qua group của chủ Pipeline không được tính trong lần chạy này.
+
+:::
 
 ## Object grant trên query engine
 
-Bạn cấp quyền cho role thay vì từng user để dễ quản lý. Quyền áp dụng cho source, folder, bảng, view và function.
+Bạn có thể cấp quyền trên source, folder, bảng, view hoặc function theo loại đối tượng. Ví dụ dưới đây cấp quyền đọc bảng khách hàng cho role `data_reader`.
 
 ```sql
 GRANT SELECT ON TABLE "lakehouse"."gold_retail"."customer" TO ROLE data_reader;
 ```
 
-Các quyền thường dùng gồm `SELECT`, `ALTER`, `MODIFY`, `INSERT`, `DELETE`, `UPDATE`, `DROP`, `EXECUTE`, `MANAGE_GRANTS`. Tên source, schema và bảng trong ví dụ là minh họa.
+Các quyền như `SELECT`, `INSERT`, `UPDATE`, `DELETE`, `ALTER`, `DROP`, `EXECUTE` và `MANAGE_GRANTS` phụ thuộc loại đối tượng. Xem [Tham chiếu SQL](../query/sql-reference.md).
 
 ## Row access policy và column masking
 
-Hai cơ chế này lọc hàng hoặc che giá trị cột dựa trên một function (UDF) bạn định nghĩa. Function phải trả đúng kiểu của cột.
+Row access policy dùng một function trả về điều kiện lọc hàng. Column masking dùng function trả kết quả cùng kiểu với cột được bảo vệ. Tạo function trước khi gắn policy và kiểm tra kết quả bằng tài khoản có quyền tương ứng.
 
-:::info
-
-Row access policy và column masking được query engine áp dụng cho mọi truy vấn đi qua nó, bao gồm SQL Editor, BI, JDBC/ODBC và Arrow Flight. Console không có màn hình riêng để quản lý các policy này; bạn thao tác bằng SQL.
-
-:::
-
-Ví dụ che số điện thoại, chỉ cho một người được duyệt xem giá trị thật. Tên schema, function và role là minh họa.
+Ví dụ dùng tên bảng, schema và role minh họa. Thay `<approved_user>` bằng định danh được phép xem số điện thoại.
 
 ```sql
 CREATE FUNCTION security.mask_phone (v VARCHAR)
@@ -93,7 +115,7 @@ GRANT SELECT ON TABLE "lakehouse"."gold_retail"."customer" TO ROLE data_reader;
 GRANT EXECUTE ON FUNCTION security.mask_phone TO ROLE data_reader;
 ```
 
-Gắn row access policy, rồi gỡ policy:
+Sau khi tạo function lọc tương ứng, gắn policy lọc hàng bằng `ADD ROW ACCESS POLICY`. Để gỡ masking của ví dụ trên, dùng `UNSET MASKING POLICY`.
 
 ```sql
 ALTER TABLE "lakehouse"."gold_retail"."account"
@@ -103,25 +125,25 @@ ALTER TABLE "lakehouse"."gold_retail"."customer"
   MODIFY COLUMN phone_number UNSET MASKING POLICY security.mask_phone;
 ```
 
-Một số lưu ý khi áp dụng:
-
-- Cấp `EXECUTE` trên function policy cùng với `SELECT`.
-- Schema chứa function và các role phải tồn tại trước khi gắn policy.
-- Nếu gắn policy trên view, hãy kiểm tra người bị che không có đường đọc trực tiếp bảng gốc.
-- Không hard-code danh sách user trong function khi có nhiều người được xem; dùng role hoặc bảng ánh xạ đã kiểm chứng.
-- Admin không mặc định được xem giá trị gốc; xác định rõ ai được unmask.
+Nếu gắn policy trên view, kiểm tra cả các quyền đọc trực tiếp trên bảng gốc. Biểu thức policy xác định điều kiện lọc hoặc hiển thị giá trị gốc.
 
 :::caution Giới hạn hiện tại
 
-Policy của query engine chỉ áp dụng cho truy vấn đi qua query engine. Compute (Spark) hiện đọc dữ liệu bằng định danh chung của lakehouse, nên người có role `compute-user` có thể đọc dữ liệu thô, bỏ qua masking. Hãy cấp `compute-user` có chọn lọc với dữ liệu nhạy cảm.
+Query engine áp policy cho truy vấn chạy qua query engine, bao gồm truy vấn từ **SQL Studio** và SQL client. Khi Spark hoặc ứng dụng khác đọc trực tiếp từ lakehouse, bản triển khai phải kiểm soát quyền ở hệ thống lưu trữ hoặc catalog mà ứng dụng sử dụng.
 
 :::
 
 ## dbt, Analytics và Ontology
 
-- dbt: `dbt-viewer`, `dbt-editor`, `dbt-admin`. Admin của query engine không tự là `dbt-admin`. Viewer chỉ chạy được SQL đọc. Workspace dbt dùng chung nên mọi người có role dbt đều thấy các project và connection.
-- Analytics: truy vấn từ Superset xuống query engine chạy bằng danh tính của chính người dùng, nên object grant và policy vẫn áp dụng. Role Superset được ánh xạ từ group, role Keycloak khi đăng nhập.
-- Ontology: người không có role Ontology không thấy menu và bị chặn route trên giao diện.
+:::note Điều kiện
+
+Các quy tắc dưới đây áp dụng khi bản triển khai bật mô-đun tương ứng.
+
+:::
+
+- **dbt.** Hệ thống áp cả role dbt và quyền project. Các mức project gồm **view**, **run**, **edit** và **manage**. Quyền chủ project vẫn chịu giới hạn của role hiện tại. `dbt-admin` có mức **manage** và quyền quản trị query engine không tự cấp role dbt.
+- **Analytics.** Khi Superset kết nối query engine bằng danh tính người xem, query engine áp object grant và policy của người đó.
+- **Ontology.** Quyền vào workspace phụ thuộc vào role Ontology. Xem [Quản trị ontology](../ontology/governance.md).
 
 ## Tiếp theo
 

@@ -2,128 +2,129 @@
 title: Nạp dữ liệu vào lakehouse (Ingestion)
 sidebar_label: Ingestion
 sidebar_position: 3
-description: Nạp dữ liệu từ cơ sở dữ liệu, Kafka, S3 và REST API vào bảng Iceberg bằng Ingestion - khái niệm, engine, wizard tạo luồng, kiểu dữ liệu và giới hạn.
+description: Tạo luồng nạp vào bảng Iceberg, chọn engine, kiểm tra nguồn và đích, rồi cấu hình quyền chia sẻ.
 ---
 
-Ingestion nạp dữ liệu từ hệ thống nguồn vào bảng Apache Iceberg trong lakehouse của **Hanas Data Platform**. Trang này dành cho data engineer cần chọn engine phù hợp và tạo luồng nạp trong **Hanas Console**. Phần biến đổi dữ liệu sau khi nạp thuộc về [dbt Studio](../transform/dbt-studio.md).
+Ingestion của **Hanas Data Platform** đọc dữ liệu từ hệ thống nguồn và ghi vào bảng Apache Iceberg. Trang này hướng dẫn data engineer tạo luồng nạp trong **Hanas Console** và chọn cách đọc, cách ghi cho từng bảng.
 
 ## Khái niệm
 
 | Khái niệm | Ý nghĩa |
 |---|---|
-| Connection (nguồn) | Thông tin kết nối tới hệ thống nguồn: PostgreSQL, MySQL, SQL Server, Oracle, MongoDB, S3, Kafka, REST API, Kafka T24. Có thao tác kiểm tra kết nối và khám phá danh sách bảng. |
-| Destination (đích) | Catalog Iceberg nhận dữ liệu: Iceberg REST hoặc Iceberg Hive. Bạn có thể nhập cấu hình Lakehouse từ query engine rồi bổ sung secret. |
-| Luồng nạp (ingestion) | Cấu hình nối một nguồn với một đích: team, namespace, engine, danh sách bảng và chế độ đồng bộ của từng bảng. |
-| Run | Một lần thực thi của luồng nạp. Trạng thái: queued, running, cancelling, succeeded, failed, cancelled. |
-| Checkpoint, watermark | Trạng thái đọc đã lưu sau mỗi run thành công; run kế tiếp đọc tiếp từ đó. Xem [Lịch chạy, checkpoint và chạy lại](./ingestion-schedules.md). |
+| Luồng nạp | Cấu hình gồm kết nối nguồn, Iceberg catalog đích, namespace, engine và danh sách bảng. |
+| Stream | Một đơn vị nạp có cấu hình riêng, chẳng hạn bảng database, collection, topic Kafka hoặc endpoint REST. |
+| Run | Một lần thực thi luồng. Xem [Lịch chạy, checkpoint và chạy lại](./ingestion-schedules.md). |
 
-```mermaid
-flowchart LR
-  C["Connection nguồn"] --> F["Luồng nạp: engine, bảng, chế độ"]
-  D["Destination Iceberg"] --> F
-  F --> R["Run theo lịch hoặc chạy tay"]
-  R --> T["Bảng Iceberg"]
-```
+## Engine và chế độ nạp
 
-## Chế độ đồng bộ
-
-- **Full refresh**: đọc lại toàn bộ bảng mỗi run.
-- **Incremental**: chỉ đọc hàng mới hoặc thay đổi dựa trên cột theo dõi (cursor). Không phát hiện hàng bị xoá ở nguồn.
-- **CDC**: đọc nhật ký thay đổi của nguồn, ghi cả cập nhật và xoá. Cần chuẩn bị phía nguồn (xem bảng dưới).
-
-## Các engine nạp
-
-Mỗi luồng dùng một engine. Wizard chỉ đề xuất engine phù hợp với loại nguồn và mục tiêu bạn chọn.
-
-| Nguồn | Engine | Năng lực chính |
+| Nguồn | Engine | Chế độ |
 |---|---|---|
-| PostgreSQL, MySQL, SQL Server | OLake | Full refresh, incremental, CDC. Hàng bị xoá được giữ lại với cột đánh dấu `_op_type = 'd'`. |
-| Oracle | OLake | Full refresh, incremental. Không có CDC. |
-| PostgreSQL, MySQL, SQL Server, Oracle | dlt | Full refresh, incremental. Giữ DECIMAL chính xác. Không có CDC; incremental không phát hiện xoá. |
-| PostgreSQL, MySQL, SQL Server, Oracle | Debezium | CDC với kiểu dữ liệu chính xác, xoá cứng hàng. |
-| MongoDB | OLake | Mỗi collection thành một bảng; CDC qua change stream. |
-| S3 | OLake | CSV, JSON lines hoặc mảng, Parquet; mỗi folder thành một bảng; full refresh hoặc incremental theo thời điểm sửa tệp. |
-| Kafka | OLake | JSON hoặc Avro qua schema registry; chế độ append hoặc upsert. |
-| REST API | dlt | Full refresh hoặc incremental, upsert hoặc append. Không phát hiện hàng bị xoá ở API. |
-| Kafka T24 | T24 | Phân tích XML từ Kafka thành bảng RAW, bảng trạng thái hiện tại và bảng con cho trường multi-value theo mapping. |
+| PostgreSQL, MySQL, SQL Server, MongoDB | OLake | Full refresh, incremental, CDC hoặc CDC only, tuỳ bảng và cấu hình nguồn. |
+| Oracle, S3 | OLake | Full refresh hoặc incremental. Với S3, incremental dựa trên thời điểm sửa tệp. Tệp ghi lại có thể được nạp toàn bộ lần nữa. |
+| Kafka | OLake | Đọc bản tin qua các run. Có thể ghi nối tiếp hoặc merge theo khoá. |
+| PostgreSQL, MySQL, SQL Server, Oracle | Debezium | CDC qua Kafka Connect. Áp dụng cả thao tác xoá vào bảng đích. |
+| REST API | dlt | Full refresh hoặc incremental. Incremental dùng upsert nếu có khoá và append nếu thiếu khoá. |
+| Kafka T24 | T24 | Đọc thay đổi từ topic theo tệp mapping của từng stream. |
+
+**Full refresh** đọc lại toàn bảng. **Incremental** dùng cursor để đọc dữ liệu mới hoặc đã cập nhật. Cursor cần thay đổi khi dòng được cập nhật. Incremental dựa trên cursor không phát hiện thao tác xoá ở nguồn.
+
+**CDC** đọc nhật ký thay đổi, gồm thao tác xoá. Với OLake trên database, **CDC only** bắt đầu từ cuối nhật ký tại lần đầu và bỏ qua dữ liệu đã có. Chọn chế độ này trong cấu hình từng bảng nếu bảng hỗ trợ.
 
 :::note Điều kiện
 
-- CDC cần chuẩn bị phía nguồn: PostgreSQL cần publication và replication slot; MySQL cần binlog ở dạng ROW cùng quyền replication; SQL Server cần bật CDC và SQL Server Agent; Oracle (Debezium) cần ARCHIVELOG, supplemental logging và người dùng có quyền LogMiner; MongoDB cần replica set. Bước preflight kiểm tra và hiển thị câu lệnh cần chạy.
-- Engine Debezium chỉ được đề xuất khi môi trường có Kafka Connect.
-- Luồng nạp cần dịch vụ Ingestion được triển khai cùng nền tảng và một catalog Iceberg làm đích.
+- Bản triển khai phải bật mô-đun Ingestion. Dịch vụ cần truy cập được nguồn, catalog đích và vùng lưu trữ.
+- Với OLake, PostgreSQL CDC cần logical WAL, publication và replication slot. SQL Server cần bật CDC trên database và bảng, có capture job và chạy SQL Server Agent.
+- Debezium cần cấu hình Kafka và Kafka Connect. Wizard chỉ đưa ra lựa chọn này khi engine khả dụng.
 
 :::
 
-Không phải mọi tổ hợp nguồn và đích đều được kiểm chứng. Hãy chạy thử tổ hợp bạn dự định dùng trước khi đưa vào vận hành.
+dlt chỉ hỗ trợ REST API. Nếu luồng cũ dùng dlt để đọc database, hãy tạo lại bằng OLake hoặc bằng Debezium khi nguồn đáp ứng điều kiện CDC.
+
+### Kiểu số
+
+OLake v1.2.2 giữ chính xác các kiểu decimal được hỗ trợ trong giới hạn 38 chữ số. Riêng Oracle, `NUMBER` không khai báo precision có thể thành `DOUBLE`. Kiểm tra cảnh báo về kiểu số trước khi nạp.
+
+Với Debezium, PostgreSQL `numeric` không khai báo precision được ánh xạ thành `DECIMAL(38,9)`. Kiểu `numeric` khai báo precision lớn hơn 38 được giữ dưới dạng chuỗi. Giá trị vượt precision hoặc scale của kiểu decimal đích làm run thất bại.
+
+Luồng OLake còn checkpoint cũ có thể tiếp tục ghi decimal dưới dạng `DOUBLE`. Đọc kết quả kiểm tra và xác nhận kiểu ở bảng đích trước khi dùng dữ liệu cần độ chính xác. Xem tác động của **Reload all** tại [Lịch chạy, checkpoint và chạy lại](./ingestion-schedules.md).
+
+:::note Điều kiện
+
+Theo cấu hình Helm hiện tại, OLake chạy trong pod của worker. Để chạy bước đồng bộ OLake bằng Kubernetes Job riêng, cần bật `KUBERNETES_JOBS`, cấp quyền cho worker quản lý Job và đọc pod, log, đồng thời cấp vùng làm việc dùng chung `ReadWriteMany`. Chart Helm hiện tại chưa đóng gói chế độ này.
+
+:::
 
 ## Tạo luồng nạp
 
-1. Mở menu **Ingestion Flows** trong Hanas Console, vào mục **Sources** và tạo connection. Chọn **Test** để kiểm tra kết nối.
-2. Vào mục **Destinations**, tạo connection Iceberg REST hoặc Iceberg Hive, hoặc nhập cấu hình Lakehouse và bổ sung secret.
-3. Vào mục **Ingestion Flows** và chọn **New** trong danh sách luồng nạp.
-4. Chọn nguồn, đích, team, namespace và engine.
-5. Chọn mục tiêu (full refresh, incremental hoặc CDC). Wizard khám phá danh sách bảng và chỉ cho phép chọn bảng phù hợp.
-6. Chọn các bảng cần nạp và đặt tên bảng đích.
-7. Cấu hình từng bảng: cột theo dõi (cursor) cho incremental, cột khoá khi bảng không có khoá chính, phân vùng, bộ lọc, chọn cột (với OLake).
-8. Chạy preflight. Xử lý các cảnh báo, đặc biệt về kiểu dữ liệu và điều kiện CDC.
-9. Chọn lịch chạy, rồi lưu. Xem [Lịch chạy, checkpoint và chạy lại](./ingestion-schedules.md).
+1. Mở **Ingestion Flows** và chọn **New ingestion**.
+2. Trong **Source**, chọn source tương thích mà tài khoản của bạn thấy trong **Connections**. Với Kafka, REST API hoặc T24, chọn **Kafka / REST API / T24** để tạo kết nối trong wizard.
+3. Trong **Destination**, chọn Iceberg REST Catalog hoặc catalog Iceberg qua Hive Metastore từ **Connections**.
+4. Nhập **Namespace**, chẳng hạn `bronze_payments`. Namespace và tên bảng đích dùng chữ thường, chữ số và dấu gạch dưới. Mỗi tên bắt đầu bằng chữ cái và dài tối đa 63 ký tự.
+5. Trong **Tables and load method**, chọn mục tiêu nạp chung rồi đánh dấu bảng cần nạp. Nếu vào từ **Load into Lakehouse**, kiểm tra bảng đã chọn.
+6. Mở **Customize** để chỉnh chế độ nạp, tên bảng đích, cursor hoặc tuỳ chọn bảng mà engine cung cấp.
+7. Trong **Settings and checks**, nhập **Name** và xem kết quả kiểm tra tự động. Xử lý mục chặn rồi chạy lại **Run checks**.
+8. Kiểm tra **Run schedule** và **Start the first run now**. Luồng mới mặc định **Manual only**; chọn **Start the first run now** nếu muốn nạp ngay sau khi tạo.
+9. Chọn **Create ingestion** để lưu luồng.
 
-Sau khi luồng đã chạy, bạn có thể thêm bảng, sửa cấu hình bảng hoặc xoá bảng khỏi luồng tuỳ khả năng của engine. Thay đổi chế độ, cột theo dõi hoặc khoá của bảng đã nạp sẽ xoá bảng đích và đọc lại từ đầu; giao diện liệt kê các bảng bị ảnh hưởng trước khi bạn xác nhận.
+Khi duyệt, wizard đọc cấu hình qua phiên query engine của bạn. Nếu thiếu thông tin bị che, bổ sung và lưu trong hộp thoại kết nối. Run dùng bản sao đã lưu. Sau khi đổi source trong **Connections**, chủ kết nối có thể mở kết nối từ **Configuration**, kiểm tra các trường và lưu lại.
 
-## Ánh xạ kiểu dữ liệu
+Kiểm tra đích xác minh catalog phản hồi và thử đọc namespace. Với Hive Metastore, warehouse phải dùng `s3a://`. Nếu namespace chưa tồn tại, lần chạy đầu mới thử tạo namespace và xác nhận quyền ghi trên thực tế.
 
-Cách giữ số thập phân là khác biệt quan trọng nhất giữa các engine.
+## Cấu hình bảng OLake
 
-| Engine | Cách xử lý số thập phân và kiểu số |
+| Tuỳ chọn | Tác dụng |
 |---|---|
-| OLake | DECIMAL, NUMBER có thể ghi thành DOUBLE. Preflight từ chối một số kiểu rộng (ví dụ DECIMAL trên 15 chữ số, `money` của SQL Server). Với Oracle, một số kiểu NUMBER có độ chính xác lớn bị từ chối, kiểu không giới hạn được cảnh báo. |
-| dlt | Giữ DECIMAL với độ chính xác đã khai báo. Kiểu `numeric` không khai báo độ chính xác thành DECIMAL(38,9); giá trị có nhiều chữ số lẻ hơn làm run thất bại thay vì bị làm tròn. |
-| Debezium | Numeric thành DECIMAL(p,s); không giới hạn thành DECIMAL(38,9); rộng hơn 38 chữ số thành văn bản chính xác. Giá trị không vừa làm run thất bại. |
-| T24 | Mọi cột là văn bản. |
+| **Current state (merge)** | Giữ phiên bản mới nhất theo khoá. Với CDC từ database, dòng xoá có dấu `_op_type = 'd'`. |
+| **Change history (append)** | Ghi từng thay đổi thành một dòng. Một khoá có thể có nhiều dòng, gồm sự kiện xoá. |
+| **Iceberg partitioning** | Chọn cột và phép biến đổi cho từng cấp. Trình chọn hỗ trợ `identity`, `year`, `month`, `day`, `hour`. Cấu hình có `bucket[N]` hoặc `truncate[N]` được hiển thị dưới dạng văn bản. |
+| **Data filter** | Tối đa hai điều kiện nối bằng AND hoặc OR. Cần bật **Split into columns**. |
+| Chọn cột | Giữ các cột khoá và cursor cần thiết. Có thể cấu hình việc nạp cột mới từ nguồn. |
 
-Với dữ liệu tài chính, hãy chọn dlt hoặc Debezium để giữ số tiền chính xác. Wizard gợi ý engine này khi preflight phát hiện kiểu mà OLake không giữ chính xác.
+Tuỳ chọn merge và append xuất hiện ngoài chế độ full refresh. Dùng **Bulk configure** trong **Tables** để sửa nhiều bảng OLake cùng lúc. Kiểm tra danh sách bảng được đánh dấu nạp lại trước khi lưu.
 
-Quy tắc khác:
+## Chia sẻ và quản lý luồng
 
-- MongoDB: tài liệu lồng và mảng thành văn bản JSON; Decimal128 thành văn bản chính xác.
-- Kafka: JSON number thành DOUBLE; hãy gửi số tiền dạng chuỗi. Tin nhắn bị topic retention xoá trước khi run đọc sẽ mất.
-- S3: số, kể cả DECIMAL của Parquet, thành DOUBLE; schema suy ra từ tệp đầu tiên của mỗi folder.
+Chủ luồng và người có role `ingest-admin` có **Manage**. Để cấp quyền theo luồng, mở **Share**, thêm người dùng theo email hoặc nhóm Keycloak, chọn mức quyền và lưu.
 
-## Phân quyền và team
+| Quyền | Thao tác bổ sung |
+|---|---|
+| **Can view** | Xem luồng, run, log, watermark và **Activity**. |
+| **Can run** | Chạy ngay, huỷ run, tạm dừng hoặc bật lại lịch. |
+| **Can edit** | Sửa cấu hình luồng và bảng, xoá dữ liệu đích hoặc nạp lại nếu engine hỗ trợ. |
+| **Can manage** | Thay đổi quyền chia sẻ và xoá luồng. |
 
-- Dịch vụ dùng role `ingest-admin` (toàn quyền, gồm cấp quyền namespace và quy tắc egress) và `ingest-viewer` (chỉ xem).
-- Team là các group trong Keycloak; luồng nạp thuộc về một team. Cần bật claim `groups` cho client của Console.
-- Guardrail có hai chế độ. Ở chế độ `open` (mặc định), mọi team ghi được mọi namespace và truy cập mọi host, trừ địa chỉ loopback, link-local và metadata đám mây luôn bị chặn. Ở chế độ `enforced`, mọi thứ bị từ chối cho tới khi quản trị viên cấp quyền namespace và quy tắc egress cho team trong tab **Admin**.
+:::note Điều kiện
 
-Xem thêm [Quản lý người dùng, group và role](../operate/user-management.md).
-
-## Giới hạn
-
-:::caution Giới hạn hiện tại
-
-- Mỗi bảng đích chỉ có một luồng ghi.
-- CDC và Kafka chạy dưới dạng nhiều run ngắn lặp lại theo lịch, không phải luồng streaming liên tục. Độ trễ gần với khoảng cách giữa hai run.
-- Bảng đích được nhiều run commit liên tục tạo nhiều delete file; cần bật compaction tự động của catalog Iceberg để duy trì tốc độ đọc.
-- Debezium và T24 không hỗ trợ **Reload all**; muốn dựng lại, xoá luồng và bảng đích.
-- Không có đường dẫn lineage tự động từ luồng nạp sang Hanas Catalog. Dùng [Thu thập metadata](../govern/metadata-ingestion.md) để đưa bảng đích vào catalog.
-- Kafka T24 cần mapping thực thể cho từng stream và không tương thích từng byte với các hệ nạp khác.
+Người nhận cần mở Ingestion ít nhất một lần để dịch vụ biết email của họ. Chia sẻ nhóm cần claim `groups` của Keycloak. Kết nối vẫn thuộc chủ kết nối và quản trị viên Ingestion. Quyền luồng cũng độc lập với [quyền truy vấn bảng](../govern/access-control.md).
 
 :::
 
+Trong **Configuration**, đặt **Failure webhook (optional)** để nhận JSON khi run lỗi dứt điểm hoặc khi run chờ quá 5 phút vì thiếu worker phục vụ lane. Dùng URL HTTP(S) mà dịch vụ truy cập được. Xoá giá trị và lưu để tắt webhook riêng.
+
+Dùng **Clone ingestion** để thay nguồn, đích, engine hoặc namespace. Kiểm tra bảng đích và lịch được điền sẵn trước khi tạo. Khi xoá, tuỳ chọn **Also permanently delete the Iceberg tables and their data** mặc định tắt và giữ lại bảng cùng dữ liệu. Nếu bật, dịch vụ xoá luồng trước, sau đó purge bảng đích và xoá namespace nếu nó trống. Console báo kết quả khi có mục bị giữ lại hoặc xoá lỗi.
+
+## Lineage trong Hanas Catalog
+
+:::note Điều kiện
+
+Cần triển khai Hanas Catalog và cấp client role `ingest-changes-reader` cho tài khoản dịch vụ của runner thu thập metadata. Với Helm hiện tại, cần bổ sung biến `INGESTION_SERVICE_URL` trỏ tới dịch vụ Ingestion cho runner của catalog.
+
+:::
+
+Sau run thành công, Ingestion ghi yêu cầu làm mới metadata và lineage cho đích liên kết với **Connections**. Hanas Catalog đọc yêu cầu theo kỳ và xử lý các bảng thuộc phạm vi thu thập. Xem [Lineage](../govern/lineage.md) và [Thu thập metadata](../govern/metadata-ingestion.md).
+
 ## Xử lý sự cố
 
-| Hiện tượng | Nguyên nhân thường gặp | Cách xử lý |
-|---|---|---|
-| Không kết nối được nguồn | Mạng, tên host, quy tắc egress của team | Kiểm tra mạng và tab **Admin**, rồi **Test** lại connection. |
-| Preflight từ chối cột | Kiểu số mà OLake không giữ chính xác | Chọn dlt hoặc Debezium. |
-| Lỗi liên quan replication slot, publication, binlog | Thiếu điều kiện CDC ở nguồn | Chạy câu lệnh preflight đề xuất. |
-| Lỗi 401 hoặc 403 từ catalog | PAT hết hạn hoặc thiếu quyền trên catalog | Cấp lại PAT trên destination, cấp quyền CREATE và MODIFY. |
-
-Xem thêm [Xử lý sự cố](../operate/troubleshooting.md).
+| Hiện tượng | Cách xử lý |
+|---|---|
+| Thiếu source hoặc catalog trong wizard | Kiểm tra source có hiện trong **Connections** của bạn và có thuộc loại tương thích. |
+| Kiểm tra đích không đạt | Kiểm tra URL, warehouse, secret và mạng từ Ingestion. Với Hive Metastore, dùng một URI Thrift không kèm SASL hoặc Kerberos. |
+| Kiểm tra decimal chặn tạo luồng | Kiểm tra precision và scale ở nguồn. Nếu wizard đề xuất Debezium, kiểm tra điều kiện CDC trước khi đổi engine. |
+| Không có nút sửa bảng | Sửa cấu hình bảng trong Console chỉ áp dụng cho OLake. Debezium còn cố định danh sách bảng sau khi tạo. |
 
 ## Tiếp theo
 
 - [Lịch chạy, checkpoint và chạy lại](./ingestion-schedules.md)
-- [Bảng Iceberg: DDL, DML, time travel](../query/iceberg-tables.md)
-- [dbt Studio](../transform/dbt-studio.md) để biến đổi dữ liệu đã nạp
+- [Bảng Iceberg](../query/iceberg-tables.md)
+- [dbt Studio](../transform/dbt-studio.md)
+- [Lineage](../govern/lineage.md)

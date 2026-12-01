@@ -2,7 +2,7 @@
 title: What is Hanas Data Platform
 sidebar_label: Platform introduction
 sidebar_position: 1
-description: An overview of the role, components, and deployment model of Hanas Data Platform on Kubernetes.
+description: An overview of the role, components, optional modules, and deployment model of Hanas Data Platform on Kubernetes.
 ---
 
 Hanas Data Platform is an enterprise data platform that combines lakehouse storage, querying, transformation, and data exploration. The platform serves analysts, data engineers, business users, and administration teams with tools designed for each role.
@@ -21,21 +21,21 @@ For example, customer, account, and transaction data can be standardized into an
 
 ### Access and querying
 
-**Hanas Console** brings together the areas for connecting data, SQL Editor, development, administration, and analytics. Menus depend on your permissions and the enabled features; each backend still checks permissions when it receives a request.
+**Hanas Console** brings together the areas for connecting data, SQL Studio, development, administration, and analytics. Menus depend on the modules in the deployment, your permissions, and the feature configuration; each backend still checks permissions when it receives a request.
 
-**Query Engine** runs SQL on supported sources and lakehouse tables. It manages datasets, views, jobs, profiles, and Reflections, and provides a REST API and SQL client interfaces.
+The **query engine** runs SQL on supported sources and lakehouse tables. It manages datasets, views, jobs, profiles, and Reflections, and provides a REST API and SQL client interfaces.
 
 A **view** stores a SQL definition for reuse instead of storing the full result separately. A **Reflection** creates data structures that accelerate queries when the planner finds a suitable plan. The benefit depends on the query, the data, the refresh state, and the deployment configuration.
 
 ### Loading and processing data
 
-**Ingestion** manages connections, discovers source tables, validates configuration, and loads data into Iceberg. Ingestion runs have schedules, logs, and checkpoints; the sync mode depends on the selected connector and engine.
+**Ingestion** discovers source tables, validates configuration, and loads data into Iceberg. Ingestion runs have schedules, logs, and checkpoints; the sync mode depends on the selected connector and engine. Sources and destination lakehouses are picked from connections created in Hanas Console.
 
 **dbt Studio** provides projects and an IDE to develop SQL models, manage Git, and run and test dbt commands. Run results and artifacts help you check errors, dependencies, and run history.
 
-**Pipeline** orchestrates multiple steps by dependency, for example running SQL and then running dbt. The orchestration engine and the supported step types depend on the environment; check the configuration before you design a workflow.
+**Pipeline** orchestrates steps by dependency. The step types, how outputs are passed, and the execution identity depend on the orchestration engine in use.
 
-**Compute** provides PySpark projects and notebooks and runs Spark on Kubernetes. It is the option for Spark-based processing; the run lifecycle and data access permissions differ from interactive SQL queries.
+**Compute Engine** provides PySpark projects, notebooks, and declarative pipelines, and runs Spark on Kubernetes. It is the option for Spark-based processing; the run lifecycle and data access permissions differ from interactive SQL queries.
 
 ### Governance and business semantics
 
@@ -47,7 +47,7 @@ Catalog and Ontology serve different needs. Catalog describes data assets; Ontol
 
 ### AI and presentation
 
-**Kapas AI** provides conversations, agents, and tools that help find data, write SQL, and compute configured metrics. What it can do depends on the agent, the model, permissions, and the target service; verify analysis results against the source.
+**Kapas** provides conversations, agents, and tools that help find data, write SQL, and compute configured metrics. What it can do depends on the agent, the model, permissions, and the target service; verify analysis results against the source.
 
 **Analytics**, which integrates **Apache Superset**, provides BI datasets, charts, and dashboards in Console. BI datasets reference data through configured connections; saving a view in the query engine does not automatically create a dashboard.
 
@@ -57,15 +57,33 @@ Catalog and Ontology serve different needs. Catalog describes data assets; Ontol
 
 **Apache Iceberg on object storage** is the lakehouse table storage layer, consisting of data files, metadata, and snapshots. Object storage can be MinIO or a compatible service, depending on the environment configuration. The Iceberg catalog manages table lookup; Hanas Catalog serves business and governance metadata.
 
+## Deployment modules
+
+Each deployment selects the modules it needs. The installer can deploy services for a module or use existing services.
+
+| Module | Components installed | Console menus |
+|---|---|---|
+| Core (always present) | Query engine, Keycloak, Console, User API | Home, Connections, SQL Studio; Overview, Engine, and Settings for administrators |
+| `governance` | Hanas Catalog | Data Governance |
+| `ontology` | Ontology API, with an optional graph worker | Ontology |
+| `agent` | Kapas | AI panel (Kapas) |
+| `analytics` | Apache Superset | Analytics |
+| `dbt` | dbt runner | dbt Studio |
+| `pipeline` | dbt runner or separate orchestration service | Pipelines |
+| `compute` | hanas-compute, Spark Operator, and the dbt runner | Compute Engine |
+| `ingestion` | Ingestion service | Ingestion Flows |
+
+Administrators use flags such as **AI Features** and **Develop** to control features in deployed modules. Account roles determine which work areas and actions a user can access.
+
 ## Deployment model
 
-Hanas is deployed with Helm/helmfile on Kubernetes in on-premises or private cloud infrastructure. The installer configures application services, databases, volumes, and connections for the selected components.
+Hanas is deployed with Helm/helmfile on Kubernetes in on-premises or private cloud infrastructure. The installer configures application services, databases, volumes, and connections for the selected modules.
 
 Your organization needs to prepare the network, domain names, TLS, storage, and secrets that suit the operating environment. Stateful services such as PostgreSQL, object storage, and workspaces need their own backup plans. Node count and resources must be determined according to the workload and the specific deployment configuration.
 
 :::note Requirements
 
-Ingestion, Hanas Catalog, Compute, Analytics, and Kapas must be deployed and configured before you use them. Compute additionally needs Spark Operator, a Spark image, a catalog connection, and the corresponding permissions. Kapas needs an AI model and valid credentials for the enabled integrations.
+The modules in the table must be selected for the deployment and configured before use. Compute additionally needs Spark Operator, a Spark image, a catalog connection, and the corresponding permissions. Kapas needs an AI model and valid credentials for the enabled integrations.
 
 :::
 

@@ -2,91 +2,83 @@
 title: Schedules, checkpoints, and reruns
 sidebar_label: Schedules and reruns
 sidebar_position: 4
-description: Schedule ingestion flows, understand checkpoints and watermarks, rerun, reload data, monitor runs, and handle errors in Ingestion.
+description: Schedule an ingestion flow, read per-table watermarks, inspect logs, and choose how to recover from a failure.
 ---
 
-This page shows you how to operate an ingestion flow after you create it: set a schedule, run manually, reload data, monitor each run, and handle failed runs. For the underlying concepts, see [Ingest data into the lakehouse](./ingestion.md).
+This guide explains how to operate ingestion flows in **Hanas Data Platform** from **Ingestion Flows** in **Hanas Console**. You can set schedules, check progress by table, and choose how to rerun a flow after an error.
 
 ## Schedules
 
-When you create or edit an ingestion flow, choose one of the following options.
+When you create a flow or edit **Run schedule** under **Configuration**, choose a schedule that matches how often the source updates.
 
-| Schedule | Notes |
+| Schedule | How to set it |
 |---|---|
-| Manual | Runs only when you select **Run now**. |
-| Every 5 minutes, every 15 minutes | Suits CDC or Kafka flows. |
-| Hourly | Choose the minute within the hour. |
-| Daily | Choose the hour and minute. |
-| Custom | A cron expression with 5 or 6 fields. |
+| **Manual only** | The default for new flows. No scheduled runs are created. Select **Run now**, or leave **Start the first run now** selected at creation to load once. |
+| **Every 5 minutes**, **Every 15 minutes** | Runs at fixed times within each hour. |
+| **Every hour** | Select the minute within each hour. |
+| **Daily** | Select the hour and minute. |
+| **Custom cron (advanced)** | Enter a five- or six-field cron expression. With six fields, the first field is seconds. |
 
-The schedule uses the time zone configured for the service; the default is `Asia/Ho_Chi_Minh`. At any moment, an ingestion flow has at most one active run.
+Schedules use the Ingestion service timezone, which defaults to `Asia/Ho_Chi_Minh`. For example, `15 8 * * *` schedules a run at 08:15 every day in that timezone. If the previous run is queued, running, or cancelling when the schedule is due, the service skips that occurrence and calculates the next one.
 
-The service splits runs into two lanes. The **stream** lane is for flows that have tables reading a change log (CDC, Kafka, Debezium, T24); the **batch** lane is for full refresh and incremental. A large full load does not block CDC or Kafka runs. Runs that read an entire table, such as the first load, a reload, or a newly added table, still run in the batch lane.
+:::note Requirements
 
-:::caution Current limitations
-
-CDC and Kafka do not run continuously. Each run reads to the end of the log as of its start, commits, and then finishes. For stream flows, set a schedule of 1 to 5 minutes. Each OLake run has a fixed startup cost of about 20 seconds, so a schedule that is too frequent increases load.
+You need **Can edit** to change the schedule and **Can run** to run manually, pause, or resume. **Schedule with a Pipeline** requires the Pipelines module, an orchestration engine that supports Ingestion tasks, and access to **Pipelines**.
 
 :::
+
+**Schedule with a Pipeline** opens **Pipelines**, where you can run Ingestion before dbt and a check under one schedule. The link leaves the flow's own schedule in place. The Ingestion task runs under the Pipeline owner's identity. The owner must own the flow or have **Can run** directly through a user grant. Group grants and the Pipeline owner's administrator role are unavailable on this execution path.
 
 ## Checkpoints and watermarks
 
-- **Checkpoint**: engine state saved after each successful run. The next run reads from the checkpoint, so it does not re-read data that was already ingested. The system keeps the 10 most recent checkpoint versions for each flow.
-- **Watermark**: the point up to which each table's data has been ingested, shown in the flow detail view.
-- A failed run does not write a checkpoint. The next run continues from the last successful checkpoint.
-- If the pod running a run stops abruptly, the run is marked failed and the next run continues from the checkpoint, with no intervention needed.
+- A **checkpoint** stores the engine's read state, such as a cursor or a position in the change log. The service keeps the 10 most recent versions per flow. The next run uses the latest successful checkpoint when the load mode resumes from a saved position.
+- **Complete up to** under **Tables** shows a watermark for each stream. It uses the start time of the most recent successful run that processed the stream. It is independent of the highest cursor value or timestamps in the data.
+- A failed run leaves the checkpoint unchanged. Data committed to the destination may still exist. If a run fails partway through, inspect the destination before retrying.
+- A successful **Clear destination** resets the read position and removes the watermark for the affected tables.
 
-## Rerun and backfill
-
-On the ingestion flow detail page:
+## Rerun and reload
 
 | Action | Effect |
 |---|---|
-| **Run now** | Runs one run immediately, outside the schedule. Not available while the flow is paused. |
-| **Pause** and **Resume** | Stops or re-enables the schedule. Pausing a CDC flow requires confirmation because the source log keeps growing. |
-| **Cancel** (on a run) | Cancels a running run. |
-| **Reload all** (resnapshot) | Deletes the destination tables, forgets the read position, and re-reads everything from the source. Use it to backfill or to fix incorrect data. |
-| **Clear** (one or more tables) | Only deletes the destination table and read position, without reading the source; the next run reads from the beginning. A failed Clear is not retried automatically. |
-| Add table | The new table is loaded in full; other tables continue from the checkpoint. |
+| **Run now** | Queues a run. The action is disabled while the flow is paused or a run is already active. |
+| **Pause** | Stops scheduling and cancels a queued run. A run that has already started receives no cancellation request from this action. |
+| **Turn schedule back on** | Resumes a paused flow or a flow in an error state and resets its consecutive failure count to zero. |
+| **Cancel** | Cancels a queued run or requests a stop for a running one. Committed data remains. If the log shows the engine was failing, the run may keep its failed status and error. |
+| **Reload all** | Reloads from an initial read state. OLake clears destination tables before reading again in the configured mode. |
+| **Clear destination** | For OLake, clears the selected tables and resets their read position. This action loads no new rows. The next load processes those tables from their initial state. |
+| **Add tables** | Adds tables for the next run to process with the new settings. Other tables resume from the checkpoint where the load mode supports this. |
 
 :::caution Current limitations
 
-**Reload all** is not available with Debezium and T24 because the read position is stored in the destination table itself; to rebuild, delete the flow along with the destination tables, then recreate it. With Kafka, data can be re-read only from the oldest message that the topic still retains.
+The Console disables **Reload all** for Debezium and T24. For Kafka, **Clear destination** affects every table in the flow because topics share a consumer group. A Kafka reload can read only messages still within retention.
 
 :::
 
-Changing the sync mode, tracking column, key, or table configuration of an ingested table sets a re-read flag: the next run deletes that table and re-reads it from the beginning. Check the list of affected tables before you confirm.
+With OLake, some edits, such as changing a cursor, key, or partitioning, mark the table to be cleared and reloaded. Review the affected tables before saving.
 
-## Monitor runs
+## Monitor the queue, logs, and activity
 
-Open the ingestion flow and go to the **Runs** tab:
+The service assigns runs to two lanes with separate worker pools. **Table copy** uses the batch lane. **Change log (CDC)** uses the stream lane once the tables have watermarks. First runs, runs with new or reset tables, **Reload all**, and **Clear destination** use the batch lane. CDC and Kafka read in individual runs. While a flow is paused, monitor WAL, binlog, or topic retention for unread changes that could be lost.
 
-- The runs table shows the status, time, and result. Open a run to view its log in real time.
-- **View log** shows the number of rows written for each table and the last 200 lines of the engine log.
-- **Download full log** downloads the entire log of the run. Full logs are kept for 30 days; older runs keep only the last lines. Secrets are masked in all logs.
-- While a run is executing, the interface updates statistics (row count, speed, estimated time, memory, CPU) about every 5 seconds for engines that support it.
-- Run history is kept for 14 days; successful runs that wrote nothing are kept for 1 day.
+Under **Runs**, check the trigger, status, duration, and rows written. For change-log flows, **Changes only** and **Full load** reflect the run's lane. Open **View log** for row counts by table and statistics where the engine provides them. You can search the log, filter **Errors** or **Warnings**, and select **Go to first error**. **Activity** records flow actions and the actor when that information is available.
 
-Administrators can set a webhook (Slack or Teams) to receive an alert when a run fails after exhausting its attempts. The `IngestionStreamLagging` alert fires when a table in a stream flow lags by 30 minutes.
+**Download full log** downloads the log still available. By default, run history is pruned after 14 days, or after 1 day for successful runs that wrote no rows. The most recent run and runs referenced by checkpoints may be kept longer. Full logs have a separate 30-day retention period and can be deleted earlier with run history. If only the log tail remains, the download contains up to the last 200 lines.
 
-## Handle errors
+## Troubleshooting
 
-A failed run is retried automatically up to 3 times, 1 minute apart and doubling each time. After 5 consecutive failed runs, the flow moves to the **error** state: the schedule stops and the interface shows recovery steps. Fix the cause, then select **Run now** to try once or **Resume** to re-enable the schedule.
+Open **View log** for the failed run. If **Root cause** is available, compare the summary with the lines immediately before the error. After fixing the cause, select **Run now** to try once. Use **Turn schedule back on** if failures stopped scheduling.
 
-| Error message contains | Cause | Resolution |
-|---|---|---|
-| `Connection refused`, `timeout`, `UnknownHost` | The service cannot reach the source or catalog | Check the network, the team's egress rules, and the host name. |
-| `password authentication failed`, `Access denied` | Wrong credentials | Fix the connection and **Test** it. |
-| `wider than`, `refused`, `DOUBLE` | OLake does not preserve the numeric type exactly | Ingest the table with dlt or Debezium. |
-| `replication slot`, `binlog`, `CDC is not enabled` | CDC prerequisites missing | Run the statements that preflight displays. |
-| `Worker stopped responding` | The pod running the run was stopped | No fix needed; the next run continues from the checkpoint. Check the pod's memory and restarts. |
-| `consumer_group_id mismatch` | Kafka: the checkpoint and the table have drifted out of sync on the consumer group | Select **Reload all**. |
-| `Decimal value would cause data loss` | dlt: a value has more decimal places than the target type | Declare precision and scale at the source. |
-
-For CDC flows, do not leave a flow stopped for too long: the source retains the log (WAL, binlog) until it is read. Delete or reload flows that are no longer used.
+| Symptom | Resolution |
+|---|---|
+| A run shows a retry time | For eligible failures, the service defaults to three attempts, including the first. The wait starts at one minute and then doubles. Recognized permanent configuration errors, failed clears, and cancellations do not retry. |
+| The flow reports consecutive failures | After five consecutive failures processed by the worker, the service stops scheduling. Check the error before running again or resuming the schedule. |
+| No worker serves the lane | Ask an administrator to check `WORKER_THREADS` or `WORKER_STREAM_THREADS` for that lane. If a run waits more than five minutes because its lane is unserved, the service sends an alert when a webhook is configured. |
+| A worker stops responding | Check the pod and service logs. A run with a missing heartbeat is marked failed after the lease expires and the service detects it. The next run can use the saved checkpoint. |
+| An access, connection, or CDC error occurs | Check network access, connection details, and source requirements. The connection owner can update the configuration under **Configuration**. |
+| Kafka reports `consumer_group_id mismatch` | Check retention before using **Reload all**, which clears the destination tables. |
 
 ## Next steps
 
-- [Ingest data into the lakehouse (Ingestion)](./ingestion.md)
+- [Ingest data into the lakehouse](./ingestion.md)
+- [Pipelines](../transform/pipelines.md)
 - [Troubleshooting](../operate/troubleshooting.md)
-- [Configuration](../operate/configuration.md) to change the time zone, retry count, and log retention

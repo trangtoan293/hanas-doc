@@ -2,86 +2,111 @@
 title: Metrics
 sidebar_label: Metrics
 sidebar_position: 4
-description: Define simple, ratio, and derived metrics, and understand additivity, time semantics, and where metrics appear in Explore.
+description: Define simple and advanced metrics, period comparisons, derived additivity, time semantics, and where metrics appear in Explore.
 ---
 
-A metric is a business indicator with a name, description, unit, and execution configuration, for example total outstanding loans or the non-performing loan ratio. This page is for ontology authors who need to define standard indicators and for users who want to understand the numbers they see.
+A metric is a business indicator with a name, description, unit, and execution configuration, for example total outstanding balance or the non-performing loan ratio. This page is for ontology authors defining standard indicators and for users who want to understand the figures shown.
 
-Metrics are an optional step in [Ontology Workspace](workspace.md). An object type can still be released without a metric.
+Metrics are an optional step in [Ontology Workspace](workspace.md). An object type can be released without any metric.
 
-## Metric types
+## Metric kinds
 
-| Type | Structure | Example |
+In the manifest, a metric declares `kind` as `simple` or `advanced`.
+
+| Kind | Structure | Example |
 |---|---|---|
-| `simple` | A single aggregate `formula` over the source, with no references. | Total balance of deposit accounts. |
-| `ratio` | A numerator and a denominator, each referencing a metric of an object type. | Group 3 and above outstanding loans divided by total outstanding loans. |
-| `derived` | An arithmetic expression over inputs that are other metrics. | The difference between interest income and interest expense. |
+| `simple` | One aggregate over a source table column: count, sum, average, minimum, maximum, or distinct count. | Total balance of deposit accounts. |
+| `advanced` | An ANSI SQL expression over the configured columns, or a period comparison. | Loans in group 3 or worse divided by total outstanding. |
 
-A `derived` expression allows only numbers, input names, and the operators `+ - * /` with unary signs. Function calls, property access, or names outside the input list are rejected.
+The older `ratio` and `derived` kinds still load but become `advanced`, because they used to create two definitions of the same metric with only one in effect. The expression is now the single source of truth.
 
-A ratio must be computed from components in the same valid scope. The system does not add up per-record ratios to produce an overall ratio.
+For a **period comparison**, the expression must have the form `X / LAG(X) OVER (PARTITION BY … ORDER BY <time column>) - 1`. The system accepts only that shape and requires a time policy.
 
 ## Additivity
 
-Additivity indicates whether a metric can be summed along a grouping dimension.
+Additivity says whether a metric can be summed along a grouping dimension. It is **derived by the system**, not an authored field: a new manifest ignores authored `additivity`, `time_aggregation`, and `time_dimension`, because those values disagreed with the execution configuration for most metrics.
 
 | Value | Meaning |
 |---|---|
-| `additive` | Can be summed across business dimensions, for example total balance by branch. |
-| `semi_additive` | Can be summed across business dimensions but not across time; use the end-of-period, start-of-period, or average value. |
-| `non_additive` | Cannot be summed, for example average, distinct count, and ratio. |
+| `additive` | Summable across business dimensions, for example total balance by branch. |
+| `semi_additive` | Summable across business dimensions but not over time; take the last, first, or average value. |
+| `non_additive` | Not summable, for example averages, distinct counts, and ratios. |
 
-At compile time, the system infers additivity from the execution plan and time policy instead of trusting a manual declaration. Count, sum, regular min and max, and conditional aggregates are classified as additive across business dimensions. Average, distinct count, arithmetic operations, ratio, and period comparison are classified as non-additive. If the time policy fixes a point in time, an additive group becomes semi-additive with a time rollup of `last`.
+At compile time, plain count, sum, min, max, and conditional aggregates are classed as additive across dimensions. Average, distinct count, arithmetic, period comparisons, and ratios are non-additive. When the time policy pins a point in time (`latest`, `selected_date`, `period_end`), the additive group becomes semi-additive with a `last` time aggregation.
 
-Do not add overlapping windows such as MTD and YTD, and do not treat min or max as additive.
+Do not add overlapping windows such as MTD and YTD, and do not treat min or max as summable.
 
 ## Time semantics
 
 A metric has its own time configuration, separate from the object type's date policy.
 
-| `as_of_policy` | How data is selected |
+| `as_of_policy` | How data is chosen |
 |---|---|
 | `latest` | The latest snapshot. |
-| `selected_date` | The snapshot of the date the user selects; a date is required. |
-| `period_end` | The snapshot no later than the requested date, or the latest if no date is selected. |
-| `wtd`, `mtd`, `qtd`, `ytd`, `itd` | The range from the start of the week, month, quarter, or year, or from inception, to the selected date. |
+| `selected_date` | The snapshot for the date the user chose; requires a date. |
+| `period_end` | The snapshot not after the requested date, or the latest when no date is chosen. |
+| `wtd`, `mtd`, `qtd`, `ytd`, `itd` | The range from the start of the week, month, quarter, year, or up to the chosen date. |
 
-When there is no date, cumulative policies do not add a range filter on their own. A metric can also be configured with a `growth_rate` comparison against `previous_snapshot` and `partition_by`.
+With no date, cumulative policies add no range filter. A metric can also configure a `growth_rate` comparison with `previous_snapshot` and `partition_by`.
 
 ## Execution configuration
 
-A metric's execution includes the following choices.
+A metric's execution has these settings.
 
-1. Choose the source dataset and the relationship path if the metric spans multiple object types.
-2. Choose the `direct` or `aggregate_then_join` mode.
-3. Declare the fields allowed to inherit filters from the context. A metric does not automatically accept every filter of the list.
-4. Choose the time dimension and `as_of_policy`.
+1. Choose one or more source tables. The first table anchors the calculation; columns of later tables must be qualified with the table name.
+2. Choose the calculation grouping columns (`source_grain`) and the result grain columns (`result_grain`) when they differ.
+3. Choose `direct` or `aggregate_then_join`.
+4. Declare which fields may inherit filters from the context. A metric does not take every list filter automatically.
+5. Choose the time dimension and the `as_of_policy`.
+6. Choose the execution mode: **Required** (formula errors block publish), **Optional** (skip when the formula has errors), or **Definition only** (catalog only).
 
-## Steps to create a metric
+Each metric also declares the dimensions it can be broken down by and the time grains it accepts. A dimension naming a column missing from the source table is dropped with a warning, not a failed metric.
 
-1. Choose **Open Build** on the project (or open **Ontology** > **Workbench**), then open **Metrics**.
-2. Enter the name, description, unit, and formula or references.
-3. Configure execution, context, and placement.
-4. Select **Validate**, then review the **compile preview**.
-5. Save to the draft and continue to **Release**.
+## Creating a metric
 
-## Status and where metrics appear
+1. Open a project with **Open Build**, then open **Metrics**.
+2. Choose **Add metric** and enter the technical name, display name, description, and unit.
+3. Choose the metric kind and define the formula: use the formula builder for aggregates, or switch to **Advanced SQL** to write an expression.
+4. In **Source & display placement**, choose the source tables, calculation grouping, time policy, and display location.
+5. Choose **Validate**, then open **Preview calculation** to read the calculation steps and check results.
+6. Save the metric to the draft and continue to the **Check & publish** page to submit for approval or publish.
 
-A metric that cannot be compiled into an execution plan has the `catalog_only` status: it appears in the catalog but does not compute a value. Only `executable` metrics can be computed.
+In the Project IDE, metrics the agent drafts live in `.agent/metrics.yaml`. Open that file to see the request list, choose **Build** to have the agent draft, check, and write each metric into `metrics/`. **Stop** keeps metrics already built and drops the one in progress.
 
-**Placement** determines where a metric appears: the record list or the record detail page, component, order, visibility, format, filter scope, and date context. Users see metrics in [Explore objects](explore.md). Integrated applications call the aggregate metric or a record's metric through the [Ontology API](../develop/ontology-api.md), or use the named metric in the [Query DSL](../develop/ontology-query-dsl.md).
+## Status and display placement
+
+A metric that does not compile into an execution plan has the `catalog_only` status: it appears in the catalog but computes no value. Only an `executable` metric computes values.
+
+**Placement** decides where a metric appears: the record list or the record detail page, with inherited filters and display behaviour. Users see metrics in [Explore objects](explore.md).
+
+The **Shared settings** section of Metrics applies a default close-of-business date and a shared metric order to every display table. Leaving the close date empty makes the metric use the latest available date.
+
+Applications call an aggregate metric or a single record's metric through the [Ontology API](../develop/ontology-api.md), or use a named metric in the [Query DSL](../develop/ontology-query-dsl.md).
+
+## Limitations
+
+:::caution Current limitations
+
+- Dimensions only draw on columns of the metric's own source table; dimensions through a join or a hierarchy are not modelled yet.
+- When dividing, wrap the denominator in `NULLIF` yourself in an advanced expression if it can be zero.
+- A metric that cannot run still appears in the catalog with a reason; it does not repair its own formula.
+
+:::
 
 ## Troubleshooting
 
 | Symptom | Resolution |
 |---|---|
-| Metric is in the catalog but has no value | Check for the `catalog_only` status; fix errors in the compile preview. |
-| Totals over time are wrong | Check the inferred additivity and `as_of_policy`; do not add snapshots across multiple days. |
-| List filters do not affect the metric | Declare the filter-inheriting fields in the context. |
-| Ratio gives an odd value | Check that the numerator and denominator have the same scope and the same date. |
+| Metric is in the catalog but has no value | Check the `catalog_only` status and the execution mode; fix errors in the calculation preview. |
+| Totals over time are wrong | Check the derived additivity and the `as_of_policy`; never sum snapshots across days. |
+| List filters do not affect the metric | Declare the inherited filter fields in the context. |
+| An advanced formula does not compile | Compare the columns with the source table; use only the supported aggregates, arithmetic, and comparisons. |
+| A period comparison is rejected | Write the exact `X / LAG(X) OVER (…) - 1` shape and declare the time column. |
+| A dimension is dropped | The dimension column is missing from the source table; pick another column or fix the source. |
 
 ## Next steps
 
 - [Data mapping](mapping.md) for datasets and keys.
-- [Explore objects](explore.md) to view metrics on records.
+- [Explore objects](explore.md) to see metrics on a record.
+- [Dashboard on ontology data](dashboard.md) to put a metric on an analysis page.
 - [Ontology governance](governance.md) for release.

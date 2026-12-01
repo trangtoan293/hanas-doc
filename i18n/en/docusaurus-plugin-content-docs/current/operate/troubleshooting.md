@@ -2,10 +2,10 @@
 title: Troubleshooting
 sidebar_label: Troubleshooting
 sidebar_position: 12
-description: Known issues when installing and operating Hanas Data Platform, organized by symptom, cause, and resolution.
+description: Known issues while installing and operating Hanas Data Platform, organized by symptom, cause, and fix.
 ---
 
-This page collects issues recorded while building and deploying the installer. Each entry has a symptom, a cause, and a resolution. Some entries have been fixed in the current sample configuration; check your actual configuration before drawing conclusions.
+This page collects issues recorded while building and deploying the installer. Each entry has a symptom, cause, and fix. Some are already fixed in the sample configuration; check your actual configuration before concluding.
 
 ## General diagnosis
 
@@ -16,68 +16,108 @@ kubectl -n <NAMESPACE> logs <POD> --previous
 helm history <RELEASE> -n <NAMESPACE>
 ```
 
-Check Events before concluding that an image is broken. Do not include Secret contents in error reports.
+Read Events before blaming an image. If a release failed during the last apply, open the diagnostics bundle the hook generated and read `SUMMARY.md` first. Never include Secret contents in an error report.
+
+## Installation and rendering
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| Helmfile stops with code `A2` | A secret is still `CHANGE-ME` or empty. | Fill in the real value in the deployment secret file, or disable the part that is on. |
+| Helmfile stops with code `A13` | An internal URL lacks `.svc`, or a public URL is cluster DNS. | Leave `urls.*` empty and let the installer derive values, or fix the URL layer. |
+| Helmfile stops with code `A16`/`A17`/`A18` | Hanas Catalog, Ingestion, or Compute is on but an image has no tag. | Add the tag in `environments/images.yaml` or drop the module. |
+| Helmfile stops with code `A19` | `apisixRoutes` is on without `apisix.adminUrl`. | Set `apisix.adminUrl` or disable the feature. |
+| `unknown module` in Console logs | A typo in the `modules` list. | Fix the list; helmfile already rejects unknown ids at render, so this usually comes from hand-set configuration. |
+| `template` reports missing `computeSpark`/`hanasCompute` | `compute` is on without an image. | Add the Spark and Compute images to `images.yaml`. |
+| Pod `Pending` with `Insufficient cpu` | The cluster lacks request capacity. | Lower requests through `dremioSizing`/`valueOverrides`, or add nodes. |
+| Helm times out on the Keycloak release | It cannot schedule, usually on a tight cluster. | Apply other releases first to release requests, then re-apply Keycloak and seed. |
 
 ## Query engine and Console
 
-| Symptom | Cause | Resolution |
+| Symptom | Cause | Fix |
 |---|---|---|
-| ZooKeeper is `OOMKilled` and the query engine restarts with it | The old heap was larger than the container memory limit. | The current configuration reduces the heap and raises the RAM limit. Check your actual values and memory pressure on the node. |
-| The query engine restarts before it finishes starting | The liveness probe initial delay is too short. | The current configuration uses a delay of `180s` and a release timeout of `1800s`. Check the probe Events. |
-| `Failed to load private key` after a restart on an old PVC | The recursive ownership change caused by fsGroup left the security directory with the wrong owner. | The master coordinator sets `fsGroupChangePolicy: OnRootMismatch`. For a PVC whose permissions are already broken, take a snapshot, then fix the permissions together with the team responsible for the query engine. |
-| SSO sign-in intermittently reports `400 Invalid state` | The OAuth request went through a different coordinator than the node that issued the state. | Console and the bootstrap Job must use headless DNS pinned to the master coordinator. Do not change it to a round-robin Service. |
-| Console returns `502` after the query engine restarts | nginx kept the IP of the old pod. | Console uses dynamic DNS and a resolver; check the FQDN, that the template matches the image, and the resolve interval. |
-| The Console chart blocks a tag upgrade | `templateForTag` differs from the image tag. | Synchronize the nginx template with the image, then update `templateForTag`. Do not skip the check. |
-| Hanas Catalog or Ingestion API paths return `502` | The feature is disabled so the backend is not deployed, but the Console nginx is still running. | Enable the correct feature and its prerequisites if you need it. This is not a failure of the whole Console. |
-| Ontology or dbt API paths return `404` in an older Console | The older Console does not proxy these paths automatically. | Create a separate APISIX route for the older version. For the current version, check that no old route overrides it. See [API gateway and domain names](gateway.md). |
+| ZooKeeper `OOMKilled`, the query engine restarts with it | The old heap exceeded the container memory limit. | The current configuration lowers the heap and raises the limit. Check actual values and node memory pressure. |
+| Query engine restarts before finishing startup | The liveness probe's initial delay is too short. | The current configuration uses `180s` delay and a `1800s` release timeout. Check probe Events. |
+| `Failed to load private key` after a restart on an old PVC | Recursive permission changes from fsGroup break the security folder. | The master coordinator sets `fsGroupChangePolicy: OnRootMismatch`. For an already broken PVC, snapshot it and fix ownership with the query engine team. |
+| Random `400 Invalid state` on SSO | The OAuth request went to a different coordinator than the one that issued state. | Console and the bootstrap Job must use headless DNS pinned to the master coordinator. Do not switch to a round-robin Service. |
+| Console returns `502` after a query engine restart | nginx kept the old pod IP. | The current Console image re-resolves DNS per request, so this usually means a missing Service or pod DNS. Check the FQDN and Console nginx logs. |
+| One API prefix returns `503` with `module_not_deployed` | The module is not in the deployment package. | That is correct behaviour. Add the id to `modules` if you need it. |
+| An API prefix returns `503` with `<service>_not_configured` | The module exists but its backend URL is unset. | Check the matching Console variable (`CATALOG_API_URL`, `DBT_RUNNER_URL`, `COMPUTE_SERVICE_URL`, `INGEST_URL`, `KAPAS_URL`). |
+| Hanas Catalog or Ingestion APIs return `502` | The module is on but the backend pod is not Ready. | Check the pod and service logs; Console keeps running. |
+| Many queries hang although the cluster has capacity | The coordinator planning pool is smaller than demand; by default it equals CPU count minus 1. | Set `dremioSizing.commandPoolSize` above the CPU count and apply. |
 
 ## Sign-in and SSO
 
-| Symptom | Cause | Resolution |
+| Symptom | Cause | Fix |
 |---|---|---|
-| Sign-in hangs or the browser tries to reach an internal Service address | Public and internal URLs are mixed up, or the port or redirect is wrong. | Compare `hosts`, `urls.*`, the realm issuer, and forwarded headers. See [Authentication and SSO](identity.md). |
-| Pods cannot resolve public Keycloak | DNS, hostAliases, or `gatewayIP` is wrong. | Check `gatewayIP`, that the hostname in hostAliases is declared without a port, and connectivity from the pod to the gateway. The user's workstation DNS is a separate matter. |
-| Kapas reports `sign-in link expired` and the log shows `cookie_present=False` | A secure cookie was set on an HTTP connection. | HTTP environments must keep `development` mode with the secure cookie set to `false`. For production you need TLS and must change the whole set of settings together. |
-| Kapas SSO does not sign in | The client ID has the wrong case. | Keep the client ID exactly as seeded (case-sensitive) with its matching secret. |
-| Ontology tool or chat returns `401` | Missing audience, missing tenant fallback, or the client is not allowed to perform token exchange. | Check the audience, the tenant mapping, and the exchange permission of the `ontology` client for the two audiences it needs. |
-| An Ontology user gets `403` despite having the `admin` role | The application relies on the `ontology-*` roles. | Assign the corresponding `ontology-*` role. |
-| Superset token exchange to the query engine fails with `401` | The actor PAT comes from the SSO user, or the PAT is invalid. | Use the local admin PAT created by the bootstrap Job; check the target Secret. Do not print the PAT to the terminal. |
-| Errors after switching `scheme` to `https` | The production checks require HTTPS and exchange, while internal URLs are still HTTP. | Review all internal URLs, the authentication mode, and the production settings; do not change only `scheme`. |
+| Sign-in hangs, or the browser tries an internal Service address | Public and internal URLs are mixed, or the port or redirect is wrong. | Compare `hosts`, `urls.*`, the realm issuer, and forwarded headers. See [Authentication and SSO](identity.md). |
+| A pod cannot resolve public Keycloak | Wrong DNS, hostAliases, or `gatewayIP`. | Check `gatewayIP`, that hostnames in hostAliases have no port, and pod-to-gateway connectivity. User machine DNS is separate. |
+| Kapas reports `sign-in link expired`, logs show `cookie_present=False` | Secure cookies set on an HTTP connection. | In HTTP environments keep mode `development` and cookie secure `false`. For production, add TLS and change all three settings together. |
+| Kapas SSO does not sign in | Wrong client ID case. | Keep the client ID exactly as seeded (case-sensitive) and the matching secret. |
+| Ontology tools or chat return `401` | Missing audience, missing tenant fallback, or the client is not allowed to exchange tokens. | Check audiences, tenant mapping, and the `ontology` client's exchange rights to the required audiences. |
+| Ontology users get `403` despite the `admin` role | The application relies on `ontology-*` roles. | Assign the `ontology-*` realm role or the same-name client role on `ontology-web`. |
+| Superset shows a login form inside the iframe | Console and Keycloak are on different sites, so cookies are blocked. | Put Keycloak on the same site, or enable `edge.proxyKeycloak` for an external Keycloak. |
+| Superset token exchange to the query engine returns `401` | The actor PAT comes from the SSO user, or the PAT is invalid. | Use the local admin PAT created by the bootstrap Job; check the target Secret. Never print PATs to a terminal. |
+| dbt reports no access to the query engine | The realm runs HTTP, so dbt uses per-user PATs, and the user has never opened dbt, Pipeline, or Compute. | Open one of those pages after signing in so Console sends the PAT, or move the realm to HTTPS and use token exchange. |
+| Errors after switching `scheme` to `https` | Production checks require HTTPS and exchange while internal URLs are still HTTP. | Review every internal URL, auth mode, and production setting, not just `scheme`. |
 
 ## Kapas
 
-| Symptom | Cause | Resolution |
+| Symptom | Cause | Fix |
 |---|---|---|
-| Does not start, the runtime path is not writable | PVC ownership for UID 10001. | Enable volumePermissions in the values; check the mount and owner. |
-| Database or Redis DNS error, or an Alembic interpolation error | The password contains characters that break the connection URL. | Use a password made only of `A-Za-z0-9._~-`, kept in sync on the server and application sides. |
-| `502` when NetworkPolicy is enabled | The default policy selects an ingress namespace that differs from the actual gateway. | Specify the correct namespace and labels of the gateway. Do not turn off the whole policy as a substitute for access design. |
+| Does not start, runtime path is not writable | PVC ownership with UID 10001. | Enable `volumePermissions` in values; check the mount and owner. |
+| Database or Redis DNS errors, or Alembic interpolation errors | Passwords contain characters that break connection URLs. | Use only `A-Za-z0-9._~-` and keep server and application values in sync. |
+| `502` after enabling NetworkPolicy | The default policy selects a different ingress namespace than the real gateway. | Set the correct gateway namespace and labels. Do not disable all policies as a substitute for design. |
+| Every question reports "No active model configured" | No active model. | Declare `kapas.defaultModel` or pick a model in **Models**. See [Configure AI models](ai-models.md). |
+| Agents call the vendor's systems | Integration URLs still use code defaults. | Set `DREMIO_URL`, `ONTOLOGY_API_URL`, `DBT_RUNNER_URL`, and `SUPERSET_URL` to in-cluster Services. |
 
 ## Superset
 
-| Symptom | Cause | Resolution |
+| Symptom | Cause | Fix |
 |---|---|---|
-| `SQLAlchemyError`, cannot connect to the database | The PostgreSQL password on the server side differs from the application side. | Both take it from `superset.password`; check old Secrets and the already-initialized database. |
-| Init deadlock, pod waits for a Secret | Migration and web hold the lock together, or waiting for Ready prevents the hook from running. | Keep the configuration that does not wait for Ready; check the `superset-migrated` Secret and the init log. A `CreateContainerConfigError` state while waiting at the initial gate is not necessarily a wrong password. |
-| The gate does not appear with the right name | The release was renamed or fullname was overridden. | The release name must contain `superset`; do not use `nameOverride` or `fullnameOverride`. |
-| PostgreSQL crash-loops on an old PVC | The PostgreSQL 14 binary meets PostgreSQL 18 data. | Stop the upgrade; convert or restore the data per major version. A Helm rollback does not downgrade data. |
-| Alerts and reports do not run on schedule | Celery beat is missing. | The current configuration enables beat; check that beat is Ready and the scheduler log. |
+| `SQLAlchemyError`, cannot connect to the database | The server and application PostgreSQL passwords differ. | Both come from `superset.password`; check the old Secret and the initialized database. |
+| Init deadlocks, the pod waits for a Secret | Migration and web hold the same lock, or waiting for Ready prevents the hook. | Keep `wait: false`; check the `superset-migrated` Secret and init logs. `CreateContainerConfigError` while waiting for the gate is not necessarily a wrong password. |
+| The gate appears under the wrong name | The release was renamed or fullname overridden. | The release name must contain `superset`; do not set `nameOverride` or `fullnameOverride`. |
+| PostgreSQL crash-loops on an old PVC | A PostgreSQL 14 binary met data from another major version. | Stop the upgrade; convert or restore data for the matching major version. Helm rollback does not downgrade data. |
+| Alerts and reports do not run on schedule | Celery beat is missing. | The current configuration enables beat; check beat readiness and scheduler logs. |
 
-## Ontology, dbt, and other components
+## Ontology, dbt, and Compute
 
-| Symptom | Cause | Resolution |
+| Symptom | Cause | Fix |
 |---|---|---|
-| An Ontology upgrade reports `MigrationIntegrityError` | The old migration history does not match the squashed schema. | Back up, then agree on how to handle the ledger and data with the application team. Do not edit checksums yourself. |
-| Ontology restarts when the database fails | The same readiness endpoint is used for both liveness and readiness. | Recognize this behavior when diagnosing; restore the database first. |
-| A new dbt does not start, missing tables or columns | The initialization script runs only for a new database; the old database has not had its schema upgraded. | The `db-upgrade` step handles this when you use the bundled PostgreSQL. For an external database, run the full schema upgrade. See [Upgrade and rollback](upgrade.md). |
-| dbt Git SSH fails to write files | The known_hosts directory is not writable. | Set `GIT_SSH_DIR=/data/storage/git-ssh` and `fsGroup` 10001, and check the PVC. |
-| MinIO Console `ImagePullBackOff` | The old MinIO Console image is no longer in the registry. | The configuration disables the MinIO Console; the object API on port 9000 still works. |
-| Enabling Compute reports an existing resource not owned by Helm | The namespace was created by hand earlier. | Verify ownership and adopt it in a controlled way. Do not delete a namespace that holds data. |
+| Ontology upgrade reports `MigrationIntegrityError` | Old migration history does not match the squashed schema. | Back up, then agree with the application team on ledger and data handling. Never edit checksums. |
+| Ontology restarts when the database fails | The same readiness endpoint serves liveness and readiness. | Recognise this during diagnosis; restore the database first. |
+| New dbt version will not start, tables or columns missing | The old database lacks new migrations. | The `db-upgrade` init container handles bundled PostgreSQL. For external databases, run the full schema upgrade. |
+| dbt Git SSH cannot write files | The known_hosts directory is not writable. | Set `GIT_SSH_DIR=/data/storage/git-ssh`, `fsGroup` 10001, and check the PVC. |
+| Spark runs stay queued | `compute` quota exhausted or no node available. | Check `compute.run.waiting` events and `wait_ms`; raise quota or stop idle sessions. |
+| Spark run fails with `cannot patch resource pods` | The driver ClusterRole lacks the `patch` verb. | Use a chart version that includes it; check ClusterRole `hanas-compute-driver`. |
+| Compute reports resources that do not belong to Helm | The namespace or quota was created by hand. | Verify ownership and adopt with care. Do not delete a namespace that holds data. |
+| Changing the Compute quota in values has no effect | Helm reads back the existing ResourceQuota and LimitRange from the cluster. | Edit **Settings** > **System** > **Compute**, or update the `compute` object with kubectl. |
+| Pipeline Spark steps fail with Compute enabled | The seeded `dbt` client is public and only holds roles, with no service account. | This is a known limitation; Spark steps need a confidential client with the `pipeline-engine` role. |
+| `ml` run kind does not run | The installer sets no `COMPUTE_ML_IMAGE`, and the Role has no Job/PVC rights. | Do not use ML runs in this build; the ML sweep is skipped with a debug log. |
 
-## When you need support
+## Iceberg catalog
 
-Collect the image versions, the `helmfile diff` output, Events, and relevant logs (with Secrets removed), then contact your support channel. See [Health checks and monitoring](health-checks.md) for the signals you should have ready.
+| Symptom | Cause | Fix |
+|---|---|---|
+| The query engine returns `Apache Polaris is not supported` | The `apache.polaris.enabled` option is off. | The bootstrap Job enables it when `features.polaris`; check the Job ran again after enabling the feature. |
+| Creating an Iceberg table fails with a missing folder | The catalog only accepts tables inside an existing namespace. | Use `Lakehouse.<polaris.dbtNamespace>` or create the namespace first in the catalog admin UI. |
+| The catalog admin UI reports the user does not exist | The user has no principal with the same sign-in name. | Create a principal in the admin UI and grant a principal role, or use the admin account the Job created. |
+| The catalog admin UI does not open | `polaris.console` is off or the image is missing. | Enable the feature, set `hosts.polaris` and `images.polarisConsole`; check the `polaris-console` route. |
 
-## Next steps
+## MinIO, backups, and other components
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| MinIO Console `ImagePullBackOff` | The old MinIO Console image is no longer in the registry. | Keep the MinIO Console disabled; the object API on port 9000 still works. |
+| The dbt backup CronJob creates no file | The backup PVC is full or the pod cannot schedule. | Check `kubectl get jobs` in the dbt namespace and backup PVC usage. |
+| The dump is on a PVC but lost with the cluster | The dump was never copied out. | Configure a Longhorn backup target or Velero; see [Backup and recovery](backup-recovery.md). |
+| Old volumes keep holding space after removing a module | The StorageClass is `Retain` and Longhorn keeps `Released` volumes. | Delete the PVC, PV, and matching Longhorn volume once you confirm the data is not needed. |
+
+## Getting support
+
+Collect image versions, `helmfile diff` output, Events, relevant logs (with Secrets removed), and the diagnostics bundle, then contact your support channel. See [Health checks and monitoring](health-checks.md) for the signals to have ready.
+
+## Next
 
 - [Health checks and monitoring](health-checks.md).
 - [Authentication and SSO with Keycloak](identity.md).

@@ -7,6 +7,12 @@ description: Định nghĩa ngắn các khái niệm cốt lõi xuyên suốt Ha
 
 Trang này định nghĩa các khái niệm bạn gặp ở nhiều thành phần của Hanas Data Platform. Mỗi mục có liên kết tới trang chi tiết. Để tra cứu theo thứ tự chữ cái, xem [bảng thuật ngữ](../reference/glossary.md).
 
+## Nền tảng và phạm vi
+
+**Mô-đun** là một nhóm tính năng và backend được chọn khi cài bản triển khai. Console dựa vào danh sách mô-đun để hiển thị menu, lối tắt và trang của bản triển khai. Xem [Kiến trúc nền tảng](architecture.md).
+
+**Cờ tính năng** là công tắc toàn cục do quản trị viên đặt, ví dụ **AI Features** hoặc **Develop**. Cờ điều khiển khả năng sử dụng một tính năng trong phạm vi các mô-đun đã triển khai.
+
 ## Dữ liệu và truy vấn
 
 **Source** là kết nối từ query engine tới một hệ thống dữ liệu bên ngoài, ví dụ cơ sở dữ liệu quan hệ hoặc object storage. Sau khi thêm source, bạn duyệt và truy vấn dữ liệu mà không sao chép. Xem [Nguồn dữ liệu truy vấn trực tiếp](../connect/data-sources.md).
@@ -29,11 +35,13 @@ Trang này định nghĩa các khái niệm bạn gặp ở nhiều thành phầ
 
 **Ingestion flow** là luồng nạp dữ liệu từ một nguồn vào bảng Iceberg, gồm connection, bảng nguồn, đích, lịch và checkpoint. Xem [Nạp dữ liệu vào lakehouse](../connect/ingestion.md) và [Lịch chạy, checkpoint và chạy lại](../connect/ingestion-schedules.md).
 
+**Engine nạp** là thành phần thực thi một lần chạy: chẳng hạn OLake cho nguồn database hoặc Kafka tương thích, và dlt cho REST API. Engine được chọn theo loại nguồn và mục tiêu đồng bộ.
+
 **dbt project** là tập hợp SQL model, test và cấu hình dbt được quản lý trong dbt Studio, thường gắn với kho Git. Xem [dbt Studio](../transform/dbt-studio.md) và [Chạy, kiểm thử và lập lịch dbt](../transform/dbt-runs.md).
 
-**Pipeline** là workflow điều phối nhiều bước theo dependency, lịch và danh tính chạy. Xem [Pipeline](../transform/pipelines.md).
+**Pipeline** là workflow điều phối nhiều bước theo dependency, lịch và danh tính chạy. Xem [Pipelines](../transform/pipelines.md).
 
-**Compute** là môi trường thực thi Spark, PySpark và notebook trên Kubernetes. Xem [Compute](../transform/compute.md).
+**Compute Engine** là môi trường thực thi Spark, PySpark, notebook và pipeline khai báo trên Kubernetes. Xem [Compute](../transform/compute.md).
 
 ## Quản trị metadata
 
@@ -59,6 +67,8 @@ Trang này định nghĩa các khái niệm bạn gặp ở nhiều thành phầ
 
 **Kapas agent** là agent AI cấu hình sẵn với tool và skill riêng để hỗ trợ tìm dữ liệu, viết SQL hoặc tính metric. Xem [Agent, skill và tool](../kapas/agents.md) và [An toàn trong Kapas](../kapas/safety.md).
 
+**Panel AI** là khung chat bên mép phải Console, được mở bằng **AI Agent**. Panel chọn agent ban đầu theo màn hình đang mở. Đây là lối vào chính của Kapas trong Console.
+
 **Analytics** là khu vực nhúng Apache Superset để tạo dataset BI, chart và dashboard. Xem [Analytics với Superset](../bi/superset.md).
 
 ## Danh tính và truy cập
@@ -69,7 +79,7 @@ Trang này định nghĩa các khái niệm bạn gặp ở nhiều thành phầ
 
 :::note Điều kiện
 
-Một số khái niệm chỉ có hiệu lực khi thành phần tương ứng được triển khai, ví dụ Ingestion, Hanas Catalog, Ontology hoặc Kapas. Xem [kiến trúc nền tảng](architecture.md).
+Một số khái niệm chỉ có hiệu lực khi mô-đun tương ứng có trong bản triển khai, ví dụ Ingestion, Hanas Catalog, Ontology hoặc Kapas. Xem [kiến trúc nền tảng](architecture.md).
 
 :::
 

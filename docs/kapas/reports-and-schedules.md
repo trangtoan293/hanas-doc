@@ -48,7 +48,7 @@ Trích dẫn chỉ kiểm tra các số được gắn tag. Số không có tag 
 
 ## Lịch chạy (Cron job)
 
-Bạn đặt lịch để Kapas gửi một thông điệp hoặc gọi một agent lặp lại theo giờ.
+Lịch chạy được quản lý trong Kapas Console, không phải trong Hanas Console. Bạn đặt lịch để Kapas gửi một thông điệp hoặc gọi một agent lặp lại theo giờ.
 
 ### Các bước
 
