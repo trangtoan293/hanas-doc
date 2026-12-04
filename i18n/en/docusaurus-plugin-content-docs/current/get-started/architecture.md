@@ -20,7 +20,7 @@ Hanas Data Platform combines SQL queries, lakehouse storage, and modules for pro
 | Governance and semantics | Hanas Catalog, Ontology API | Collect metadata, manage lineage, and map business models to data. |
 | Analytics and AI | Apache Superset, Kapas | Build BI dashboards and answer questions using the available tools. |
 
-<Diagram name="01-tong-quan" alt="Hanas Data Platform architecture" />
+<Diagram name="00-toan-canh" alt="Hanas Data Platform architecture" />
 
 ## Core components
 

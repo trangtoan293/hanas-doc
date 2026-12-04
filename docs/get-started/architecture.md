@@ -20,7 +20,7 @@ Hanas Data Platform kết hợp truy vấn SQL, lưu trữ lakehouse và các m�
 | Quản trị và ngữ nghĩa | Hanas Catalog, Ontology API | Thu thập metadata, quản lý lineage và ánh xạ mô hình nghiệp vụ vào dữ liệu. |
 | Phân tích và AI | Apache Superset, Kapas | Xây dựng dashboard BI và hỏi đáp với các công cụ đã được cấp. |
 
-<Diagram name="01-tong-quan" alt="Kiến trúc tổng thể Hanas Data Platform" />
+<Diagram name="00-toan-canh" alt="Kiến trúc tổng thể Hanas Data Platform" />
 
 ## Phần lõi
 

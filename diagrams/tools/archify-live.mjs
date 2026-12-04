@@ -80,4 +80,23 @@ setTimeout(()=>{dl('dsvg');dl('dpng')},0);
     return html.replace(/<div class="bar">[\s\S]*?<\/div>/, bar).replace("</head>", css + "</head>").replace("</body>", js + "</body>");
   };
 const spec = JSON.parse(readFileSync(specPath, 'utf8'));
-writeFileSync(outPath, enhance(injectIcons(readFileSync(inPath, 'utf8'), spec), spec));
+// Chữ trên thanh công cụ theo meta.lang của spec (mặc định tiếng Việt).
+const UI_EN = {
+ "Kích thước thật": "Actual size",
+ "Đặt lại khung": "Reset view",
+ "☀ Sáng": "☀ Light",
+ "☾ Tối": "☾ Dark",
+ "Tắt chuyển động": "Stop motion",
+ "Bật chuyển động": "Start motion",
+ "▶ Chạy từng luồng": "▶ Play flows",
+ "■ Dừng": "■ Stop",
+ "Tìm thành phần… (Enter để phóng tới)": "Find a component… (Enter to zoom)",
+ "Tìm thành phần": "Find a component",
+ "Tải SVG": "Download SVG",
+ "Tải PNG": "Download PNG",
+ "Cuộn để phóng to · kéo để di chuyển · rê chuột lên ô để xem liên kết · bấm một luồng trong chú giải để lọc": "Scroll to zoom · drag to pan · hover a box to trace its links · click a flow in the legend to isolate it",
+ "' kết quả'": "' results'"
+};
+let html = enhance(injectIcons(readFileSync(inPath, 'utf8'), spec), spec);
+if (spec.meta?.lang === 'en') for (const [vi, en] of Object.entries(UI_EN)) html = html.split(vi).join(en);
+writeFileSync(outPath, html);

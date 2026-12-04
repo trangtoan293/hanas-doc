@@ -1,0 +1,1048 @@
+{
+ "diagram_type": "system",
+ "meta": {
+  "eyebrow": "HANAS DATA PLATFORM · SYSTEM DIAGRAM",
+  "title": "Hanas Data Platform: services and the data they exchange",
+  "width": 2960,
+  "lang": "en",
+  "legendTitle": "FLOWS",
+  "legendColumns": 3
+ },
+ "flows": [
+  {
+   "id": "U",
+   "label": "Users",
+   "color": "navy",
+   "note": "who uses which part of the platform"
+  },
+  {
+   "id": "C",
+   "label": "Console API calls",
+   "color": "gray",
+   "note": "each menu calls its module backend through nginx; label = proxy path"
+  },
+  {
+   "id": "Q",
+   "label": "Query",
+   "color": "orange",
+   "note": "users, BI and apps read data through hanas-engine"
+  },
+  {
+   "id": "B",
+   "label": "Batch data",
+   "color": "green",
+   "note": "scheduled loads, dbt, Spark"
+  },
+  {
+   "id": "K",
+   "label": "Streaming",
+   "color": "blue",
+   "note": "always on, seconds after each event"
+  },
+  {
+   "id": "P",
+   "label": "Orchestration",
+   "color": "teal",
+   "note": "Pipeline starts a step, no data moves",
+   "dashed": true
+  },
+  {
+   "id": "M",
+   "label": "Metadata",
+   "color": "purple",
+   "note": "Catalog collects metadata, lineage, quality",
+   "dashed": true
+  },
+  {
+   "id": "A",
+   "label": "Agent question",
+   "color": "red",
+   "note": "each question sent to Kapas"
+  }
+ ],
+ "notes": [
+  "Numbers give the order inside each flow. U1 to U3: which Hanas Console menus each role uses.",
+  "Hanas Console is the only user interface; flow C: each menu calls its module backend API through the Console nginx, labelled with the proxy path. A module that is not installed returns 503.",
+  "Arrow = data moving from A to B, labelled with the data; a call without data (P) points from caller to callee.",
+  "Tag top left = helmfile module. Dashed boxes: support services shared by many services (arrows left out).",
+  "AI Agent zone: Kapas API runs the agents; every tool call passes Tool Guard, then runs with the asking user’s token."
+ ],
+ "zones": [
+  {
+   "id": "outL",
+   "label": "Outside",
+   "style": "dashed",
+   "wraps": [
+    "enduser",
+    "analyst",
+    "engineer",
+    "srcdb",
+    "srcapi",
+    "kafka"
+   ]
+  },
+  {
+   "id": "k8s",
+   "label": "Kubernetes · helmfile hanas-platform",
+   "note": "tag = module",
+   "wraps": [
+    "console",
+    "superset",
+    "ontology",
+    "pipe",
+    "engine",
+    "ing",
+    "stream",
+    "dbt",
+    "compute",
+    "runner",
+    "catapi",
+    "lake",
+    "polaris",
+    "support",
+    "agentz"
+   ]
+  },
+  {
+   "id": "support",
+   "style": "dashed",
+   "pad": 10,
+   "wraps": [
+    "kc",
+    "pg",
+    "redis",
+    "gw"
+   ]
+  },
+  {
+   "id": "agentz",
+   "label": "AI Agent · Kapas",
+   "note": "agent module · kapas-ops chart",
+   "style": "tinted",
+   "wraps": [
+    "kapi",
+    "rail",
+    "agents",
+    "guard",
+    "tools",
+    "kmem",
+    "kredis"
+   ]
+  },
+  {
+   "id": "outR",
+   "label": "Outside",
+   "style": "dashed",
+   "wraps": [
+    "llm",
+    "langfuse"
+   ]
+  }
+ ],
+ "nodes": [
+  {
+   "id": "enduser",
+   "at": [
+    20,
+    0
+   ],
+   "kind": "actor",
+   "title": "End user"
+  },
+  {
+   "id": "analyst",
+   "at": [
+    20,
+    70
+   ],
+   "kind": "actor",
+   "title": "Data analyst"
+  },
+  {
+   "id": "engineer",
+   "at": [
+    20,
+    140
+   ],
+   "kind": "actor",
+   "title": "Data engineer"
+  },
+  {
+   "id": "srcdb",
+   "at": [
+    0,
+    400
+   ],
+   "w": 170,
+   "tag": "source",
+   "icon": "postgresql",
+   "title": "Business databases",
+   "subtitle": "PostgreSQL, MySQL, MSSQL, Oracle, MongoDB"
+  },
+  {
+   "id": "srcapi",
+   "at": [
+    0,
+    520
+   ],
+   "w": 170,
+   "tag": "source",
+   "title": "REST API",
+   "subtitle": "SaaS, internal systems"
+  },
+  {
+   "id": "kafka",
+   "at": [
+    0,
+    620
+   ],
+   "w": 170,
+   "tag": "source",
+   "kind": "stream",
+   "icon": "apache-kafka",
+   "title": "Kafka",
+   "subtitle": "JSON events, T24 XML"
+  },
+  {
+   "id": "console",
+   "at": [
+    260,
+    20
+   ],
+   "w": 1580,
+   "tag": "core",
+   "icon": "react",
+   "title": "Hanas Console",
+   "subtitle": "the platform’s single web interface; each menu calls its module backend through nginx, menus of modules not installed are hidden",
+   "h": 150,
+   "pills": [
+    "Home",
+    "Connections",
+    "SQL Studio",
+    "Ingestion Flows",
+    "Data Pipeline",
+    "dbt Studio",
+    "Compute Engine",
+    "Data Governance",
+    "Ontology",
+    "Analytics (embedded Superset)",
+    "AI chat (Kapas)",
+    "Engine · Settings"
+   ]
+  },
+  {
+   "id": "superset",
+   "at": [
+    520,
+    250
+   ],
+   "w": 220,
+   "tag": "analytics",
+   "icon": "apache-superset",
+   "title": "Apache Superset",
+   "subtitle": "datasets, charts, dashboards; embedded in Console",
+   "h": 84
+  },
+  {
+   "id": "ontology",
+   "at": [
+    1500,
+    250
+   ],
+   "w": 220,
+   "tag": "ontology",
+   "icon": "fastapi",
+   "title": "ontology-api",
+   "subtitle": "object types, links, metrics bound to datasets",
+   "h": 84
+  },
+  {
+   "id": "pipe",
+   "at": [
+    260,
+    250
+   ],
+   "w": 220,
+   "tag": "pipeline",
+   "icon": "Pipeline",
+   "title": "Pipeline engine",
+   "subtitle": "orchestration-service (Temporal) or the engine inside dbt-runner",
+   "iconSvg": "<g fill=\"none\" stroke=\"#0f766e\" stroke-width=\"2\" stroke-linejoin=\"round\"><rect x=\"2\" y=\"3\" width=\"6\" height=\"6\" rx=\"1.5\"/><rect x=\"16\" y=\"3\" width=\"6\" height=\"6\" rx=\"1.5\"/><rect x=\"9\" y=\"15\" width=\"6\" height=\"6\" rx=\"1.5\"/><path d=\"M8 6h8M5 9v3h7v3M19 9v3h-7\"/></g>",
+   "h": 84
+  },
+  {
+   "id": "engine",
+   "at": [
+    800,
+    240
+   ],
+   "w": 340,
+   "tag": "core",
+   "badge": "CORE",
+   "icon": "hanas-engine",
+   "title": "hanas-engine",
+   "subtitle": "query engine: federated queries, permissions checked per user",
+   "pills": [
+    "REST",
+    "JDBC",
+    "ODBC",
+    "Arrow Flight"
+   ],
+   "iconSvg": "<g fill=\"none\" stroke=\"#2563eb\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><ellipse cx=\"10\" cy=\"5\" rx=\"7\" ry=\"3\"/><path d=\"M3 5v10c0 1.66 3.13 3 7 3\"/><path d=\"M17 5v4\"/><path d=\"M3 10c0 1.66 3.13 3 7 3\"/><circle cx=\"17.5\" cy=\"15.5\" r=\"3.8\"/><path d=\"M20.3 18.3l2.7 2.7\"/></g>"
+  },
+  {
+   "id": "ing",
+   "at": [
+    260,
+    460
+   ],
+   "w": 200,
+   "tag": "ingestion",
+   "icon": "spring",
+   "title": "ingestion-service",
+   "subtitle": "OLake, dlt, Debezium, T24; batch and stream",
+   "h": 84
+  },
+  {
+   "id": "stream",
+   "at": [
+    530,
+    460
+   ],
+   "w": 200,
+   "tag": "compute",
+   "icon": "apache-spark",
+   "title": "Spark streaming jobs",
+   "subtitle": "Kafka, CDC, files; always on",
+   "h": 84
+  },
+  {
+   "id": "dbt",
+   "at": [
+    800,
+    460
+   ],
+   "w": 200,
+   "tag": "dbt",
+   "icon": "dbt",
+   "title": "dbt-runner",
+   "subtitle": "runs dbt: models, tests, Git, schedules",
+   "h": 84
+  },
+  {
+   "id": "compute",
+   "at": [
+    1070,
+    460
+   ],
+   "w": 200,
+   "tag": "compute",
+   "icon": "apache-spark",
+   "title": "hanas-compute",
+   "subtitle": "Spark Operator creates SparkApplications",
+   "h": 84
+  },
+  {
+   "id": "runner",
+   "at": [
+    1350,
+    460
+   ],
+   "w": 210,
+   "tag": "governance",
+   "icon": "python",
+   "title": "hanas-catalog ingest-runner",
+   "subtitle": "collects metadata, 30-second scheduler",
+   "h": 84
+  },
+  {
+   "id": "catapi",
+   "at": [
+    1630,
+    460
+   ],
+   "w": 210,
+   "tag": "governance",
+   "icon": "fastapi",
+   "title": "hanas-catalog API",
+   "subtitle": "dataset search, table and column lineage, Quality",
+   "h": 84
+  },
+  {
+   "id": "lake",
+   "at": [
+    260,
+    680
+   ],
+   "w": 1030,
+   "tag": "core",
+   "icon": "minio",
+   "title": "MinIO (S3) + Apache Iceberg",
+   "subtitle": "lakehouse: Iceberg tables, Parquet data files, snapshots to read old versions",
+   "pills": [
+    "bronze tables",
+    "cleaned tables",
+    "streaming checkpoints",
+    "Parquet"
+   ]
+  },
+  {
+   "id": "polaris",
+   "at": [
+    1350,
+    680
+   ],
+   "w": 210,
+   "tag": "core",
+   "icon": "Polaris",
+   "title": "Polaris",
+   "subtitle": "Iceberg REST catalog"
+  },
+  {
+   "id": "kc",
+   "at": [
+    260,
+    850
+   ],
+   "w": 230,
+   "tag": "core",
+   "icon": "keycloak",
+   "title": "Keycloak",
+   "subtitle": "SSO and roles for every module",
+   "dashed": true
+  },
+  {
+   "id": "pg",
+   "at": [
+    520,
+    850
+   ],
+   "w": 230,
+   "tag": "each module",
+   "icon": "postgresql",
+   "title": "PostgreSQL",
+   "subtitle": "each service’s own state",
+   "dashed": true
+  },
+  {
+   "id": "redis",
+   "at": [
+    780,
+    850
+   ],
+   "w": 230,
+   "tag": "dbt · agent",
+   "icon": "redis",
+   "title": "Redis",
+   "subtitle": "Pipeline queue, SSE, schedule locks",
+   "dashed": true
+  },
+  {
+   "id": "gw",
+   "at": [
+    1040,
+    850
+   ],
+   "w": 230,
+   "tag": "core",
+   "icon": "nginx",
+   "title": "nginx · APISIX",
+   "subtitle": "per-module proxy, public hosts",
+   "dashed": true
+  },
+  {
+   "id": "llm",
+   "at": [
+    2760,
+    160
+   ],
+   "w": 180,
+   "tag": "outside",
+   "icon": "vllm",
+   "title": "LLM endpoint",
+   "subtitle": "OpenAI-compatible: vLLM or a provider"
+  },
+  {
+   "id": "kapi",
+   "at": [
+    2010,
+    20
+   ],
+   "w": 280,
+   "h": 84,
+   "tag": "agent",
+   "icon": "python",
+   "title": "Kapas API",
+   "subtitle": "takes questions from Console, runs the agent, streams the answer over SSE"
+  },
+  {
+   "id": "rail",
+   "at": [
+    2370,
+    20
+   ],
+   "w": 240,
+   "h": 84,
+   "tag": "agent",
+   "icon": "Guardrails",
+   "iconSvg": "<g fill=\"none\" stroke=\"#b91c1c\" stroke-width=\"2\" stroke-linejoin=\"round\"><path d=\"M12 2l8 3v6c0 5-3.4 9.3-8 11-4.6-1.7-8-6-8-11V5z\"/><path d=\"M8.5 12l2.5 2.5 4.5-5\"/></g>",
+   "title": "Guardrails",
+   "subtitle": "masks personal data, self-checks answers (NeMo)"
+  },
+  {
+   "id": "agents",
+   "at": [
+    2010,
+    160
+   ],
+   "w": 600,
+   "tag": "agent",
+   "icon": "Agents",
+   "iconSvg": "<g fill=\"none\" stroke=\"#7c3aed\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><rect x=\"4\" y=\"8\" width=\"16\" height=\"12\" rx=\"3\"/><path d=\"M12 8V4M9 13h.01M15 13h.01M9 17h6M2 13v3M22 13v3\"/><circle cx=\"12\" cy=\"3\" r=\"1\"/></g>",
+   "title": "Agents",
+   "subtitle": "each agent is a template plus PROFILE; Console picks the agent for the open screen",
+   "pills": [
+    "Hanas Analyst",
+    "Catalog Steward",
+    "Ontology Assistant",
+    "Hanas Data Scientist",
+    "Dashboard Copilot",
+    "Analytics Studio Copilot",
+    "SQL Copilot",
+    "Project Copilot"
+   ]
+  },
+  {
+   "id": "guard",
+   "at": [
+    2010,
+    330
+   ],
+   "w": 600,
+   "kind": "check",
+   "title": "Tool Guard: does this tool call need approval?",
+   "tag": "policy: OFF · AUTO · SMART · STRICT"
+  },
+  {
+   "id": "tools",
+   "at": [
+    2010,
+    410
+   ],
+   "w": 600,
+   "tag": "agent",
+   "icon": "Tools",
+   "iconSvg": "<g fill=\"none\" stroke=\"#0369a1\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z\"/></g>",
+   "title": "Agent tools",
+   "subtitle": "run with the asking user’s token; SELECT only on hanas-engine",
+   "pills": [
+    "safe_query",
+    "inspect_schema",
+    "browse_catalog",
+    "ontology_query",
+    "run_metric",
+    "dbt-runner",
+    "Superset worker",
+    "knowledge_search",
+    "ui_read_screen"
+   ]
+  },
+  {
+   "id": "kmem",
+   "at": [
+    2010,
+    580
+   ],
+   "w": 290,
+   "h": 70,
+   "tag": "agent",
+   "icon": "postgresql",
+   "title": "PostgreSQL + pgvector",
+   "subtitle": "memory, chat history, citations",
+   "dashed": true
+  },
+  {
+   "id": "kredis",
+   "at": [
+    2320,
+    580
+   ],
+   "w": 290,
+   "h": 70,
+   "tag": "agent",
+   "icon": "redis",
+   "title": "Redis",
+   "subtitle": "SSE across replicas, run locks",
+   "dashed": true
+  },
+  {
+   "id": "langfuse",
+   "at": [
+    2760,
+    330
+   ],
+   "w": 180,
+   "tag": "optional",
+   "icon": "Langfuse",
+   "title": "Langfuse",
+   "subtitle": "traces each agent run"
+  }
+ ],
+ "edges": [
+  {
+   "from": "enduser",
+   "to": "console",
+   "flow": "U",
+   "n": 1,
+   "label": "AI chat, dashboards",
+   "fromSide": "right",
+   "toSide": "left",
+   "toAt": 0.12,
+   "labelWidth": 110,
+   "badgeAt": 0.6
+  },
+  {
+   "from": "analyst",
+   "to": "console",
+   "flow": "U",
+   "n": 2,
+   "label": "SQL Studio, dbt, chat",
+   "fromSide": "right",
+   "toSide": "left",
+   "toAt": 0.5,
+   "labelWidth": 110,
+   "badgeAt": 0.6
+  },
+  {
+   "from": "engineer",
+   "to": "console",
+   "flow": "U",
+   "n": 3,
+   "label": "Ingestion, Pipeline, Ontology, chat",
+   "fromSide": "right",
+   "toSide": "left",
+   "toAt": 0.88,
+   "labelSide": "below",
+   "labelWidth": 110,
+   "badgeAt": 0.6
+  },
+  {
+   "from": "console",
+   "to": "engine",
+   "flow": "Q",
+   "n": 1,
+   "label": "SQL in the user’s session",
+   "fromSide": "bottom",
+   "toSide": "top",
+   "toAt": 0.2,
+   "labelSide": "right"
+  },
+  {
+   "from": "lake",
+   "to": "engine",
+   "flow": "Q",
+   "n": 2,
+   "label": "Iceberg tables",
+   "fromSide": "right",
+   "fromAt": 0.3,
+   "toSide": "right",
+   "toAt": 0.75,
+   "via": [
+    [
+     1315,
+     710
+    ],
+    [
+     1315,
+     315
+    ]
+   ],
+   "badgeAt": 0.75,
+   "labelSide": "left"
+  },
+  {
+   "from": "superset",
+   "to": "engine",
+   "flow": "Q",
+   "n": 3,
+   "label": "SQL, per-user permissions",
+   "fromSide": "right",
+   "toSide": "left"
+  },
+  {
+   "from": "ontology",
+   "to": "engine",
+   "flow": "Q",
+   "n": 4,
+   "label": "dataset queries",
+   "fromSide": "left",
+   "toSide": "right",
+   "toAt": 0.4
+  },
+  {
+   "from": "srcdb",
+   "to": "ing",
+   "flow": "B",
+   "n": 1,
+   "label": "tables, CDC",
+   "fromSide": "right",
+   "toSide": "left",
+   "toAt": 0.25
+  },
+  {
+   "from": "srcapi",
+   "to": "ing",
+   "flow": "B",
+   "n": 2,
+   "label": "JSON",
+   "fromSide": "right",
+   "toSide": "left",
+   "toAt": 0.55
+  },
+  {
+   "from": "ing",
+   "to": "lake",
+   "flow": "B",
+   "n": 3,
+   "label": "bronze tables",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "from": "dbt",
+   "to": "engine",
+   "flow": "B",
+   "n": 4,
+   "label": "model SQL",
+   "fromSide": "top",
+   "fromAt": 0.6,
+   "toSide": "bottom",
+   "toAt": 0.35294117647058826
+  },
+  {
+   "from": "compute",
+   "to": "lake",
+   "flow": "B",
+   "n": 5,
+   "label": "read, write tables",
+   "both": true,
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "from": "kafka",
+   "to": "ing",
+   "flow": "K",
+   "n": 1,
+   "label": "CDC, events",
+   "fromSide": "right",
+   "fromAt": 0.3,
+   "toSide": "left",
+   "toAt": 0.85
+  },
+  {
+   "from": "kafka",
+   "to": "stream",
+   "flow": "K",
+   "n": 2,
+   "label": "topic",
+   "fromSide": "right",
+   "fromAt": 0.7,
+   "toSide": "bottom",
+   "toAt": 0.25
+  },
+  {
+   "from": "stream",
+   "to": "lake",
+   "flow": "K",
+   "n": 3,
+   "label": "continuous writes",
+   "fromSide": "bottom",
+   "fromAt": 0.75,
+   "toSide": "top"
+  },
+  {
+   "from": "pipe",
+   "to": "ing",
+   "flow": "P",
+   "n": 1,
+   "label": "Ingestion Sync",
+   "fromSide": "bottom",
+   "fromAt": 0.3,
+   "toSide": "top",
+   "toAt": 0.36
+  },
+  {
+   "from": "pipe",
+   "to": "dbt",
+   "flow": "P",
+   "n": 2,
+   "label": "dbt step",
+   "fromSide": "bottom",
+   "fromAt": 0.875,
+   "toSide": "top",
+   "toAt": 0.35,
+   "via": [
+    [
+     470,
+     395
+    ],
+    [
+     870,
+     395
+    ]
+   ]
+  },
+  {
+   "from": "pipe",
+   "to": "compute",
+   "flow": "P",
+   "n": 3,
+   "label": "Spark step",
+   "fromSide": "bottom",
+   "fromAt": 0.9583333333333334,
+   "toSide": "top",
+   "toAt": 0.15,
+   "via": [
+    [
+     490,
+     420
+    ],
+    [
+     1100,
+     420
+    ]
+   ]
+  },
+  {
+   "from": "engine",
+   "to": "runner",
+   "flow": "M",
+   "n": 1,
+   "label": "metadata, view SQL",
+   "fromSide": "bottom",
+   "fromAt": 0.9411764705882353,
+   "toSide": "top",
+   "toAt": 0.5,
+   "via": [
+    [
+     1120,
+     395
+    ],
+    [
+     1455,
+     395
+    ]
+   ]
+  },
+  {
+   "from": "runner",
+   "to": "catapi",
+   "flow": "M",
+   "n": 2,
+   "label": "stored metadata"
+  },
+  {
+   "from": "console",
+   "to": "kapi",
+   "flow": "A",
+   "n": 1,
+   "label": "question + token, screen context (/api/kapas)",
+   "fromSide": "right",
+   "toSide": "left"
+  },
+  {
+   "from": "kapi",
+   "to": "agents",
+   "flow": "A",
+   "n": 2,
+   "label": "agent choice",
+   "fromSide": "bottom",
+   "toSide": "top",
+   "fromAt": 0.5,
+   "toAt": 0.25
+  },
+  {
+   "from": "agents",
+   "to": "llm",
+   "flow": "A",
+   "n": 3,
+   "label": "prompt, tool list",
+   "both": true,
+   "fromSide": "right",
+   "toSide": "left"
+  },
+  {
+   "from": "agents",
+   "to": "guard",
+   "flow": "A",
+   "n": 4,
+   "label": "tool call",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "from": "guard",
+   "to": "tools",
+   "flow": "A",
+   "n": 5,
+   "label": "approved or AUTO level",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "from": "tools",
+   "to": "engine",
+   "flow": "A",
+   "n": 6,
+   "label": "SELECT, asking user’s token",
+   "fromSide": "left",
+   "fromAt": 0.4,
+   "toSide": "top",
+   "toAt": 0.88,
+   "via": [
+    [
+     1955,
+     458
+    ],
+    [
+     1955,
+     205
+    ],
+    [
+     1099,
+     205
+    ]
+   ],
+   "badgeAt": 0.6,
+   "labelSide": "below"
+  },
+  {
+   "from": "tools",
+   "to": "ontology",
+   "flow": "A",
+   "n": 7,
+   "label": "metric queries",
+   "fromSide": "left",
+   "fromAt": 0.75,
+   "toSide": "right",
+   "toAt": 0.5,
+   "via": [
+    [
+     1975,
+     499
+    ],
+    [
+     1975,
+     292
+    ]
+   ]
+  },
+  {
+   "from": "kapi",
+   "to": "rail",
+   "flow": "A",
+   "n": 8,
+   "label": "answer to check"
+  },
+  {
+   "from": "console",
+   "to": "superset",
+   "label": "embedded dashboards (iframe)",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "from": "console",
+   "to": "pipe",
+   "flow": "C",
+   "n": 1,
+   "label": "/orchestrator/api",
+   "fromSide": "bottom",
+   "toSide": "top",
+   "fromAt": 0.06962025316455696,
+   "toAt": 0.5
+  },
+  {
+   "from": "console",
+   "to": "ing",
+   "flow": "C",
+   "n": 2,
+   "label": "/ingest-api",
+   "fromSide": "bottom",
+   "fromAt": 0.1518987341772152,
+   "toSide": "top",
+   "toAt": 0.85,
+   "via": [
+    [
+     500,
+     440
+    ],
+    [
+     430,
+     440
+    ]
+   ],
+   "badgeAt": 0.58,
+   "labelSide": "left"
+  },
+  {
+   "from": "console",
+   "to": "dbt",
+   "flow": "C",
+   "n": 3,
+   "label": "/dbt-runner",
+   "fromSide": "bottom",
+   "fromAt": 0.3227848101265823,
+   "toSide": "top",
+   "toAt": 0.15,
+   "via": [
+    [
+     770,
+     440
+    ],
+    [
+     830,
+     440
+    ]
+   ],
+   "badgeAt": 0.58,
+   "labelSide": "right"
+  },
+  {
+   "from": "console",
+   "to": "compute",
+   "flow": "C",
+   "n": 4,
+   "label": "/compute-api",
+   "fromSide": "bottom",
+   "fromAt": 0.5822784810126582,
+   "toSide": "top",
+   "toAt": 0.55,
+   "badgeAt": 0.35,
+   "labelSide": "right"
+  },
+  {
+   "from": "console",
+   "to": "ontology",
+   "flow": "C",
+   "n": 5,
+   "label": "/ontology-api",
+   "fromSide": "bottom",
+   "fromAt": 0.8544303797468354,
+   "toSide": "top",
+   "toAt": 0.5
+  },
+  {
+   "from": "console",
+   "to": "catapi",
+   "flow": "C",
+   "n": 6,
+   "label": "/catalog-api",
+   "fromSide": "bottom",
+   "fromAt": 0.9620253164556962,
+   "toSide": "top",
+   "toAt": 0.7142857142857143
+  }
+ ]
+}
