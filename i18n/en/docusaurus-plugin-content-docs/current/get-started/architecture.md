@@ -5,6 +5,8 @@ sidebar_position: 2
 description: The layers of Hanas Data Platform, the actual components of each module, the end-to-end data flow, and the identity flow when queries run on behalf of a user.
 ---
 
+import Diagram from '@site/src/components/Diagram';
+
 Hanas Data Platform combines SQL queries, lakehouse storage, and modules for processing, governance, semantics, and analytics. This page describes each component's responsibilities and the identities services use when reading data.
 
 ## Platform layers
@@ -18,25 +20,7 @@ Hanas Data Platform combines SQL queries, lakehouse storage, and modules for pro
 | Governance and semantics | Hanas Catalog, Ontology API | Collect metadata, manage lineage, and map business models to data. |
 | Analytics and AI | Apache Superset, Kapas | Build BI dashboards and answer questions using the available tools. |
 
-```mermaid
-flowchart LR
-    U["User"] --> C["Hanas Console"]
-    K["Keycloak"] --> C
-    C --> Q["query engine"]
-    C -.-> I["Ingestion"]
-    C -.-> P["Pipeline"]
-    C -.-> D["dbt runner"]
-    C -.-> S["hanas-compute"]
-    Q --> R["Iceberg catalog"]
-    Q --> O["Object storage"]
-    I --> R
-    I --> O
-    D --> Q
-    S --> W["Spark Operator"]
-    W --> J["Spark driver and executors"]
-    J --> R
-    J --> O
-```
+<Diagram name="01-tong-quan" alt="Hanas Data Platform architecture" />
 
 ## Core components
 

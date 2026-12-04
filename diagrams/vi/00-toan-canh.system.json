@@ -1,0 +1,1047 @@
+{
+ "diagram_type": "system",
+ "meta": {
+  "eyebrow": "HANAS DATA PLATFORM · SYSTEM DIAGRAM",
+  "title": "Hanas Data Platform: các service và dữ liệu chúng trao đổi",
+  "width": 2960,
+  "lang": "vi",
+  "legendTitle": "CÁC LUỒNG",
+  "legendColumns": 3
+ },
+ "flows": [
+  {
+   "id": "U",
+   "label": "Người dùng",
+   "color": "navy",
+   "note": "ai dùng phần nào của nền tảng"
+  },
+  {
+   "id": "C",
+   "label": "Console gọi API",
+   "color": "gray",
+   "note": "mỗi menu gọi backend của module qua nginx; nhãn = đường dẫn proxy"
+  },
+  {
+   "id": "Q",
+   "label": "Truy vấn",
+   "color": "orange",
+   "note": "người dùng, BI, ứng dụng đọc dữ liệu qua hanas-engine"
+  },
+  {
+   "id": "B",
+   "label": "Dữ liệu batch",
+   "color": "green",
+   "note": "nạp theo lịch, dbt, Spark"
+  },
+  {
+   "id": "K",
+   "label": "Streaming",
+   "color": "blue",
+   "note": "chạy liên tục, vài giây sau mỗi sự kiện"
+  },
+  {
+   "id": "P",
+   "label": "Điều phối",
+   "color": "teal",
+   "note": "Pipeline khởi chạy bước, không mang dữ liệu",
+   "dashed": true
+  },
+  {
+   "id": "M",
+   "label": "Metadata",
+   "color": "purple",
+   "note": "Catalog thu metadata, lineage, chất lượng",
+   "dashed": true
+  },
+  {
+   "id": "A",
+   "label": "Câu hỏi agent",
+   "color": "red",
+   "note": "mỗi câu hỏi gửi Kapas"
+  }
+ ],
+ "notes": [
+  "Số trên mũi tên là thứ tự trong từng luồng. U1 đến U3: mỗi vai trò dùng menu nào trong Hanas Console.",
+  "Hanas Console là giao diện duy nhất; luồng C: mỗi menu gọi API backend của module qua nginx của Console, nhãn là đường dẫn proxy. Module không cài thì nginx trả 503.",
+  "Mũi tên = dữ liệu đi từ A sang B, nhãn nói dữ liệu gì; lệnh không mang dữ liệu (P) trỏ từ nơi gọi tới nơi được gọi.",
+  "Nhãn góc trên = module trong helmfile. Hộp nét đứt: dịch vụ nền nhiều service cùng dùng (không vẽ mũi tên).",
+  "Vùng AI Agent: Kapas API chạy agent; mọi lời gọi tool đi qua Tool Guard rồi chạy bằng token của người hỏi."
+ ],
+ "zones": [
+  {
+   "id": "outL",
+   "label": "Bên ngoài",
+   "style": "dashed",
+   "wraps": [
+    "enduser",
+    "analyst",
+    "engineer",
+    "srcdb",
+    "srcapi",
+    "kafka"
+   ]
+  },
+  {
+   "id": "k8s",
+   "label": "Kubernetes · helmfile hanas-platform",
+   "note": "nhãn = module",
+   "wraps": [
+    "console",
+    "superset",
+    "ontology",
+    "pipe",
+    "engine",
+    "ing",
+    "stream",
+    "dbt",
+    "compute",
+    "runner",
+    "catapi",
+    "lake",
+    "polaris",
+    "support",
+    "agentz"
+   ]
+  },
+  {
+   "id": "support",
+   "style": "dashed",
+   "pad": 10,
+   "wraps": [
+    "kc",
+    "pg",
+    "redis",
+    "gw"
+   ]
+  },
+  {
+   "id": "agentz",
+   "label": "AI Agent · Kapas",
+   "note": "module agent · chart kapas-ops",
+   "style": "tinted",
+   "wraps": [
+    "kapi",
+    "rail",
+    "agents",
+    "guard",
+    "tools",
+    "kmem",
+    "kredis"
+   ]
+  },
+  {
+   "id": "outR",
+   "label": "Bên ngoài",
+   "style": "dashed",
+   "wraps": [
+    "llm",
+    "langfuse"
+   ]
+  }
+ ],
+ "nodes": [
+  {
+   "id": "enduser",
+   "at": [
+    20,
+    0
+   ],
+   "kind": "actor",
+   "title": "Người dùng cuối"
+  },
+  {
+   "id": "analyst",
+   "at": [
+    20,
+    70
+   ],
+   "kind": "actor",
+   "title": "Data analyst"
+  },
+  {
+   "id": "engineer",
+   "at": [
+    20,
+    140
+   ],
+   "kind": "actor",
+   "title": "Data engineer"
+  },
+  {
+   "id": "srcdb",
+   "at": [
+    0,
+    400
+   ],
+   "w": 170,
+   "tag": "nguồn",
+   "icon": "postgresql",
+   "title": "CSDL nghiệp vụ",
+   "subtitle": "PostgreSQL, MySQL, MSSQL, Oracle, MongoDB"
+  },
+  {
+   "id": "srcapi",
+   "at": [
+    0,
+    520
+   ],
+   "w": 170,
+   "tag": "nguồn",
+   "title": "REST API",
+   "subtitle": "SaaS, hệ thống nội bộ"
+  },
+  {
+   "id": "kafka",
+   "at": [
+    0,
+    620
+   ],
+   "w": 170,
+   "tag": "nguồn",
+   "kind": "stream",
+   "icon": "apache-kafka",
+   "title": "Kafka",
+   "subtitle": "sự kiện JSON, T24 XML"
+  },
+  {
+   "id": "console",
+   "at": [
+    260,
+    20
+   ],
+   "w": 1580,
+   "tag": "core",
+   "icon": "react",
+   "title": "Hanas Console",
+   "subtitle": "giao diện web duy nhất của nền tảng; mỗi menu gọi backend của module qua nginx, module không cài thì menu ẩn",
+   "h": 150,
+   "pills": [
+    "Home",
+    "Kết nối",
+    "SQL Studio",
+    "Ingestion Flows",
+    "Data Pipeline",
+    "dbt Studio",
+    "Compute Engine",
+    "Data Governance",
+    "Ontology",
+    "Analytics (Superset nhúng)",
+    "AI chat (Kapas)",
+    "Engine · Settings"
+   ]
+  },
+  {
+   "id": "superset",
+   "at": [
+    520,
+    250
+   ],
+   "w": 220,
+   "tag": "analytics",
+   "icon": "apache-superset",
+   "title": "Apache Superset",
+   "subtitle": "dataset, chart, dashboard; nhúng trong Console",
+   "h": 84
+  },
+  {
+   "id": "ontology",
+   "at": [
+    1500,
+    250
+   ],
+   "w": 220,
+   "tag": "ontology",
+   "icon": "fastapi",
+   "title": "ontology-api",
+   "subtitle": "object type, link, metric gắn dataset",
+   "h": 84
+  },
+  {
+   "id": "pipe",
+   "at": [
+    260,
+    250
+   ],
+   "w": 220,
+   "tag": "pipeline",
+   "icon": "Pipeline",
+   "title": "Pipeline engine",
+   "subtitle": "orchestration-service (Temporal) hoặc engine trong dbt-runner",
+   "iconSvg": "<g fill=\"none\" stroke=\"#0f766e\" stroke-width=\"2\" stroke-linejoin=\"round\"><rect x=\"2\" y=\"3\" width=\"6\" height=\"6\" rx=\"1.5\"/><rect x=\"16\" y=\"3\" width=\"6\" height=\"6\" rx=\"1.5\"/><rect x=\"9\" y=\"15\" width=\"6\" height=\"6\" rx=\"1.5\"/><path d=\"M8 6h8M5 9v3h7v3M19 9v3h-7\"/></g>",
+   "h": 84
+  },
+  {
+   "id": "engine",
+   "at": [
+    800,
+    240
+   ],
+   "w": 340,
+   "tag": "core",
+   "badge": "LÕI",
+   "icon": "hanas-engine",
+   "title": "hanas-engine",
+   "subtitle": "query engine: truy vấn liên nguồn, kiểm quyền theo từng người",
+   "pills": [
+    "REST",
+    "JDBC",
+    "ODBC",
+    "Arrow Flight"
+   ],
+   "iconSvg": "<g fill=\"none\" stroke=\"#2563eb\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><ellipse cx=\"10\" cy=\"5\" rx=\"7\" ry=\"3\"/><path d=\"M3 5v10c0 1.66 3.13 3 7 3\"/><path d=\"M17 5v4\"/><path d=\"M3 10c0 1.66 3.13 3 7 3\"/><circle cx=\"17.5\" cy=\"15.5\" r=\"3.8\"/><path d=\"M20.3 18.3l2.7 2.7\"/></g>"
+  },
+  {
+   "id": "ing",
+   "at": [
+    260,
+    460
+   ],
+   "w": 200,
+   "tag": "ingestion",
+   "icon": "spring",
+   "title": "ingestion-service",
+   "subtitle": "OLake, dlt, Debezium, T24; batch và stream",
+   "h": 84
+  },
+  {
+   "id": "stream",
+   "at": [
+    530,
+    460
+   ],
+   "w": 200,
+   "tag": "compute",
+   "icon": "apache-spark",
+   "title": "Spark streaming jobs",
+   "subtitle": "Kafka, CDC, file; chạy liên tục",
+   "h": 84
+  },
+  {
+   "id": "dbt",
+   "at": [
+    800,
+    460
+   ],
+   "w": 200,
+   "tag": "dbt",
+   "icon": "dbt",
+   "title": "dbt-runner",
+   "subtitle": "chạy dbt: model, test, Git, lịch",
+   "h": 84
+  },
+  {
+   "id": "compute",
+   "at": [
+    1070,
+    460
+   ],
+   "w": 200,
+   "tag": "compute",
+   "icon": "apache-spark",
+   "title": "hanas-compute",
+   "subtitle": "Spark Operator tạo SparkApplication",
+   "h": 84
+  },
+  {
+   "id": "runner",
+   "at": [
+    1350,
+    460
+   ],
+   "w": 210,
+   "tag": "governance",
+   "icon": "python",
+   "title": "hanas-catalog ingest-runner",
+   "subtitle": "thu metadata theo lịch 30 giây",
+   "h": 84
+  },
+  {
+   "id": "catapi",
+   "at": [
+    1630,
+    460
+   ],
+   "w": 210,
+   "tag": "governance",
+   "icon": "fastapi",
+   "title": "hanas-catalog API",
+   "subtitle": "tìm dataset, lineage bảng và cột, Quality",
+   "h": 84
+  },
+  {
+   "id": "lake",
+   "at": [
+    260,
+    680
+   ],
+   "w": 1030,
+   "tag": "core",
+   "icon": "minio",
+   "title": "MinIO (S3) + Apache Iceberg",
+   "subtitle": "lakehouse: bảng Iceberg, data file Parquet, snapshot đọc lại phiên bản cũ",
+   "pills": [
+    "bảng bronze",
+    "bảng đã chuẩn hóa",
+    "checkpoint streaming",
+    "Parquet"
+   ]
+  },
+  {
+   "id": "polaris",
+   "at": [
+    1350,
+    680
+   ],
+   "w": 210,
+   "tag": "core",
+   "icon": "Polaris",
+   "title": "Polaris",
+   "subtitle": "Iceberg REST catalog"
+  },
+  {
+   "id": "kc",
+   "at": [
+    260,
+    850
+   ],
+   "w": 230,
+   "tag": "core",
+   "icon": "keycloak",
+   "title": "Keycloak",
+   "subtitle": "SSO, role cho mọi module",
+   "dashed": true
+  },
+  {
+   "id": "pg",
+   "at": [
+    520,
+    850
+   ],
+   "w": 230,
+   "tag": "mỗi module",
+   "icon": "postgresql",
+   "title": "PostgreSQL",
+   "subtitle": "trạng thái riêng của từng service",
+   "dashed": true
+  },
+  {
+   "id": "redis",
+   "at": [
+    780,
+    850
+   ],
+   "w": 230,
+   "tag": "dbt · agent",
+   "icon": "redis",
+   "title": "Redis",
+   "subtitle": "hàng đợi Pipeline, SSE, khóa lịch",
+   "dashed": true
+  },
+  {
+   "id": "gw",
+   "at": [
+    1040,
+    850
+   ],
+   "w": 230,
+   "tag": "core",
+   "icon": "nginx",
+   "title": "nginx · APISIX",
+   "subtitle": "proxy theo module, host public",
+   "dashed": true
+  },
+  {
+   "id": "llm",
+   "at": [
+    2760,
+    160
+   ],
+   "w": 180,
+   "tag": "bên ngoài",
+   "icon": "vllm",
+   "title": "LLM endpoint",
+   "subtitle": "OpenAI-compatible: vLLM hoặc nhà cung cấp"
+  },
+  {
+   "id": "kapi",
+   "at": [
+    2010,
+    20
+   ],
+   "w": 280,
+   "h": 84,
+   "tag": "agent",
+   "icon": "python",
+   "title": "Kapas API",
+   "subtitle": "nhận câu hỏi từ Console, chạy agent, trả lời từng đoạn qua SSE"
+  },
+  {
+   "id": "rail",
+   "at": [
+    2370,
+    20
+   ],
+   "w": 240,
+   "h": 84,
+   "tag": "agent",
+   "icon": "Guardrails",
+   "iconSvg": "<g fill=\"none\" stroke=\"#b91c1c\" stroke-width=\"2\" stroke-linejoin=\"round\"><path d=\"M12 2l8 3v6c0 5-3.4 9.3-8 11-4.6-1.7-8-6-8-11V5z\"/><path d=\"M8.5 12l2.5 2.5 4.5-5\"/></g>",
+   "title": "Guardrails",
+   "subtitle": "che dữ liệu cá nhân, tự kiểm câu trả lời (NeMo)"
+  },
+  {
+   "id": "agents",
+   "at": [
+    2010,
+    160
+   ],
+   "w": 600,
+   "tag": "agent",
+   "icon": "Agents",
+   "iconSvg": "<g fill=\"none\" stroke=\"#7c3aed\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><rect x=\"4\" y=\"8\" width=\"16\" height=\"12\" rx=\"3\"/><path d=\"M12 8V4M9 13h.01M15 13h.01M9 17h6M2 13v3M22 13v3\"/><circle cx=\"12\" cy=\"3\" r=\"1\"/></g>",
+   "title": "Agents",
+   "subtitle": "mỗi agent là một template và PROFILE; Console chọn agent theo màn hình đang mở",
+   "pills": [
+    "Hanas Analyst",
+    "Catalog Steward",
+    "Ontology Assistant",
+    "Hanas Data Scientist",
+    "Dashboard Copilot",
+    "Analytics Studio Copilot",
+    "SQL Copilot",
+    "Project Copilot"
+   ]
+  },
+  {
+   "id": "guard",
+   "at": [
+    2010,
+    330
+   ],
+   "w": 600,
+   "kind": "check",
+   "title": "Tool Guard: lời gọi tool cần duyệt?",
+   "tag": "policy: OFF · AUTO · SMART · STRICT"
+  },
+  {
+   "id": "tools",
+   "at": [
+    2010,
+    410
+   ],
+   "w": 600,
+   "tag": "agent",
+   "icon": "Tools",
+   "iconSvg": "<g fill=\"none\" stroke=\"#0369a1\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z\"/></g>",
+   "title": "Công cụ của agent",
+   "subtitle": "chạy bằng token của người hỏi; chỉ SELECT trên hanas-engine",
+   "pills": [
+    "safe_query",
+    "inspect_schema",
+    "browse_catalog",
+    "ontology_query",
+    "run_metric",
+    "dbt-runner",
+    "Superset worker",
+    "knowledge_search",
+    "ui_read_screen"
+   ]
+  },
+  {
+   "id": "kmem",
+   "at": [
+    2010,
+    580
+   ],
+   "w": 290,
+   "h": 70,
+   "tag": "agent",
+   "icon": "postgresql",
+   "title": "PostgreSQL + pgvector",
+   "subtitle": "bộ nhớ, lịch sử chat, trích dẫn",
+   "dashed": true
+  },
+  {
+   "id": "kredis",
+   "at": [
+    2320,
+    580
+   ],
+   "w": 290,
+   "h": 70,
+   "tag": "agent",
+   "icon": "redis",
+   "title": "Redis",
+   "subtitle": "SSE qua nhiều replica, khóa lượt chạy",
+   "dashed": true
+  },
+  {
+   "id": "langfuse",
+   "at": [
+    2760,
+    330
+   ],
+   "w": 180,
+   "tag": "tùy chọn",
+   "icon": "Langfuse",
+   "title": "Langfuse",
+   "subtitle": "trace từng lượt agent"
+  }
+ ],
+ "edges": [
+  {
+   "from": "enduser",
+   "to": "console",
+   "flow": "U",
+   "n": 1,
+   "label": "AI chat, dashboard",
+   "fromSide": "right",
+   "toSide": "left",
+   "toAt": 0.12,
+   "labelWidth": 110,
+   "badgeAt": 0.6
+  },
+  {
+   "from": "analyst",
+   "to": "console",
+   "flow": "U",
+   "n": 2,
+   "label": "SQL Studio, dbt, chat",
+   "fromSide": "right",
+   "toSide": "left",
+   "toAt": 0.5,
+   "labelWidth": 110,
+   "badgeAt": 0.6
+  },
+  {
+   "from": "engineer",
+   "to": "console",
+   "flow": "U",
+   "n": 3,
+   "label": "Ingestion, Pipeline, Ontology, chat",
+   "fromSide": "right",
+   "toSide": "left",
+   "toAt": 0.88,
+   "labelSide": "below",
+   "labelWidth": 110,
+   "badgeAt": 0.6
+  },
+  {
+   "from": "console",
+   "to": "engine",
+   "flow": "Q",
+   "n": 1,
+   "label": "SQL theo phiên người dùng",
+   "fromSide": "bottom",
+   "toSide": "top",
+   "toAt": 0.2,
+   "labelSide": "right"
+  },
+  {
+   "from": "lake",
+   "to": "engine",
+   "flow": "Q",
+   "n": 2,
+   "label": "bảng Iceberg",
+   "fromSide": "right",
+   "fromAt": 0.3,
+   "toSide": "right",
+   "toAt": 0.75,
+   "via": [
+    [
+     1315,
+     710
+    ],
+    [
+     1315,
+     315
+    ]
+   ],
+   "badgeAt": 0.75,
+   "labelSide": "left"
+  },
+  {
+   "from": "superset",
+   "to": "engine",
+   "flow": "Q",
+   "n": 3,
+   "label": "SQL, quyền từng người",
+   "fromSide": "right",
+   "toSide": "left"
+  },
+  {
+   "from": "ontology",
+   "to": "engine",
+   "flow": "Q",
+   "n": 4,
+   "label": "truy vấn dataset",
+   "fromSide": "left",
+   "toSide": "right",
+   "toAt": 0.4
+  },
+  {
+   "from": "srcdb",
+   "to": "ing",
+   "flow": "B",
+   "n": 1,
+   "label": "bảng, CDC",
+   "fromSide": "right",
+   "toSide": "left",
+   "toAt": 0.25
+  },
+  {
+   "from": "srcapi",
+   "to": "ing",
+   "flow": "B",
+   "n": 2,
+   "label": "JSON",
+   "fromSide": "right",
+   "toSide": "left",
+   "toAt": 0.55
+  },
+  {
+   "from": "ing",
+   "to": "lake",
+   "flow": "B",
+   "n": 3,
+   "label": "bảng bronze",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "from": "dbt",
+   "to": "engine",
+   "flow": "B",
+   "n": 4,
+   "label": "chạy model SQL",
+   "fromSide": "top",
+   "fromAt": 0.6,
+   "toSide": "bottom",
+   "toAt": 0.35294117647058826
+  },
+  {
+   "from": "compute",
+   "to": "lake",
+   "flow": "B",
+   "n": 5,
+   "label": "đọc, ghi bảng",
+   "both": true,
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "from": "kafka",
+   "to": "ing",
+   "flow": "K",
+   "n": 1,
+   "label": "CDC, sự kiện",
+   "fromSide": "right",
+   "fromAt": 0.3,
+   "toSide": "left",
+   "toAt": 0.85
+  },
+  {
+   "from": "kafka",
+   "to": "stream",
+   "flow": "K",
+   "n": 2,
+   "label": "topic",
+   "fromSide": "right",
+   "fromAt": 0.7,
+   "toSide": "bottom",
+   "toAt": 0.25
+  },
+  {
+   "from": "stream",
+   "to": "lake",
+   "flow": "K",
+   "n": 3,
+   "label": "ghi liên tục",
+   "fromSide": "bottom",
+   "fromAt": 0.75,
+   "toSide": "top"
+  },
+  {
+   "from": "pipe",
+   "to": "ing",
+   "flow": "P",
+   "n": 1,
+   "label": "Ingestion Sync",
+   "fromSide": "bottom",
+   "fromAt": 0.3,
+   "toSide": "top",
+   "toAt": 0.36
+  },
+  {
+   "from": "pipe",
+   "to": "dbt",
+   "flow": "P",
+   "n": 2,
+   "label": "bước dbt",
+   "fromSide": "bottom",
+   "fromAt": 0.875,
+   "toSide": "top",
+   "toAt": 0.35,
+   "via": [
+    [
+     470,
+     395
+    ],
+    [
+     870,
+     395
+    ]
+   ]
+  },
+  {
+   "from": "pipe",
+   "to": "compute",
+   "flow": "P",
+   "n": 3,
+   "label": "bước Spark",
+   "fromSide": "bottom",
+   "fromAt": 0.9583333333333334,
+   "toSide": "top",
+   "toAt": 0.15,
+   "via": [
+    [
+     490,
+     420
+    ],
+    [
+     1100,
+     420
+    ]
+   ]
+  },
+  {
+   "from": "engine",
+   "to": "runner",
+   "flow": "M",
+   "n": 1,
+   "label": "metadata, view SQL",
+   "fromSide": "bottom",
+   "fromAt": 0.9411764705882353,
+   "toSide": "top",
+   "toAt": 0.5,
+   "via": [
+    [
+     1120,
+     395
+    ],
+    [
+     1455,
+     395
+    ]
+   ]
+  },
+  {
+   "from": "runner",
+   "to": "catapi",
+   "flow": "M",
+   "n": 2,
+   "label": "metadata đã ghi"
+  },
+  {
+   "from": "console",
+   "to": "kapi",
+   "flow": "A",
+   "n": 1,
+   "label": "câu hỏi + token, ngữ cảnh màn hình (/api/kapas)",
+   "fromSide": "right",
+   "toSide": "left"
+  },
+  {
+   "from": "kapi",
+   "to": "agents",
+   "flow": "A",
+   "n": 2,
+   "label": "chọn agent",
+   "fromSide": "bottom",
+   "toSide": "top",
+   "fromAt": 0.5,
+   "toAt": 0.25
+  },
+  {
+   "from": "agents",
+   "to": "llm",
+   "flow": "A",
+   "n": 3,
+   "label": "prompt, danh sách tool",
+   "both": true,
+   "fromSide": "right",
+   "toSide": "left"
+  },
+  {
+   "from": "agents",
+   "to": "guard",
+   "flow": "A",
+   "n": 4,
+   "label": "lời gọi tool",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "from": "guard",
+   "to": "tools",
+   "flow": "A",
+   "n": 5,
+   "label": "duyệt hoặc mức AUTO",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "from": "tools",
+   "to": "engine",
+   "flow": "A",
+   "n": 6,
+   "label": "SELECT, token người hỏi",
+   "fromSide": "left",
+   "fromAt": 0.4,
+   "toSide": "top",
+   "toAt": 0.88,
+   "via": [
+    [
+     1955,
+     458
+    ],
+    [
+     1955,
+     205
+    ],
+    [
+     1099,
+     205
+    ]
+   ],
+   "badgeAt": 0.6
+  },
+  {
+   "from": "tools",
+   "to": "ontology",
+   "flow": "A",
+   "n": 7,
+   "label": "truy vấn metric",
+   "fromSide": "left",
+   "fromAt": 0.75,
+   "toSide": "right",
+   "toAt": 0.5,
+   "via": [
+    [
+     1975,
+     499
+    ],
+    [
+     1975,
+     292
+    ]
+   ]
+  },
+  {
+   "from": "kapi",
+   "to": "rail",
+   "flow": "A",
+   "n": 8,
+   "label": "kiểm câu trả lời"
+  },
+  {
+   "from": "console",
+   "to": "superset",
+   "label": "nhúng dashboard (iframe)",
+   "fromSide": "bottom",
+   "toSide": "top"
+  },
+  {
+   "from": "console",
+   "to": "pipe",
+   "flow": "C",
+   "n": 1,
+   "label": "/orchestrator/api",
+   "fromSide": "bottom",
+   "toSide": "top",
+   "fromAt": 0.06962025316455696,
+   "toAt": 0.5
+  },
+  {
+   "from": "console",
+   "to": "ing",
+   "flow": "C",
+   "n": 2,
+   "label": "/ingest-api",
+   "fromSide": "bottom",
+   "fromAt": 0.1518987341772152,
+   "toSide": "top",
+   "toAt": 0.85,
+   "via": [
+    [
+     500,
+     440
+    ],
+    [
+     430,
+     440
+    ]
+   ],
+   "badgeAt": 0.58,
+   "labelSide": "left"
+  },
+  {
+   "from": "console",
+   "to": "dbt",
+   "flow": "C",
+   "n": 3,
+   "label": "/dbt-runner",
+   "fromSide": "bottom",
+   "fromAt": 0.3227848101265823,
+   "toSide": "top",
+   "toAt": 0.15,
+   "via": [
+    [
+     770,
+     440
+    ],
+    [
+     830,
+     440
+    ]
+   ],
+   "badgeAt": 0.58,
+   "labelSide": "right"
+  },
+  {
+   "from": "console",
+   "to": "compute",
+   "flow": "C",
+   "n": 4,
+   "label": "/compute-api",
+   "fromSide": "bottom",
+   "fromAt": 0.5822784810126582,
+   "toSide": "top",
+   "toAt": 0.55,
+   "badgeAt": 0.35,
+   "labelSide": "right"
+  },
+  {
+   "from": "console",
+   "to": "ontology",
+   "flow": "C",
+   "n": 5,
+   "label": "/ontology-api",
+   "fromSide": "bottom",
+   "fromAt": 0.8544303797468354,
+   "toSide": "top",
+   "toAt": 0.5
+  },
+  {
+   "from": "console",
+   "to": "catapi",
+   "flow": "C",
+   "n": 6,
+   "label": "/catalog-api",
+   "fromSide": "bottom",
+   "fromAt": 0.9620253164556962,
+   "toSide": "top",
+   "toAt": 0.7142857142857143
+  }
+ ]
+}

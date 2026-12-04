@@ -5,6 +5,8 @@ sidebar_position: 2
 description: Các lớp của Hanas Data Platform, thành phần thật của từng mô-đun, luồng dữ liệu end-to-end và luồng danh tính khi truy vấn chạy dưới danh nghĩa người dùng.
 ---
 
+import Diagram from '@site/src/components/Diagram';
+
 Hanas Data Platform kết hợp truy vấn SQL, lưu trữ lakehouse và các mô-đun xử lý, quản trị, ngữ nghĩa và phân tích. Trang này mô tả trách nhiệm của từng thành phần và danh tính mà các dịch vụ dùng khi đọc dữ liệu.
 
 ## Các lớp của nền tảng
@@ -18,25 +20,7 @@ Hanas Data Platform kết hợp truy vấn SQL, lưu trữ lakehouse và các m�
 | Quản trị và ngữ nghĩa | Hanas Catalog, Ontology API | Thu thập metadata, quản lý lineage và ánh xạ mô hình nghiệp vụ vào dữ liệu. |
 | Phân tích và AI | Apache Superset, Kapas | Xây dựng dashboard BI và hỏi đáp với các công cụ đã được cấp. |
 
-```mermaid
-flowchart LR
-    U["Người dùng"] --> C["Hanas Console"]
-    K["Keycloak"] --> C
-    C --> Q["query engine"]
-    C -.-> I["Ingestion"]
-    C -.-> P["Pipeline"]
-    C -.-> D["dbt runner"]
-    C -.-> S["hanas-compute"]
-    Q --> R["Iceberg catalog"]
-    Q --> O["Object storage"]
-    I --> R
-    I --> O
-    D --> Q
-    S --> W["Spark Operator"]
-    W --> J["Spark driver và executor"]
-    J --> R
-    J --> O
-```
+<Diagram name="01-tong-quan" alt="Kiến trúc tổng thể Hanas Data Platform" />
 
 ## Phần lõi
 
