@@ -53,7 +53,7 @@ wrap.addEventListener('pointerup',()=>{drag=null;wrap.classList.remove('drag')})
 const reset=()=>{vb=[...orig];setVB()};document.getElementById('zreset').onclick=reset;
 const tl=document.getElementById('tlight'),td=document.getElementById('tdark');
 const applyTheme=(d,save)=>{document.documentElement.classList.toggle('dark',d);tl.classList.toggle('on',!d);td.classList.toggle('on',d);if(save)try{localStorage.setItem('hanas-theme-v2',d?'dark':'light')}catch(_){}};
-let saved=null;try{saved=new URLSearchParams(location.search).get('theme')||localStorage.getItem('hanas-theme-v2')}catch(_){};applyTheme(saved==='dark',false);
+let saved=null;try{saved=new URLSearchParams(location.search).get('theme')||localStorage.getItem('hanas-theme-v2')}catch(_){};const embedded=window.self!==window.top;applyTheme(saved?saved==='dark':embedded&&matchMedia('(prefers-color-scheme: dark)').matches,false);
 tl.onclick=()=>applyTheme(false,true);td.onclick=()=>applyTheme(true,true);
 const ab=document.getElementById('anim');const setAnim=on=>{svg.classList.toggle('flowing',on);ab.classList.toggle('on',on);ab.textContent=on?'Tắt chuyển động':'Bật chuyển động'};
 setAnim(!matchMedia('(prefers-reduced-motion: reduce)').matches);ab.onclick=()=>setAnim(!svg.classList.contains('flowing'));
