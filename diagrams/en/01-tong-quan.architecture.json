@@ -41,7 +41,7 @@
           "store-parquet",
           "store-object"
         ],
-        "note": "Every consumption tool goes through the query engine, so permissions hold."
+        "note": "Every consumption tool goes through Federated Query, so permissions hold."
       },
       {
         "id": "govern",
@@ -149,7 +149,7 @@
     {
       "id": "query",
       "type": "backend",
-      "label": "Query engine",
+      "label": "Federated Query",
       "sublabel": "federated queries",
       "pos": [
         840,
@@ -512,7 +512,7 @@
     },
     {
       "dot": "emerald",
-      "title": "Query engine at the core",
+      "title": "Federated Query at the core",
       "items": [
         "Federated queries without copying data",
         "SQL Studio, Superset and Kapas share one entry point",

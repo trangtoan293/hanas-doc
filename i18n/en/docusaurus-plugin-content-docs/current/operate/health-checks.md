@@ -26,7 +26,7 @@ The script needs permission to create, delete, and attach temporary pods in the 
 |---|---|---|
 | 0. Releases and workloads | Release deployed; Deployments and StatefulSets fully Ready; Jobs complete. | A cleaned-up Job counts as done, indistinguishable from one deleted after failure. |
 | 1. Internal URLs | Calls each Service URL in the manifest from the calling namespace. Passes on any HTTP response. | `401`, `403`, `404`, `500` still count as responses. Does not check PostgreSQL or Redis TCP. |
-| 2. Authentication and data | Public issuer matches; client secrets match Keycloak; query engine returns `OK`; pods reach public Keycloak through the gateway; the objects exist in the configured MinIO path; the Superset PAT Secret has data. | Does not prove token exchange works; the PAT is only checked for presence. |
+| 2. Authentication and data | Public issuer matches; client secrets match Keycloak; Federated Query returns `OK`; pods reach public Keycloak through the gateway; the objects exist in the configured MinIO path; the Superset PAT Secret has data. | Does not prove token exchange works; the PAT is only checked for presence. |
 | 2b. Compute, when enabled | SparkApplication CRD exists; every `compute-runner` Role permission works; the ServiceAccount is not cluster-admin; the Compute container reaches the API server; the runner container cannot read the token. | Needs `kubectl auth can-i --as`, so run it from a machine with that right. |
 | 3. Public | Checks public hosts, issuer, and Ontology readiness. | The script still checks Ontology and can check the catalog hostname when disabled. Compare the deployment configuration if this layer fails. |
 
@@ -88,7 +88,7 @@ Sample alert rules for Compute and Ingestion are in the product's technical docu
 
 :::note Condition
 
-Query engine and Spark Operator metrics are disabled in values. Enable the query engine chart's `metrics.enabled` and Spark Operator's `prometheus.metrics.enable` if you want to collect them.
+Federated Query and Spark Operator metrics are disabled in values. Enable Federated Query chart's `metrics.enabled` and Spark Operator's `prometheus.metrics.enable` if you want to collect them.
 
 :::
 
@@ -100,7 +100,7 @@ Query engine and Spark Operator metrics are disabled in values. Enable the query
 | PVC usage | StorageClass metrics or `kubectl get pvc -A` |
 | PostgreSQL connections and locks | Database monitoring tools |
 | Failed runs and durations | Console history screens, or logs filtered by `event` |
-| Object storage errors | Query engine, MinIO, and catalog logs |
+| Object storage errors | Federated Query, MinIO, and catalog logs |
 | PAT expiry | Track expiry for Superset and service PATs |
 | Authentication and exchange errors | Keycloak and application logs |
 | Latest dump | dbt runner backup PVC, CronJob in the dbt namespace |

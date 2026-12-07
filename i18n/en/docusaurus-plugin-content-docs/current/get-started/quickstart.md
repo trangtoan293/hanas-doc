@@ -33,7 +33,7 @@ The source, workspace, and table names in the example are illustrative; replace 
 4. Select **Save** to create the source.
 5. Open the source and note the full paths of the three sample tables, including the schema if present.
 
-On save, the query engine tests the connection; if it cannot connect, the source is not created and the reason appears in the form. The list of source types depends on the deployed query engine. See [Direct-query data sources](../connect/data-sources.md).
+On save, Federated Query tests the connection; if it cannot connect, the source is not created and the reason appears in the form. The list of source types depends on the deployed Federated Query. See [Direct-query data sources](../connect/data-sources.md).
 
 ### 3. Query in SQL Studio
 

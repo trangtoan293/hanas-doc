@@ -2,7 +2,7 @@
 title: Quản lý người dùng, group và role
 sidebar_label: Quản lý người dùng
 sidebar_position: 7
-description: Tạo và quản lý người dùng, group, role trong Settings của Hanas Console, đồng bộ qua Keycloak sang query engine và các ứng dụng.
+description: Tạo và quản lý người dùng, group, role trong Settings của Hanas Console, đồng bộ qua Keycloak sang Federated Query và các ứng dụng.
 ---
 
 Trong Hanas Data Platform, quản trị viên dùng **Settings** > **User Administration** của Hanas Console để quản lý người dùng và role. Quản lý group trong Keycloak.
@@ -13,13 +13,13 @@ Trong Hanas Data Platform, quản trị viên dùng **Settings** > **User Admini
 flowchart LR
   A["Settings trong Hanas Console"] --> B["User API"]
   B --> C["Keycloak: user, group, role"]
-  B --> D["Query engine: user và role"]
+  B --> D["Federated Query: user và role"]
   C --> E["Token: role và claim groups"]
   E --> F["dbt, Ontology, Ingestion, Hanas Catalog, Superset"]
 ```
 
 - Keycloak là nguồn danh tính. Người dùng, group và role được tạo ở đó.
-- Query engine nhận bản đồng bộ của người dùng và role để áp quyền trên dữ liệu.
+- Federated Query nhận bản đồng bộ của người dùng và role để áp quyền trên dữ liệu.
 - Mỗi ứng dụng khác đọc role và group từ token của người dùng và tự quyết định quyền. Xem bảng role trong [Xác thực và SSO](identity.md).
 
 ## Bố cục Settings
@@ -40,7 +40,7 @@ Nhóm **System** > **Preferences** có các công tắc toàn cục: **AI Featur
 ## Điều kiện cần
 
 - Tài khoản có quyền quản trị (role `admin`) và role `realm-management` với quyền quản lý user để thao tác trên Keycloak.
-- Hanas Console, User API, Keycloak và query engine đang hoạt động.
+- Hanas Console, User API, Keycloak và Federated Query đang hoạt động.
 - Với mô-đun tương ứng: role `ontology-admin`, `ingest-admin` hoặc quyền quản trị của Hanas Catalog.
 
 Nếu token thiếu role `realm-management`, giao diện hiện cảnh báo và thao tác tạo, sửa, xoá user sẽ bị Keycloak trả `403`.
@@ -52,19 +52,19 @@ Nếu token thiếu role `realm-management`, giao diện hiện cảnh báo và 
 1. Mở **Settings** > **User Administration**, chọn tab **Users**.
 2. Chọn **New User**, nhập tên đăng nhập, email, họ tên và mật khẩu ban đầu.
 3. Chọn role từ các nhóm quyền ứng dụng hiện trong biểu mẫu.
-4. Chọn **Create User**. User API tạo người dùng trong Keycloak rồi cấp danh tính query engine. Nếu bước sau lỗi, API thử hoàn tác tài khoản vừa tạo trong Keycloak.
+4. Chọn **Create User**. User API tạo người dùng trong Keycloak rồi cấp danh tính Federated Query. Nếu bước sau lỗi, API thử hoàn tác tài khoản vừa tạo trong Keycloak.
 
 Tên đăng nhập phải trùng chính xác claim mà SSO dùng (`preferred_username`), nếu không lần đăng nhập đầu tiên sẽ không khớp với user đã tạo. Tên không được chứa chữ hoa.
 
 ### Tạo role và group
 
 1. Trong **Settings** > **User Administration**, mở tab **Roles**.
-2. Chọn **New Role**, đặt tên, chọn phạm vi (Keycloak hoặc query engine) và mô tả.
+2. Chọn **New Role**, đặt tên, chọn phạm vi (Keycloak hoặc Federated Query) và mô tả.
 3. Gán người dùng vào role bằng nút **Assign**, hoặc mở **Permissions** để cấp quyền trên object dữ liệu.
 
 Group được tạo trực tiếp trong Keycloak. Group xuất hiện trong claim `groups` của token dưới dạng đường dẫn đầy đủ. Ingestion dùng claim này khi bạn chia sẻ luồng nạp cho một group.
 
-Tab **Roles** còn có chức năng đồng bộ thành viên role từ Keycloak sang query engine: chọn **Sync all**, xem trước thay đổi, rồi áp dụng. Chỉ tính assignment trực tiếp; người hưởng quyền qua group hoặc composite role không được tính.
+Tab **Roles** còn có chức năng đồng bộ thành viên role từ Keycloak sang Federated Query: chọn **Sync all**, xem trước thay đổi, rồi áp dụng. Chỉ tính assignment trực tiếp; người hưởng quyền qua group hoặc composite role không được tính.
 
 ### Gán quyền ứng dụng
 
@@ -79,7 +79,7 @@ Việc đồng bộ role không tự cấp mọi quyền dữ liệu. Ba loại 
 | Loại quyền | Nơi quản lý |
 |---|---|
 | Quyền dùng ứng dụng | Role trong Keycloak. |
-| Quyền trên object dữ liệu (source, workspace, folder, view, bảng) | Grant trong query engine; xem [Phân quyền dữ liệu](../govern/access-control.md). |
+| Quyền trên object dữ liệu (source, workspace, folder, view, bảng) | Grant trong Federated Query; xem [Phân quyền dữ liệu](../govern/access-control.md). |
 | Quyền Superset và storage | Role của Superset và credential storage tương ứng. |
 
 **Permissions** hiển thị quyền trực tiếp và quyền theo role. Khi danh sách quyền trực tiếp chạm giới hạn 100 dòng, chọn **View all** để dùng truy vấn SQL.
@@ -105,7 +105,7 @@ Một số thay đổi có thể không có hiệu lực ngay cho token đã c�
 - Người dùng đăng nhập được nhưng ứng dụng báo `403`: kiểm tra role tương ứng đã gán chưa, rồi đăng nhập lại.
 - Không tạo được user, Keycloak trả `403`: token thiếu role `realm-management` (`manage-users`, `view-users`).
 - Người dùng không thấy luồng nạp được chia sẻ cho group: kiểm tra mapper `groups` và việc gán group.
-- Người dùng chưa có trong query engine: kiểm tra tài khoản Keycloak và trạng thái cấp danh tính trong User API. Nếu tạo người dùng lỗi, kiểm tra cả hai hệ thống trước khi tạo lại.
+- Người dùng chưa có trong Federated Query: kiểm tra tài khoản Keycloak và trạng thái cấp danh tính trong User API. Nếu tạo người dùng lỗi, kiểm tra cả hai hệ thống trước khi tạo lại.
 
 Xem thêm [Xử lý sự cố](troubleshooting.md).
 

@@ -21,9 +21,9 @@ Application Services use ClusterIP in the base configuration. Headless Services 
 |---|---|---|---|
 | Hanas Console | `dataplatform` | `console-ui` | `80` for web and reverse proxy traffic, forwarded to container port `8080`. |
 | User API | `dataplatform` | `console-user-api` | `8081` for the users and permissions API. |
-| query engine | `dataplatform` | Main Service | `9047` for HTTP and REST API, `31010` for JDBC and ODBC, `32010` for Arrow Flight. |
-| query engine | `dataplatform` | Headless Service | `9047`, `31010`, `32010`, `45678`, `45679`, `44349`, `50000` for stable DNS and internal connections. |
-| ZooKeeper | `dataplatform` | Query engine ZooKeeper Service | `2181` for internal clients. The ZooKeeper headless Service uses `2888` and `3888` for synchronization and leader election. |
+| Federated Query | `dataplatform` | Main Service | `9047` for HTTP and REST API, `31010` for JDBC and ODBC, `32010` for Arrow Flight. |
+| Federated Query | `dataplatform` | Headless Service | `9047`, `31010`, `32010`, `45678`, `45679`, `44349`, `50000` for stable DNS and internal connections. |
+| ZooKeeper | `dataplatform` | Federated Query ZooKeeper Service | `2181` for internal clients. The ZooKeeper headless Service uses `2888` and `3888` for synchronization and leader election. |
 | Keycloak | `keycloak-dp` | `keycloak` | `80` for OIDC and the Admin API, forwarded to container port `8080`. |
 | MinIO | `hanas-minio` | `hanas-minio` | `9000` for the S3 API. The MinIO administration UI is disabled by default. |
 | Iceberg catalog | See the command below | Main Service | `8181` for the REST catalog under `/api/catalog`, `8182` for management endpoints. |
@@ -56,7 +56,7 @@ Optional Services are present when the corresponding module or infrastructure sw
 The commands below use default names. Run the second command when the deployment includes the Iceberg catalog.
 
 ```bash
-kubectl -n dataplatform get svc dremio-26 dremio-26-headless dremio-26-zookeeper
+kubectl -n dataplatform get svc federated-query federated-query-headless federated-query-zookeeper
 kubectl -n hanas-polaris get svc
 ```
 
@@ -66,17 +66,17 @@ To expose the Iceberg catalog administration UI through APISIX, enable the catal
 
 :::
 
-## Query engine ports
+## Federated Query ports
 
 | Port | Protocol | Purpose |
 |---:|---|---|
-| 9047 | HTTP | Web and [REST API](../develop/query-engine-api.md). |
+| 9047 | HTTP | Web and [REST API](../develop/federated-query-api.md). |
 | 31010 | JDBC, ODBC | Connection endpoint for [SQL clients](../develop/sql-clients.md). |
 | 32010 | Apache Arrow Flight, Flight SQL | Separate connection endpoint for [SQL clients](../develop/sql-clients.md). |
-| 45678, 45679 | Inter-node communication | Internal query engine traffic. |
+| 45678, 45679 | Inter-node communication | Internal Federated Query traffic. |
 | 2181 | ZooKeeper | In-cluster coordination. |
 
-The Hanas Catalog connector uses Apache Arrow Flight to collect query engine metadata. The default port is `32010`.
+The Hanas Catalog connector uses Apache Arrow Flight to collect Federated Query metadata. The default port is `32010`.
 
 ## Paths through Hanas Console
 
@@ -84,7 +84,7 @@ Hanas Console generates its proxy configuration at container startup. The Helm i
 
 | Prefix | Service | Requirement | Documentation |
 |---|---|---|---|
-| `/api/`, `/apiv2/`, `/oauth/` | query engine | Core | [Query engine REST API](../develop/query-engine-api.md) |
+| `/api/`, `/apiv2/`, `/oauth/` | Federated Query | Core | [Federated Query REST API](../develop/federated-query-api.md) |
 | `/user-api/` | User API | Core | [Manage users, groups, and roles](../operate/user-management.md) |
 | `/catalog-api/` | Hanas Catalog | `governance` | [Hanas Catalog API](../develop/catalog-api.md) |
 | `/ontology-api/`, `/api/chat/` | Ontology API | `ontology` | [Ontology API](../develop/ontology-api.md) |
@@ -107,7 +107,7 @@ Call these paths directly on the Service or pod inside the cluster. For Keycloak
 
 | Service | Direct path | Port |
 |---|---|---:|
-| query engine | `GET /apiv2/server_status` | 9047 |
+| Federated Query | `GET /apiv2/server_status` | 9047 |
 | Keycloak | `GET /realms/<realm>/.well-known/openid-configuration` | 80 |
 | Ontology API | `GET /readyz` | 8200 |
 | Ontology graph worker | `GET /healthz` | 8210 |
@@ -122,7 +122,7 @@ The chart uses TCP probes for dbt runner and Compute. Actuator endpoints for the
 ## Network notes
 
 - Use the gateway web port for Hanas Console. Publish the JDBC, ODBC, or Arrow Flight port when clients need to connect from outside the cluster.
-- Keep datastore ports, the Iceberg catalog management port, and query engine inter-node ports on the internal network.
+- Keep datastore ports, the Iceberg catalog management port, and Federated Query inter-node ports on the internal network.
 - If a NetworkPolicy restricts dbt runner pod egress, allow the Compute container to reach the Kubernetes API server. See [Deployment architecture](../operate/deployment-architecture.md).
 
 ## Next

@@ -5,7 +5,7 @@ sidebar_position: 3
 description: Tạo và thay đổi bảng Apache Iceberg bằng SQL, bảo trì file và snapshot, truy vấn lịch sử bằng time travel.
 ---
 
-Bảng Apache Iceberg là định dạng bảng chính của lakehouse trong Hanas Data Platform. Trang này hướng dẫn data engineer tạo bảng, ghi dữ liệu, bảo trì và truy vấn lịch sử bằng SQL của query engine. Tên đối tượng trong ví dụ là minh họa.
+Bảng Apache Iceberg là định dạng bảng chính của lakehouse trong Hanas Data Platform. Trang này hướng dẫn data engineer tạo bảng, ghi dữ liệu, bảo trì và truy vấn lịch sử bằng SQL của Federated Query. Tên đối tượng trong ví dụ là minh họa.
 
 :::note Điều kiện
 

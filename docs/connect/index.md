@@ -9,13 +9,13 @@ Mục này hướng dẫn data engineer và quản trị viên dữ liệu đưa
 
 | Cách tiếp cận | Dữ liệu nằm ở đâu | Khi nào nên dùng |
 |---|---|---|
-| Truy vấn trực tiếp | Dữ liệu nằm tại hệ thống nguồn. Query engine lưu metadata để truy vấn. | Khám phá dữ liệu hoặc đối chiếu kết quả với hệ thống nguồn. |
+| Truy vấn trực tiếp | Dữ liệu nằm tại hệ thống nguồn. Federated Query lưu metadata để truy vấn. | Khám phá dữ liệu hoặc đối chiếu kết quả với hệ thống nguồn. |
 | Tải tệp lên | Tệp và dataset được lưu trong home space của bạn. | Truy vấn một tệp cục bộ, chẳng hạn tệp tham chiếu dùng một lần. |
 | Nạp vào lakehouse | Luồng nạp ghi dữ liệu vào bảng Apache Iceberg. | Phân tích lặp lại, lưu lịch sử thay đổi hoặc chuyển phần lớn truy vấn sang lakehouse. |
 
 ```mermaid
 flowchart LR
-  C["Connections"] -->|"Truy vấn trực tiếp"| Q["Query engine"]
+  C["Connections"] -->|"Truy vấn trực tiếp"| Q["Federated Query"]
   C -->|"Nguồn tương thích và catalog đích"| I["Ingestion"]
   A["Kết nối Kafka hoặc REST API"] --> I
   I --> T["Bảng Iceberg"]
@@ -28,7 +28,7 @@ Với bảng database tương thích, mở **Load into Lakehouse** từ panel ch
 
 :::note Điều kiện
 
-Bản triển khai cần bật mô-đun Ingestion để hiển thị **Ingestion Flows** và thao tác **Load into Lakehouse** cho bảng tương thích. Tải tệp lên phụ thuộc cấu hình query engine của môi trường.
+Bản triển khai cần bật mô-đun Ingestion để hiển thị **Ingestion Flows** và thao tác **Load into Lakehouse** cho bảng tương thích. Tải tệp lên phụ thuộc cấu hình Federated Query của môi trường.
 
 :::
 

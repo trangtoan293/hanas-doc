@@ -11,11 +11,11 @@ You can upload a local file to **Hanas Data Platform** and query it with SQL. Th
 
 :::note Requirements
 
-An administrator must enable file uploads in the query engine. You need write access to your home space or the destination folder in that space.
+An administrator must enable file uploads in Federated Query. You need write access to your home space or the destination folder in that space.
 
 :::
 
-Prepare a file in a format the query engine can read. For text files, identify the column delimiter and check whether the first row contains names or data.
+Prepare a file in a format Federated Query can read. For text files, identify the column delimiter and check whether the first row contains names or data.
 
 ## Upload and preview
 

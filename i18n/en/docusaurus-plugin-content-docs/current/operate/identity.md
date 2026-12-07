@@ -18,7 +18,7 @@ For a local Keycloak installation, the seed Job prepares the realm, clients, rol
 | Client or client group | Purpose |
 |---|---|
 | Console UI client, `odc` by default | Public browser client. |
-| Query engine OAuth client, `hd` by default | Confidential client with a callback to the Console. |
+| Federated Query OAuth client, `hd` by default | Confidential client with a callback to the Console. |
 | `bootstrap` | Client used by the bootstrap Job. |
 | `superset` and the Kapas client | Application sign-in clients. The Kapas client ID is case sensitive. |
 | `ontology-web` and `ontology` | Browser client and token exchange client. |
@@ -46,23 +46,23 @@ By default, the seed Job adds client roles to the composite `admin` realm role. 
 
 ## Sign-in and token exchange
 
-The browser signs in through Keycloak. With a locally installed query engine, OAuth is routed through the coordinator that issued the state and returns to the Console. Other applications validate Keycloak tokens against their configured issuer, audience, and roles.
+The browser signs in through Keycloak. With a locally installed Federated Query deployment, OAuth is routed through the coordinator that issued the state and returns to the Console. Other applications validate Keycloak tokens against their configured issuer, audience, and roles.
 
-Superset uses OAuth for sign-in and can exchange a token with the query engine under the user's identity. The PAT Job prepares the actor PAT for a local Superset installation. When using Ontology and Kapas together, check exchange permissions and audiences for calls in both directions. In the Console, **Settings** > **Integrations** > **External Tokens** manages external token settings. Personal access tokens are under **Access Tokens** in the account menu.
+Superset uses OAuth for sign-in and can exchange a token with Federated Query under the user's identity. The PAT Job prepares the actor PAT for a local Superset installation. When using Ontology and Kapas together, check exchange permissions and audiences for calls in both directions. In the Console, **Settings** > **Integrations** > **External Tokens** manages external token settings. Personal access tokens are under **Access Tokens** in the account menu.
 
-For platform-managed dbt runner connections, the installer selects token exchange when the public issuer uses HTTPS. For an HTTP issuer, it selects per-user PATs. After signing in, users can open dbt Studio or a related module so that the Console provisions a PAT. Check query engine permissions if the connection still fails.
+For platform-managed dbt runner connections, the installer selects token exchange when the public issuer uses HTTPS. For an HTTP issuer, it selects per-user PATs. After signing in, users can open dbt Studio or a related module so that the Console provisions a PAT. Check Federated Query permissions if the connection still fails.
 
 ## Reuse an existing Keycloak
 
 Set the Keycloak root URL in `existing.keycloak` and the realm name in `realm`. By default, the deployment uses clients already configured in that realm. If you enable `keycloakSeed.existingRealm.enabled`, the Job uses separate administrator credentials to configure clients and roles. Grant the necessary permissions and review existing clients before enabling it.
 
-For an existing query engine, configure the public PKCE client used by the Console's token exchange flow. The first audience must match the engine's External Token Provider. See the example in the [configuration reference](configuration.md).
+For an existing Federated Query deployment, configure the public PKCE client used by the Console's token exchange flow. The first audience must match the engine's External Token Provider. See the example in the [configuration reference](configuration.md).
 
 ## Verify URLs and credentials
 
 Use the public URL for issuers, redirect URIs, and browser-side steps. A backend can read JWKS over internal DNS while still validating the public issuer. In the installer configuration, Kapas needs to reach JWKS through the public hostname.
 
-To change the application administrator password managed by the seed Job, update `keycloak.appAdminPassword` in the deployment secrets file and rerun the seed through the deployment procedure. The seed Job can reset the password to the value in this file. Manage the `master` realm password and query engine local administrator password through their own lifecycle, then verify sign-in and dependent Jobs.
+To change the application administrator password managed by the seed Job, update `keycloak.appAdminPassword` in the deployment secrets file and rerun the seed through the deployment procedure. The seed Job can reset the password to the value in this file. Manage the `master` realm password and Federated Query local administrator password through their own lifecycle, then verify sign-in and dependent Jobs.
 
 ## Next steps
 

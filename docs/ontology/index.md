@@ -5,13 +5,13 @@ sidebar_position: 0
 description: Tìm hiểu lớp Ontology, cách chuyển bảng và view thành đối tượng nghiệp vụ để khám phá, phân tích và tích hợp dữ liệu.
 ---
 
-Ontology của Hanas Data Platform bổ sung ngữ nghĩa nghiệp vụ lên các bảng và view do query engine cung cấp. Thay vì bắt đầu từ tên cột hoặc câu SQL, bạn làm việc với khách hàng, tài khoản, giao dịch và quan hệ giữa chúng.
+Ontology của Hanas Data Platform bổ sung ngữ nghĩa nghiệp vụ lên các bảng và view do Federated Query cung cấp. Thay vì bắt đầu từ tên cột hoặc câu SQL, bạn làm việc với khách hàng, tài khoản, giao dịch và quan hệ giữa chúng.
 
 Mục tài liệu này dành cho người thiết kế mô hình nghiệp vụ, người quản trị và người sử dụng dữ liệu. Nhà phát triển có thể dùng cùng định nghĩa để xây dựng ứng dụng qua Ontology API.
 
 ## Ontology nằm ở đâu trong kiến trúc?
 
-Ontology giữ định nghĩa đối tượng, ánh xạ dữ liệu, metric và thông tin phát hành trong kho metadata PostgreSQL. Dữ liệu nghiệp vụ vẫn được đọc qua query engine; publish ontology không sao chép toàn bộ record vào kho metadata.
+Ontology giữ định nghĩa đối tượng, ánh xạ dữ liệu, metric và thông tin phát hành trong kho metadata PostgreSQL. Dữ liệu nghiệp vụ vẫn được đọc qua Federated Query; publish ontology không sao chép toàn bộ record vào kho metadata.
 
 ```mermaid
 flowchart LR
@@ -19,17 +19,17 @@ flowchart LR
   K["Keycloak: danh tính và role"] --> C
   C --> O["Ontology: định nghĩa và lập kế hoạch truy vấn"]
   O --> M[("PostgreSQL: metadata và revision")]
-  O --> Q["query engine: thực thi dưới danh nghĩa người dùng"]
+  O --> Q["Federated Query: thực thi dưới danh nghĩa người dùng"]
   Q --> D[("Bảng và view dữ liệu nghiệp vụ")]
 ```
 
 Khi bạn lọc một danh sách khách hàng, Ontology xác định object type, property và capability được khai báo. Planner kiểm tra request rồi sinh truy vấn từ các định nghĩa hợp lệ, thay vì nhận SQL tự do từ Query DSL.
 
-Trong cấu hình dùng token exchange, truy vấn chạy dưới danh nghĩa người gọi qua Keycloak. Quyền trên dữ liệu, row access và masking phụ thuộc chính sách được cấu hình tại query engine.
+Trong cấu hình dùng token exchange, truy vấn chạy dưới danh nghĩa người gọi qua Keycloak. Quyền trên dữ liệu, row access và masking phụ thuộc chính sách được cấu hình tại Federated Query.
 
 :::note Điều kiện
 
-Bản triển khai cần bật mô-đun Ontology. Để đọc record, workspace phải có deployment đang phục vụ và object type phải được ánh xạ vào dataset hợp lệ. Người dùng cần role Ontology phù hợp, đồng thời có quyền đọc dữ liệu tại query engine.
+Bản triển khai cần bật mô-đun Ontology. Để đọc record, workspace phải có deployment đang phục vụ và object type phải được ánh xạ vào dataset hợp lệ. Người dùng cần role Ontology phù hợp, đồng thời có quyền đọc dữ liệu tại Federated Query.
 
 :::
 
@@ -41,7 +41,7 @@ Một view tài khoản có thể liên kết tới khách hàng qua mã khách 
 
 | Lớp | Nội dung | Ví dụ minh họa |
 |---|---|---|
-| Nguồn dữ liệu | Bảng hoặc view đã có trong query engine | View khách hàng và tài khoản |
+| Nguồn dữ liệu | Bảng hoặc view đã có trong Federated Query | View khách hàng và tài khoản |
 | Định nghĩa nghiệp vụ | Ý nghĩa, identity và quan hệ của concept | Khách hàng sở hữu tài khoản |
 | Mapping | Dataset, cột, khóa và điều kiện join | Mã khách hàng nối sang tài khoản |
 | Runtime | Object type, property, link và metric đã phát hành | Danh sách khách hàng và tài khoản liên quan |

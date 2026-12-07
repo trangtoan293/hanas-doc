@@ -18,7 +18,7 @@ Khi tự cài Keycloak, Job seed chuẩn bị realm, client, role và tài kho�
 | Client hoặc nhóm client | Vai trò |
 |---|---|
 | Client UI của Console, mặc định `odc` | Client public dùng cho trình duyệt. |
-| Client OAuth của query engine, mặc định `hd` | Confidential, callback về Console. |
+| Client OAuth của Federated Query, mặc định `hd` | Confidential, callback về Console. |
 | `bootstrap` | Client phục vụ Job bootstrap. |
 | `superset` và client Kapas | Client đăng nhập ứng dụng. ID client Kapas phân biệt hoa thường. |
 | `ontology-web` và `ontology` | Client phía trình duyệt và client dùng cho token exchange. |
@@ -46,23 +46,23 @@ Trong cấu hình mặc định, Job seed gom các client role vào composite re
 
 ## Đăng nhập và token exchange
 
-Trình duyệt đi qua Keycloak để đăng nhập. Với query engine tự cài, luồng OAuth đi qua coordinator đã phát state và trở về Console. Các ứng dụng khác xác minh token Keycloak theo issuer, audience và role được cấu hình cho từng dịch vụ.
+Trình duyệt đi qua Keycloak để đăng nhập. Với Federated Query tự cài, luồng OAuth đi qua coordinator đã phát state và trở về Console. Các ứng dụng khác xác minh token Keycloak theo issuer, audience và role được cấu hình cho từng dịch vụ.
 
-Superset dùng OAuth để đăng nhập và có thể đổi token tới query engine theo danh tính người dùng. Job cấp PAT chuẩn bị actor PAT cho cấu hình Superset tự cài. Khi dùng tích hợp Ontology và Kapas, kiểm tra quyền exchange và audience ở mỗi chiều gọi. Trong Console, **Settings** > **Integrations** > **External Tokens** quản lý cấu hình token bên ngoài. PAT cá nhân nằm ở **Access Tokens** trong menu tài khoản.
+Superset dùng OAuth để đăng nhập và có thể đổi token tới Federated Query theo danh tính người dùng. Job cấp PAT chuẩn bị actor PAT cho cấu hình Superset tự cài. Khi dùng tích hợp Ontology và Kapas, kiểm tra quyền exchange và audience ở mỗi chiều gọi. Trong Console, **Settings** > **Integrations** > **External Tokens** quản lý cấu hình token bên ngoài. PAT cá nhân nằm ở **Access Tokens** trong menu tài khoản.
 
-Với kết nối do nền tảng cấp cho dbt runner, bộ cài chọn token exchange khi issuer public dùng HTTPS. Với issuer HTTP, bộ cài chọn PAT theo từng người dùng. Sau khi đăng nhập, người dùng có thể mở dbt Studio hoặc mô-đun liên quan để Console thiết lập PAT. Kiểm tra lại quyền query engine nếu kết nối vẫn lỗi.
+Với kết nối do nền tảng cấp cho dbt runner, bộ cài chọn token exchange khi issuer public dùng HTTPS. Với issuer HTTP, bộ cài chọn PAT theo từng người dùng. Sau khi đăng nhập, người dùng có thể mở dbt Studio hoặc mô-đun liên quan để Console thiết lập PAT. Kiểm tra lại quyền Federated Query nếu kết nối vẫn lỗi.
 
 ## Dùng Keycloak có sẵn
 
 Khai URL gốc Keycloak trong `existing.keycloak` và tên realm trong `realm`. Mặc định bản triển khai dùng các client đã cấu hình trên realm đó. Nếu bật `keycloakSeed.existingRealm.enabled`, Job dùng credential quản trị riêng để cấu hình client và role. Cấp quyền phù hợp cho Job và kiểm tra các client có sẵn trước khi bật.
 
-Với query engine có sẵn, khai client public PKCE dành cho luồng đổi token của Console. Audience đầu tiên phải khớp External Token Provider đang dùng. Xem khối cấu hình mẫu ở [Tham chiếu cấu hình](configuration.md).
+Với Federated Query có sẵn, khai client public PKCE dành cho luồng đổi token của Console. Audience đầu tiên phải khớp External Token Provider đang dùng. Xem khối cấu hình mẫu ở [Tham chiếu cấu hình](configuration.md).
 
 ## Kiểm tra URL và credential
 
 Dùng URL public cho issuer, redirect URI và các bước chạy trong trình duyệt. Backend có thể đọc JWKS qua DNS nội bộ trong khi vẫn xác minh issuer public. Kapas cần truy cập được JWKS qua host public theo cấu hình bộ cài.
 
-Nếu đổi mật khẩu tài khoản ứng dụng do Job seed quản lý, cập nhật `keycloak.appAdminPassword` trong file secret của bản triển khai và chạy lại seed theo quy trình triển khai. Job seed có thể đặt lại mật khẩu theo file này. Quản lý mật khẩu realm `master` và local admin của query engine theo vòng đời riêng, rồi xác nhận đăng nhập và các Job phụ thuộc hoạt động.
+Nếu đổi mật khẩu tài khoản ứng dụng do Job seed quản lý, cập nhật `keycloak.appAdminPassword` trong file secret của bản triển khai và chạy lại seed theo quy trình triển khai. Job seed có thể đặt lại mật khẩu theo file này. Quản lý mật khẩu realm `master` và local admin của Federated Query theo vòng đời riêng, rồi xác nhận đăng nhập và các Job phụ thuộc hoạt động.
 
 ## Tiếp theo
 

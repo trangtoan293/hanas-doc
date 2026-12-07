@@ -30,11 +30,11 @@ flowchart LR
     D -. "Tùy chọn" .-> F["Analytics hoặc Kapas"]
 ```
 
-Quickstart dùng dữ liệu mẫu do đội triển khai chuẩn bị. Reflection thuộc query engine và cần quyền tương ứng. Analytics và Kapas cần thêm mô-đun tương ứng.
+Quickstart dùng dữ liệu mẫu do đội triển khai chuẩn bị. Reflection thuộc Federated Query và cần quyền tương ứng. Analytics và Kapas cần thêm mô-đun tương ứng.
 
 ## Chuẩn bị trước khi thao tác
 
-Bạn cần địa chỉ Hanas Console, tài khoản và phạm vi dữ liệu được cấp quyền sử dụng. Để thêm source hoặc lưu view, bạn cần thêm quyền tại query engine và vị trí lưu đích.
+Bạn cần địa chỉ Hanas Console, tài khoản và phạm vi dữ liệu được cấp quyền sử dụng. Để thêm source hoặc lưu view, bạn cần thêm quyền tại Federated Query và vị trí lưu đích.
 
 :::tip
 

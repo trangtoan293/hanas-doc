@@ -14,7 +14,7 @@ Hanas Data Platform kết hợp truy vấn SQL, lưu trữ lakehouse và các m�
 | Lớp | Thành phần | Trách nhiệm |
 |---|---|---|
 | Giao diện và danh tính | Hanas Console, User API, Keycloak | Điều hướng, xác thực SSO và quản lý người dùng, group, role. |
-| Truy vấn | query engine | Truy vấn nguồn kết nối và bảng lakehouse, quản lý view, job và Reflection. |
+| Truy vấn | Federated Query | Truy vấn nguồn kết nối và bảng lakehouse, quản lý view, job và Reflection. |
 | Lưu trữ | Apache Iceberg, Iceberg catalog, object storage | Quản lý bảng, metadata bảng, snapshot và data file. |
 | Nạp và biến đổi | Ingestion, dbt runner, Pipeline, hanas-compute và Spark Operator | Nạp dữ liệu, chạy model, điều phối bước xử lý và chạy Spark. |
 | Quản trị và ngữ nghĩa | Hanas Catalog, Ontology API | Thu thập metadata, quản lý lineage và ánh xạ mô hình nghiệp vụ vào dữ liệu. |
@@ -24,11 +24,11 @@ Hanas Data Platform kết hợp truy vấn SQL, lưu trữ lakehouse và các m�
 
 ## Phần lõi
 
-Hanas Console, User API, Keycloak và query engine tạo thành phần lõi. Helm có thể dùng dịch vụ sẵn có khi cấu hình triển khai tham chiếu đến dịch vụ đó. **Home**, **Connections** và **SQL Studio** phục vụ công việc hằng ngày. **Overview**, **Engine** và **Settings** là các khu vực quản trị.
+Hanas Console, User API, Keycloak và Federated Query tạo thành phần lõi. Helm có thể dùng dịch vụ sẵn có khi cấu hình triển khai tham chiếu đến dịch vụ đó. **Home**, **Connections** và **SQL Studio** phục vụ công việc hằng ngày. **Overview**, **Engine** và **Settings** là các khu vực quản trị.
 
-Query engine chạy truy vấn tương tác trên các nguồn được hỗ trợ, kể cả bảng Iceberg. Bạn có thể lưu định nghĩa SQL dưới dạng view, theo dõi job và thiết lập Reflection. Các công cụ bên ngoài kết nối qua giao diện được mô tả tại [Tích hợp](../develop/index.md).
+Federated Query chạy truy vấn tương tác trên các nguồn được hỗ trợ, kể cả bảng Iceberg. Bạn có thể lưu định nghĩa SQL dưới dạng view, theo dõi job và thiết lập Reflection. Các công cụ bên ngoài kết nối qua giao diện được mô tả tại [Tích hợp](../develop/index.md).
 
-Trong lakehouse, object storage giữ data file, metadata bảng và snapshot của Apache Iceberg. Iceberg catalog cho phép query engine và các engine xử lý định vị bảng và metadata của bảng. Bộ cài có tùy chọn triển khai Iceberg REST catalog. Hanas Catalog phục vụ tìm kiếm và quản trị metadata nghiệp vụ.
+Trong lakehouse, object storage giữ data file, metadata bảng và snapshot của Apache Iceberg. Iceberg catalog cho phép Federated Query và các engine xử lý định vị bảng và metadata của bảng. Bộ cài có tùy chọn triển khai Iceberg REST catalog. Hanas Catalog phục vụ tìm kiếm và quản trị metadata nghiệp vụ.
 
 ## Mô-đun tuỳ chọn
 
@@ -41,7 +41,7 @@ Danh sách mô-đun của Helm quyết định thành phần nào được tri�
 | Mô-đun | Thành phần và luồng thực thi |
 |---|---|
 | **Ingestion** | Ingestion service quản lý luồng, lịch, log và checkpoint. Console lấy cấu hình nguồn và lakehouse đích từ các kết nối người dùng được phép truy cập. Engine phụ thuộc loại nguồn và chế độ đồng bộ. Ví dụ, OLake hỗ trợ các nguồn database và Kafka tương thích, còn dlt xử lý nguồn REST API. OLake chạy dưới dạng tiến trình của worker hoặc Kubernetes Job, tùy cấu hình. |
-| **dbt Studio** | dbt runner quản lý project, Git và các lần chạy dbt. Model thực thi trên engine đích của kết nối, chẳng hạn query engine hoặc Spark khi project được cấu hình dùng Compute Engine. |
+| **dbt Studio** | dbt runner quản lý project, Git và các lần chạy dbt. Model thực thi trên engine đích của kết nối, chẳng hạn Federated Query hoặc Spark khi project được cấu hình dùng Compute Engine. |
 | **Pipeline** | Điều phối các bước và lịch theo dependency. Helm trong cấu hình hiện tại dùng engine tích hợp với dbt runner. Mã nguồn cũng hỗ trợ dịch vụ điều phối riêng dùng Temporal khi dịch vụ đó được triển khai và Console được cấu hình để dùng. |
 | **Compute Engine** | hanas-compute tiếp nhận yêu cầu chạy và tạo tài nguyên SparkApplication. Spark Operator tạo Spark driver và executor trên Kubernetes. Compute dùng hạ tầng project của dbt runner. |
 | **Data Governance** | Hanas Catalog dùng API và ingest runner để quản lý tìm kiếm, glossary, tag, ownership và lineage từ metadata đã thu thập. |
@@ -58,11 +58,11 @@ Danh sách mô-đun của Helm quyết định thành phần nào được tri�
 
 ## Luồng danh tính
 
-Khi bạn chạy SQL trong Console, query engine kiểm tra quyền trên source, table và view theo phiên của bạn. Kapas có thể dùng token query engine nhận từ Console. Khi thiếu token này và tích hợp đã được cấu hình, Kapas có thể đổi token Keycloak của bạn lấy token cho query engine.
+Khi bạn chạy SQL trong Console, Federated Query kiểm tra quyền trên source, table và view theo phiên của bạn. Kapas có thể dùng token Federated Query nhận từ Console. Khi thiếu token này và tích hợp đã được cấu hình, Kapas có thể đổi token Keycloak của bạn lấy token cho Federated Query.
 
 :::note Điều kiện
 
-Token exchange cần cấu hình client, quyền exchange trong Keycloak và External Token Provider tương ứng trong query engine. Xem [Xác thực và SSO với Keycloak](../operate/identity.md).
+Token exchange cần cấu hình client, quyền exchange trong Keycloak và External Token Provider tương ứng trong Federated Query. Xem [Xác thực và SSO với Keycloak](../operate/identity.md).
 
 :::
 

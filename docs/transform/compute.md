@@ -172,7 +172,7 @@ Dùng **Share** để cấp một trong bốn mức **Can view**, **Can run**, *
 
 :::caution Giới hạn hiện tại
 
-Spark truy cập lakehouse theo danh tính của catalog đã cấu hình. Row access và masking của query engine không được áp dụng khi Spark đọc tệp trực tiếp. Bước Spark trong Pipeline hiện cần danh tính người dùng.
+Spark truy cập lakehouse theo danh tính của catalog đã cấu hình. Row access và masking của Federated Query không được áp dụng khi Spark đọc tệp trực tiếp. Bước Spark trong Pipeline hiện cần danh tính người dùng.
 
 :::
 

@@ -25,7 +25,7 @@
    "id": "Q",
    "label": "Query",
    "color": "orange",
-   "note": "users, BI and apps read data through hanas-engine"
+   "note": "users, BI and apps read data through Federated Query"
   },
   {
    "id": "B",
@@ -279,9 +279,9 @@
    "w": 340,
    "tag": "core",
    "badge": "CORE",
-   "icon": "hanas-engine",
-   "title": "hanas-engine",
-   "subtitle": "query engine: federated queries, permissions checked per user",
+   "icon": "federated-query",
+   "title": "Federated Query",
+   "subtitle": "Federated queries, permissions checked per user",
    "pills": [
     "REST",
     "JDBC",
@@ -534,7 +534,7 @@
    "icon": "Tools",
    "iconSvg": "<g fill=\"none\" stroke=\"#0369a1\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z\"/></g>",
    "title": "Agent tools",
-   "subtitle": "run with the asking user’s token; SELECT only on hanas-engine",
+   "subtitle": "run with the asking user’s token; SELECT only on Federated Query",
    "pills": [
     "safe_query",
     "inspect_schema",

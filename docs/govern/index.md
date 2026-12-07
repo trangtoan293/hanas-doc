@@ -2,7 +2,7 @@
 title: Catalog & Quản trị dữ liệu
 sidebar_label: Catalog & Quản trị dữ liệu
 sidebar_position: 0
-description: Vai trò của Hanas Catalog, cách phân biệt với catalog thực thi của query engine và các trang hướng dẫn quản trị dữ liệu.
+description: Vai trò của Hanas Catalog, cách phân biệt với catalog thực thi của Federated Query và các trang hướng dẫn quản trị dữ liệu.
 ---
 
 Hanas Catalog giúp bạn tìm kiếm, mô tả và theo dõi tài sản dữ liệu trong Hanas Data Platform. Mục này dành cho data steward, analytics engineer và quản trị viên cần xác định nguồn gốc, người sở hữu và phạm vi truy cập dữ liệu.
@@ -17,14 +17,14 @@ Bản triển khai cần bật mô-đun Data Governance. Danh sách tài sản b
 
 ## Hai loại catalog trong nền tảng
 
-| | Catalog thực thi của query engine | Hanas Catalog |
+| | Catalog thực thi của Federated Query | Hanas Catalog |
 |---|---|---|
 | Mục đích | Tìm source, workspace, folder, bảng và view để truy vấn. | Khám phá, mô tả, gắn nhãn và theo dõi lineage của tài sản. |
-| Thông tin quản lý | Các đối tượng mà query engine dùng để đọc và ghi dữ liệu. | Metadata từ connector và thông tin do editor bổ sung. |
+| Thông tin quản lý | Các đối tượng mà Federated Query dùng để đọc và ghi dữ liệu. | Metadata từ connector và thông tin do editor bổ sung. |
 | Thao tác | Chạy SQL, tạo view, cấu hình Reflection và cấp quyền đối tượng. | Tìm kiếm, sửa mô tả, gắn tag và term, xem lineage. |
-| Phạm vi | Các đối tượng do query engine quản lý. | Có thể gồm cả model dbt, tài sản Superset và bảng ở hệ thống nguồn. |
+| Phạm vi | Các đối tượng do Federated Query quản lý. | Có thể gồm cả model dbt, tài sản Superset và bảng ở hệ thống nguồn. |
 
-Catalog áp dụng quyền xem của query engine khi hiển thị tài sản liên quan. Tài sản dbt và Superset còn có điều kiện theo từng dịch vụ. Xem [Phân quyền dữ liệu](access-control.md).
+Catalog áp dụng quyền xem của Federated Query khi hiển thị tài sản liên quan. Tài sản dbt và Superset còn có điều kiện theo từng dịch vụ. Xem [Phân quyền dữ liệu](access-control.md).
 
 ```mermaid
 flowchart LR

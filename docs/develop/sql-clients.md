@@ -2,28 +2,28 @@
 title: JDBC, ODBC và Arrow Flight
 sidebar_label: SQL client
 sidebar_position: 1
-description: Kết nối công cụ BI và ứng dụng tới query engine bằng JDBC, ODBC hoặc Arrow Flight, xác thực bằng Personal Access Token.
+description: Kết nối công cụ BI và ứng dụng tới Federated Query bằng JDBC, ODBC hoặc Arrow Flight, xác thực bằng Personal Access Token.
 ---
 
-Trang này hướng dẫn kết nối SQL client tới query engine của Hanas Data Platform. Bạn dùng JDBC cho ứng dụng Java và công cụ SQL, ODBC cho công cụ BI, và Arrow Flight khi cần truyền khối lượng kết quả lớn sang Python hoặc các thư viện Arrow.
+Trang này hướng dẫn kết nối SQL client tới Federated Query của Hanas Data Platform. Bạn dùng JDBC cho ứng dụng Java và công cụ SQL, ODBC cho công cụ BI, và Arrow Flight khi cần truyền khối lượng kết quả lớn sang Python hoặc các thư viện Arrow.
 
 ## Khái niệm
 
-Query engine mở ba endpoint riêng cho client, mỗi endpoint một cổng.
+Federated Query mở ba endpoint riêng cho client, mỗi endpoint một cổng.
 
 | Giao thức | Cổng mặc định | Ghi chú |
 |---|---:|---|
 | JDBC và ODBC | 31010 | Endpoint client truyền thống. |
 | Arrow Flight / Flight SQL | 32010 | Cổng riêng, không dùng chung với JDBC/ODBC. |
-| REST và web | 9047 | Xem [REST API của query engine](query-engine-api.md). |
+| REST và web | 9047 | Xem [REST API của Federated Query](federated-query-api.md). |
 
-Trong cụm Kubernetes, các cổng này nằm trên Service của query engine. Địa chỉ mà máy khách bên ngoài cụm dùng do hạ tầng của bạn công bố (NodePort, LoadBalancer hoặc đường hầm); xem [Cổng và endpoint](../reference/ports-and-endpoints.md).
+Trong cụm Kubernetes, các cổng này nằm trên Service của Federated Query. Địa chỉ mà máy khách bên ngoài cụm dùng do hạ tầng của bạn công bố (NodePort, LoadBalancer hoặc đường hầm); xem [Cổng và endpoint](../reference/ports-and-endpoints.md).
 
 ## Điều kiện cần
 
 - Tài khoản Hanas có quyền truy vấn trên dữ liệu cần đọc.
 - Một [Personal Access Token](index.md) còn hạn.
-- Đường mạng từ máy khách tới cổng tương ứng của query engine.
+- Đường mạng từ máy khách tới cổng tương ứng của Federated Query.
 
 :::note Điều kiện
 
@@ -31,27 +31,27 @@ Cổng 31010 và 32010 chỉ có ở Service nội bộ theo cấu hình mặc �
 
 :::
 
-## driver JDBC của query engine
+## driver JDBC của Federated Query
 
-Driver JDBC là gói phát hành cùng query engine; hãy lấy tệp `.jar` từ đầu mối triển khai để đảm bảo cùng phiên bản với máy chủ.
+Driver JDBC là gói phát hành cùng Federated Query; hãy lấy tệp `.jar` từ đầu mối triển khai để đảm bảo cùng phiên bản với máy chủ.
 
 | Thông số | Giá trị |
 |---|---|
-| Lớp driver | `com.dremio.jdbc.Driver` |
-| URL | `jdbc:dremio:direct=<host>:31010` |
+| Lớp driver | `com.hanas.federatedquery.jdbc.Driver` |
+| URL | `jdbc:federatedquery:direct=<host>:31010` |
 | User | Tên đăng nhập Hanas |
 | Password | PAT (hoặc mật khẩu nếu dùng tài khoản nội bộ) |
 
 ```text
-jdbc:dremio:direct=<host>:31010
+jdbc:federatedquery:direct=<host>:31010
 ```
 
 Ví dụ kết nối bằng một ứng dụng Java:
 
 ```java
-Class.forName("com.dremio.jdbc.Driver");
+Class.forName("com.hanas.federatedquery.jdbc.Driver");
 try (Connection c = DriverManager.getConnection(
-         "jdbc:dremio:direct=<host>:31010", "<username>", System.getenv("HANAS_PAT"));
+         "jdbc:federatedquery:direct=<host>:31010", "<username>", System.getenv("HANAS_PAT"));
      Statement s = c.createStatement();
      ResultSet r = s.executeQuery("SELECT 1 AS ok")) {
   while (r.next()) System.out.println(r.getInt("ok"));
@@ -90,11 +90,11 @@ table = client.do_get(info.endpoints[0].ticket, options).read_all()
 print(table.to_pandas().head())
 ```
 
-Nếu endpoint bật TLS, dùng `grpc+tls://` và truyền chứng chỉ CA qua `tls_root_certs`. Chế độ xác thực, TLS và phiên của Flight được đặt ở cấu hình query engine; xem [Tham chiếu cấu hình](../operate/configuration.md).
+Nếu endpoint bật TLS, dùng `grpc+tls://` và truyền chứng chỉ CA qua `tls_root_certs`. Chế độ xác thực, TLS và phiên của Flight được đặt ở cấu hình Federated Query; xem [Tham chiếu cấu hình](../operate/configuration.md).
 
 ## Xác thực bằng PAT
 
-PAT là credential của query engine, khác với token Keycloak. Cách dùng theo từng giao thức:
+PAT là credential của Federated Query, khác với token Keycloak. Cách dùng theo từng giao thức:
 
 | Giao thức | Cách đưa PAT vào |
 |---|---|
@@ -115,6 +115,6 @@ Quyền dữ liệu (grant, row access, masking) áp dụng theo tài khoản s�
 
 ## Tiếp theo
 
-- [Gửi SQL qua REST API](query-engine-api.md).
+- [Gửi SQL qua REST API](federated-query-api.md).
 - [Tham chiếu SQL](../query/sql-reference.md).
 - [Tổng quan tích hợp](index.md).

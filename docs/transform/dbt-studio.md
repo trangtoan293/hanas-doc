@@ -73,11 +73,11 @@ from {{ source('bronze_retail', 'account') }}
 
 ## Connection, target và nơi ghi bảng
 
-Target `dev` dùng connection của dự án. `dbt-admin` quản lý connection, gắn connection vào dự án, cấu hình target bổ sung và có thể tạo lại `profiles.yml`. Quyền quản trị query engine không tự cấp role quản trị dbt.
+Target `dev` dùng connection của dự án. `dbt-admin` quản lý connection, gắn connection vào dự án, cấu hình target bổ sung và có thể tạo lại `profiles.yml`. Quyền quản trị Federated Query không tự cấp role quản trị dbt.
 
 :::note Điều kiện
 
-Connection query engine của nền tảng dùng danh tính người chạy. Ở chế độ PAT, Hanas Console cấp PAT riêng từ phiên đăng nhập của bạn khi mở dbt Studio. Với cấu hình trao đổi token, runner dùng luồng Keycloak. Lịch chạy dùng danh tính người tạo lịch, theo yêu cầu xác thực của bản triển khai.
+Connection Federated Query của nền tảng dùng danh tính người chạy. Ở chế độ PAT, Hanas Console cấp PAT riêng từ phiên đăng nhập của bạn khi mở dbt Studio. Với cấu hình trao đổi token, runner dùng luồng Keycloak. Lịch chạy dùng danh tính người tạo lịch, theo yêu cầu xác thực của bản triển khai.
 
 :::
 
@@ -85,7 +85,7 @@ Target **Compute Engine (Spark)** chạy các lệnh cần warehouse trong Spark
 
 ### Nơi ghi bảng
 
-Trong **Project settings** → **General** → **Where tables go**, người có quyền sửa chọn target query engine, nguồn Lakehouse và **Folder**, rồi chọn **Save location**. Dòng phía trên trình soạn thảo hiển thị đích theo target.
+Trong **Project settings** → **General** → **Where tables go**, người có quyền sửa chọn target Federated Query, nguồn Lakehouse và **Folder**, rồi chọn **Save location**. Dòng phía trên trình soạn thảo hiển thị đích theo target.
 
 Table, incremental, seed và snapshot dùng đích lưu trữ dạng `<source>.<folder>`. Schema của model, nếu có, được nối thêm theo quy tắc adapter. View dùng space của connection. Cấu hình `database` của model không đổi đích lưu trữ bảng.
 

@@ -11,11 +11,11 @@ Bạn có thể tải một tệp cục bộ lên **Hanas Data Platform** để 
 
 :::note Điều kiện
 
-Quản trị viên phải bật tính năng tải tệp của query engine. Bạn cần quyền ghi vào home space hoặc folder đích trong home space.
+Quản trị viên phải bật tính năng tải tệp của Federated Query. Bạn cần quyền ghi vào home space hoặc folder đích trong home space.
 
 :::
 
-Chuẩn bị một tệp có định dạng mà query engine đọc được. Với tệp văn bản, xác định trước dấu phân tách cột và kiểm tra xem dòng đầu chứa tên cột hay dữ liệu.
+Chuẩn bị một tệp có định dạng mà Federated Query đọc được. Với tệp văn bản, xác định trước dấu phân tách cột và kiểm tra xem dòng đầu chứa tên cột hay dữ liệu.
 
 ## Tải lên và xem trước
 

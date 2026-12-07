@@ -5,7 +5,7 @@ sidebar_position: 4
 description: Dùng Raw và Aggregation Reflection để tăng tốc truy vấn lặp lại, cấu hình refresh và theo dõi trạng thái.
 ---
 
-Reflection là bản sao dữ liệu đã được tối ưu mà query engine tự dùng khi lập kế hoạch truy vấn. Người dùng vẫn truy vấn bảng hoặc view gốc; engine chọn Reflection phù hợp nếu có. Trang này dành cho data engineer và quản trị viên cần cải thiện hiệu năng các truy vấn lặp lại.
+Reflection là bản sao dữ liệu đã được tối ưu mà Federated Query tự dùng khi lập kế hoạch truy vấn. Người dùng vẫn truy vấn bảng hoặc view gốc; engine chọn Reflection phù hợp nếu có. Trang này dành cho data engineer và quản trị viên cần cải thiện hiệu năng các truy vấn lặp lại.
 
 ## Khái niệm
 

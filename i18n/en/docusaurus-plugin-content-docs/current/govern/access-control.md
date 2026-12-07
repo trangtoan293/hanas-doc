@@ -2,7 +2,7 @@
 title: Data access control
 sidebar_label: Data access control
 sidebar_position: 5
-description: Permission domains in Hanas Data Platform, where to configure each type of permission, query engine grants, row access policies, and column masking.
+description: Permission domains in Hanas Data Platform, where to configure each type of permission, Federated Query grants, row access policies, and column masking.
 ---
 
 Hanas Data Platform enforces permissions in each component. This page helps administrators find where to grant application access, assign object permissions, and restrict access to rows or column values.
@@ -12,7 +12,7 @@ Hanas Data Platform enforces permissions in each component. This page helps admi
 | Domain | What it determines | Mechanism |
 |---|---|---|
 | Identity | Which groups and roles a user belongs to. | Keycloak and **User Administration** in Hanas Console. |
-| Query engine | Who can read, write, or manage sources, folders, tables, views, or functions. | Object grants to users or roles. |
+| Federated Query | Who can read, write, or manage sources, folders, tables, views, or functions. | Object grants to users or roles. |
 | Rows and columns | Which rows or column values a user can see. | Row access policies and column masking. |
 | Hanas Catalog | Who can view, edit, or collect metadata. | Data Governance roles and asset visibility. |
 | dbt | Who can view, edit, and run a project. | dbt roles and per-project permissions. |
@@ -21,7 +21,7 @@ Hanas Data Platform enforces permissions in each component. This page helps admi
 | Analytics | Who can use BI dashboards and datasets. | Superset roles mapped from Keycloak. |
 | Ontology | Who can open and manage ontology resources. | Ontology roles and application permissions. |
 
-Synchronizing role members from Keycloak to the query engine updates membership. Configure object grants, Analytics access, and storage permissions in their respective components.
+Synchronizing role members from Keycloak to Federated Query updates membership. Configure object grants, Analytics access, and storage permissions in their respective components.
 
 ## Where to configure permissions
 
@@ -44,7 +44,7 @@ In **Settings**, open **User Administration** and select **Roles**. To create, e
 
 :::note Requirements
 
-The deployment must enable the Data Governance module. Hanas Catalog uses the highest role from the realm or the configured Data Governance client. A token with no matching role defaults to viewer. A query engine administrator has Data Governance admin access.
+The deployment must enable the Data Governance module. Hanas Catalog uses the highest role from the realm or the configured Data Governance client. A token with no matching role defaults to viewer. A Federated Query administrator has Data Governance admin access.
 
 :::
 
@@ -56,7 +56,7 @@ The deployment must enable the Data Governance module. Hanas Catalog uses the hi
 | Delete entities from the catalog | | | Yes |
 | View and manage metadata sources, runs, and Secrets | | | Yes |
 
-Data Governance permissions determine which actions you can take. For related datasets, the catalog applies query engine visibility, including for Data Governance admins. dbt nodes require a dbt role and view access to the corresponding dataset or path based on the catalog mapping. Mapped Superset datasets require Analytics access and view access to the query engine tables they read. For dashboards and charts, the catalog also checks which assets Superset exposes to the viewer.
+Data Governance permissions determine which actions you can take. For related datasets, the catalog applies Federated Query visibility, including for Data Governance admins. dbt nodes require a dbt role and view access to the corresponding dataset or path based on the catalog mapping. Mapped Superset datasets require Analytics access and view access to Federated Query tables they read. For dashboards and charts, the catalog also checks which assets Superset exposes to the viewer.
 
 Sign in again after a role change if your current token lacks the new permissions. For SQL visibility on lineage nodes, see [Lineage](lineage.md).
 
@@ -83,7 +83,7 @@ When a Pipeline performs an Ingestion task as its owner, that owner must own the
 
 :::
 
-## Object grants on the query engine
+## Object grants on Federated Query
 
 You can grant permissions on sources, folders, tables, views, or functions according to the object type. This example grants read access to a customer table for the `data_reader` role.
 
@@ -129,7 +129,7 @@ If you attach a policy to a view, also check direct read permissions on the unde
 
 :::caution Current limitations
 
-The query engine enforces policies on queries it executes, including queries from **SQL Studio** and SQL clients. When Spark or another application reads directly from the lakehouse, the deployment must enforce access at the storage system or catalog that application uses.
+Federated Query enforces policies on queries it executes, including queries from **SQL Studio** and SQL clients. When Spark or another application reads directly from the lakehouse, the deployment must enforce access at the storage system or catalog that application uses.
 
 :::
 
@@ -141,8 +141,8 @@ These rules apply when the deployment enables the corresponding module.
 
 :::
 
-- **dbt.** The service applies both the dbt role and project permissions. Project levels are **view**, **run**, **edit**, and **manage**. The owner's access remains subject to their current role. `dbt-admin` has **manage** access, and query engine administration does not grant a dbt role automatically.
-- **Analytics.** When Superset connects to the query engine as the viewer, the query engine applies the viewer's object grants and policies.
+- **dbt.** The service applies both the dbt role and project permissions. Project levels are **view**, **run**, **edit**, and **manage**. The owner's access remains subject to their current role. `dbt-admin` has **manage** access, and Federated Query administration does not grant a dbt role automatically.
+- **Analytics.** When Superset connects to Federated Query as the viewer, Federated Query applies the viewer's object grants and policies.
 - **Ontology.** Access to the workspace depends on the Ontology role. See [Ontology governance](../ontology/governance.md).
 
 ## Next steps

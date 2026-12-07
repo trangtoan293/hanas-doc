@@ -2,7 +2,7 @@
 title: Tham chiếu SQL
 sidebar_label: Tham chiếu SQL
 sidebar_position: 7
-description: Tổng quan nhóm lệnh SQL, nhóm hàm và kiểu dữ liệu của query engine, kèm ví dụ thường dùng.
+description: Tổng quan nhóm lệnh SQL, nhóm hàm và kiểu dữ liệu của Federated Query, kèm ví dụ thường dùng.
 ---
 
 Trang này tóm tắt những gì bạn viết được trong SQL Editor (mở từ menu **Workspaces**) và qua các client SQL. Đây là bản tổng quan, không liệt kê từng hàm; dùng autocomplete trong [SQL Editor](sql-studio.md) để xem danh sách hàm đầy đủ.

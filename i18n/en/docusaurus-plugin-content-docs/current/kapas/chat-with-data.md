@@ -18,7 +18,7 @@ This page shows you how to ask questions about data with Hanas Analyst and SQL C
 
 - A Hanas account that signs in through Keycloak (SSO).
 - The deployment includes the `agent` module and the **AI Features** flag is on.
-- Data read permission in the query engine. Kapas queries with your permissions; see [Safety](safety.md).
+- Data read permission in Federated Query. Kapas queries with your permissions; see [Safety](safety.md).
 - For metric-based questions: a published Ontology workspace with relevant metrics.
 
 ## Steps
@@ -45,7 +45,7 @@ sequenceDiagram
   participant U as User
   participant A as Kapas agent
   participant O as Ontology
-  participant Q as query engine
+  participant Q as Federated Query
   U->>A: KPI, group by, as-of date
   A->>O: Find metric and definition
   O-->>A: Metric, source, relationships
@@ -110,7 +110,7 @@ The agent can return a table or chart directly in the chat. This is a temporary 
 | Symptom | Common cause | Resolution |
 |---|---|---|
 | The **AI Agent** tab is missing | The deployment lacks the `agent` module, or the **AI Features** flag is off | Ask an administrator to check the module and the flag |
-| Missing or expired query engine token error | Sign-in session expired | Sign in again. Kapas has no fallback account for the query engine. |
+| Missing or expired Federated Query token error | Sign-in session expired | Sign in again. Kapas has no fallback account for Federated Query. |
 | Agent cannot find a table | You lack permission or the name does not match | Provide the full table name or ask an administrator to grant access. |
 | Agent asks for the as-of date again | A balance question is missing the point in time | Answer with a specific as-of date. |
 | The panel reports a lost connection | Network or server interruption | Wait for the panel to reload the result, or reopen the chat from **Chat history**. |

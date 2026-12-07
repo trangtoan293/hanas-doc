@@ -20,7 +20,7 @@ Roles come from the user's identity; see [User, group, and role management](../o
 
 :::caution Current limitations
 
-A workspace is a project scope, but there is no separate member list per workspace. Access is based on role and tenant. The `hidden` flag and business groups are not access control; use grants, row access, and masking in the query engine, see [Data access control](../govern/access-control.md).
+A workspace is a project scope, but there is no separate member list per workspace. Access is based on role and tenant. The `hidden` flag and business groups are not access control; use grants, row access, and masking in Federated Query, see [Data access control](../govern/access-control.md).
 
 :::
 
@@ -70,7 +70,7 @@ In the Project IDE's **Publish** dialog, an admin reviews the live datasets, fie
 
 The audit log records tenant, actor, action, resource, and details. Key operations — submit, reject, import, publish, activate, and action requests — are all recorded. An admin reads the audit log through the UI or the API.
 
-The audit log keeps ontology changes, not a copy of business data, which stays in the query engine.
+The audit log keeps ontology changes, not a copy of business data, which stays in Federated Query.
 
 ## Import and export
 

@@ -107,7 +107,7 @@ const config: Config = {
         {
           title: 'Sản phẩm',
           items: [
-            {label: 'Query Engine', to: '/docs/query'},
+            {label: 'Federated Query', to: '/docs/query'},
             {label: 'Ontology', to: '/docs/ontology'},
             {label: 'Kapas AI', to: '/docs/kapas'},
           ],

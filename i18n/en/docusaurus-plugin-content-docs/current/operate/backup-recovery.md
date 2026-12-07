@@ -36,7 +36,7 @@ The dbt CronJob runs nightly in the CronJob controller's time zone when no time 
 | Ontology | PostgreSQL with pgvector | Needs the extension and correct embedding dimensions; changing the embedding model requires re-embedding. |
 | Kapas | PostgreSQL and PVCs (data, secrets, backups) | Keep agent configuration and credentials; review template migration effects before starting. |
 | Iceberg catalog | PostgreSQL, principal credentials, and token signing key | The database stores pointers to metadata files. Restore it to a point consistent with object storage. |
-| Query engine | Metadata PVC, security, keystore, and needed ZooKeeper state | Object storage is not the whole query engine backup. |
+| Federated Query | Metadata PVC, security, keystore, and needed ZooKeeper state | Object storage is not the whole Federated Query backup. |
 | Object storage (MinIO or S3) | Objects in the used bucket and path, plus IAM and policy | Do not change endpoint or bucket and expect metadata to find data again. |
 | Release configuration | Deployment file, `images.yaml` (digests, revisions), APISIX routes, TLS, secrets | Reproduce the environment. Never store plaintext secrets in Git. |
 
@@ -51,7 +51,7 @@ flowchart LR
   S["Secrets and encryption keys"] --> M["Object storage"]
   S --> K["Keycloak and PostgreSQL"]
   M --> L["Iceberg catalog if enabled"]
-  M --> Q["Query engine, PVCs, and ZooKeeper"]
+  M --> Q["Federated Query, PVCs, and ZooKeeper"]
   K --> Q
   L --> B["Verify the Iceberg source"]
   Q --> B
@@ -66,7 +66,7 @@ flowchart LR
 2. Restore object storage with the right bucket, path, and permissions.
 3. Restore Keycloak (database, realm), then confirm client secrets match.
 4. If enabled, restore the Iceberg catalog PostgreSQL database and confirm its metadata files are available in object storage.
-5. Restore query engine PVCs and coordination state, then verify the Iceberg source if used.
+5. Restore Federated Query PVCs and coordination state, then verify the Iceberg source if used.
 6. Restore applications with their own databases (Superset, Ontology, dbt) plus their PVCs.
 7. Restore Hanas Catalog, Ingestion, and Kapas when enabled.
 8. Verify routes, permissions, and main flows before enabling schedules and workers.

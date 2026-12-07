@@ -27,7 +27,7 @@ Backend của ứng dụng host xác thực người dùng trước rồi mới 
 
 :::caution Giới hạn hiện tại
 
-Kapas không tự chuyển token query engine cho request nhúng. Gửi token của người dùng cuối trong `meta.user_token` để các tool phía sau chạy bằng quyền của người đó, và giữ nó nhất quán với Bearer. Xem [An toàn trong Kapas](../kapas/safety.md).
+Kapas không tự chuyển token Federated Query cho request nhúng. Gửi token của người dùng cuối trong `meta.user_token` để các tool phía sau chạy bằng quyền của người đó, và giữ nó nhất quán với Bearer. Xem [An toàn trong Kapas](../kapas/safety.md).
 
 :::
 
@@ -46,7 +46,7 @@ Kapas không tự chuyển token query engine cho request nhúng. Gửi token c�
 | Gọi đồng bộ, trả JSON | `POST /api/agent/sync` |
 | Kiểm tra sống | `GET /api/healthz` |
 
-Tài liệu OpenAPI (`/docs`) thường bị tắt trong production; điều đó không có nghĩa API không tồn tại. Endpoint `healthz` chỉ phản ánh Kapas đã khởi động, không xác nhận query engine hay Superset đang chạy.
+Tài liệu OpenAPI (`/docs`) thường bị tắt trong production; điều đó không có nghĩa API không tồn tại. Endpoint `healthz` chỉ phản ánh Kapas đã khởi động, không xác nhận Federated Query hay Superset đang chạy.
 
 ### Tạo agent
 

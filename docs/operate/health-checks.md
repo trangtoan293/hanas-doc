@@ -26,7 +26,7 @@ Script cần quyền tạo, xoá và attach pod tạm trong các namespace, cùn
 |---|---|---|
 | 0. Release và workload | Release ở trạng thái deployed; Deployment, StatefulSet đủ replica Ready; Job hoàn tất. | Job đã bị dọn được coi là đã xong, không phân biệt được với Job bị xoá sau khi lỗi. |
 | 1. URL nội bộ | Gọi từng URL Service trong manifest từ namespace bên gọi. Đạt khi nhận được phản hồi HTTP. | Mã `401`, `403`, `404`, `500` vẫn được coi là có phản hồi. Không kiểm TCP của PostgreSQL và Redis. |
-| 2. Xác thực và dữ liệu | Issuer public khớp; client secret khớp Keycloak; query engine trả trạng thái `OK`; pod đến Keycloak public qua gateway; Có object trong đường dẫn MinIO đã khai; Secret PAT của Superset có dữ liệu. | Không chứng minh token exchange dùng được; PAT chỉ được kiểm là có dữ liệu, không kiểm hiệu lực hay quyền. |
+| 2. Xác thực và dữ liệu | Issuer public khớp; client secret khớp Keycloak; Federated Query trả trạng thái `OK`; pod đến Keycloak public qua gateway; Có object trong đường dẫn MinIO đã khai; Secret PAT của Superset có dữ liệu. | Không chứng minh token exchange dùng được; PAT chỉ được kiểm là có dữ liệu, không kiểm hiệu lực hay quyền. |
 | 2b. Compute, khi bật | CRD SparkApplication tồn tại; từng quyền của Role `compute-runner` đúng; ServiceAccount không phải cluster-admin; container Compute gọi được API server; container runner không đọc được token. | Cần quyền `kubectl auth can-i --as`, nên chỉ chạy từ máy có quyền đó. |
 | 3. Public | Kiểm tra host public, issuer và readiness của Ontology. | Script vẫn kiểm tra Ontology và có thể kiểm tra host catalog khi đã tắt; đối chiếu cấu hình nếu lớp này báo lỗi. |
 
@@ -88,7 +88,7 @@ Bộ quy tắc cảnh báo mẫu cho Compute và Ingestion nằm trong tài li�
 
 :::note Điều kiện
 
-Metrics của query engine và Spark Operator đang tắt trong values. Bật `metrics.enabled` của chart query engine và `prometheus.metrics.enable` của Spark Operator nếu bạn muốn thu thập.
+Metrics của Federated Query và Spark Operator đang tắt trong values. Bật `metrics.enabled` của chart Federated Query và `prometheus.metrics.enable` của Spark Operator nếu bạn muốn thu thập.
 
 :::
 
@@ -100,7 +100,7 @@ Metrics của query engine và Spark Operator đang tắt trong values. Bật `m
 | Dung lượng PVC | Số liệu của StorageClass hoặc `kubectl get pvc -A` |
 | Kết nối và lock PostgreSQL | Công cụ giám sát database |
 | Run lỗi và thời gian chạy | Màn hình lịch sử trong Hanas Console, hoặc log theo `event` |
-| Lỗi object storage | Log query engine, MinIO và Iceberg catalog |
+| Lỗi object storage | Log Federated Query, MinIO và Iceberg catalog |
 | Hạn của PAT | Theo dõi hạn của PAT cấp cho Superset và các dịch vụ |
 | Lỗi xác thực, exchange | Log Keycloak và ứng dụng |
 | Bản dump gần nhất | PVC backup của dbt runner, CronJob trong namespace dbt |

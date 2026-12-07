@@ -71,7 +71,7 @@ When a target table and its dbt model are linked, Console prefers to save datase
 
 ## Limitations
 
-Tags and terms describe assets. To control who can view the data, configure object permissions or policies in the query engine. See [Data access control](access-control.md).
+Tags and terms describe assets. To control who can view the data, configure object permissions or policies in Federated Query. See [Data access control](access-control.md).
 
 ## Next steps
 

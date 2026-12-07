@@ -71,7 +71,7 @@ Khi bảng đích và model dbt được liên kết, Console ưu tiên ghi tag 
 
 ## Giới hạn
 
-Tag và term mô tả tài sản. Để quy định ai được xem dữ liệu, cấu hình quyền đối tượng hoặc policy ở query engine. Xem [Phân quyền dữ liệu](access-control.md).
+Tag và term mô tả tài sản. Để quy định ai được xem dữ liệu, cấu hình quyền đối tượng hoặc policy ở Federated Query. Xem [Phân quyền dữ liệu](access-control.md).
 
 ## Tiếp theo
 

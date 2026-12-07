@@ -2,7 +2,7 @@
 title: Phân quyền dữ liệu
 sidebar_label: Phân quyền dữ liệu
 sidebar_position: 5
-description: Các miền quyền trong Hanas Data Platform, nơi cấu hình từng loại quyền, grant trên query engine, row access policy và column masking.
+description: Các miền quyền trong Hanas Data Platform, nơi cấu hình từng loại quyền, grant trên Federated Query, row access policy và column masking.
 ---
 
 Hanas Data Platform áp dụng quyền ở từng thành phần. Trang này giúp quản trị viên xác định nơi cấp quyền ứng dụng, cấp quyền trên đối tượng và giới hạn dữ liệu theo hàng hoặc cột.
@@ -12,7 +12,7 @@ Hanas Data Platform áp dụng quyền ở từng thành phần. Trang này giú
 | Miền | Quyết định điều gì | Cơ chế |
 |---|---|---|
 | Danh tính | Người dùng thuộc group và role nào. | Keycloak và **User Administration** trong Hanas Console. |
-| Query engine | Ai được đọc, ghi hoặc quản lý source, folder, bảng, view hay function. | Object grant theo user hoặc role. |
+| Federated Query | Ai được đọc, ghi hoặc quản lý source, folder, bảng, view hay function. | Object grant theo user hoặc role. |
 | Hàng và cột | Người dùng thấy hàng nào hoặc giá trị nào của cột. | Row access policy và column masking. |
 | Hanas Catalog | Ai xem, chỉnh sửa hoặc thu thập metadata. | Role Data Governance và quyền xem tài sản. |
 | dbt | Ai xem, sửa và chạy project. | Role dbt và quyền trên từng project. |
@@ -21,7 +21,7 @@ Hanas Data Platform áp dụng quyền ở từng thành phần. Trang này giú
 | Analytics | Ai dùng dashboard và dataset BI. | Role Superset ánh xạ từ Keycloak. |
 | Ontology | Ai mở và quản lý tài nguyên ontology. | Role Ontology và các quyền của ứng dụng. |
 
-Đồng bộ thành viên role từ Keycloak sang query engine cập nhật membership. Cấu hình object grant, quyền Analytics và quyền lưu trữ ở các thành phần tương ứng.
+Đồng bộ thành viên role từ Keycloak sang Federated Query cập nhật membership. Cấu hình object grant, quyền Analytics và quyền lưu trữ ở các thành phần tương ứng.
 
 ## Cấu hình ở đâu
 
@@ -44,7 +44,7 @@ Trong **Settings**, mở **User Administration** rồi chọn **Roles**. Để t
 
 :::note Điều kiện
 
-Bản triển khai cần bật mô-đun Data Governance. Hanas Catalog xét role từ realm hoặc client Data Governance đã cấu hình và lấy mức cao nhất. Nếu token chưa có role tương ứng, catalog dùng mức viewer. Admin của query engine có mức admin Data Governance.
+Bản triển khai cần bật mô-đun Data Governance. Hanas Catalog xét role từ realm hoặc client Data Governance đã cấu hình và lấy mức cao nhất. Nếu token chưa có role tương ứng, catalog dùng mức viewer. Admin của Federated Query có mức admin Data Governance.
 
 :::
 
@@ -56,7 +56,7 @@ Bản triển khai cần bật mô-đun Data Governance. Hanas Catalog xét role
 | Xóa thực thể khỏi catalog | | | Có |
 | Xem và quản lý source metadata, lần chạy và Secrets | | | Có |
 
-Quyền Data Governance xác định thao tác bạn được thực hiện. Catalog áp dụng quyền xem của query engine cho dataset liên quan, kể cả với admin Data Governance. Node dbt cần role dbt và quyền xem dataset hoặc đường dẫn tương ứng theo ánh xạ của catalog. Dataset Superset đã ánh xạ cần quyền Analytics và quyền xem các bảng query engine mà nó đọc. Với dashboard và chart, catalog kiểm tra thêm danh sách tài sản Superset cấp cho người xem.
+Quyền Data Governance xác định thao tác bạn được thực hiện. Catalog áp dụng quyền xem của Federated Query cho dataset liên quan, kể cả với admin Data Governance. Node dbt cần role dbt và quyền xem dataset hoặc đường dẫn tương ứng theo ánh xạ của catalog. Dataset Superset đã ánh xạ cần quyền Analytics và quyền xem các bảng Federated Query mà nó đọc. Với dashboard và chart, catalog kiểm tra thêm danh sách tài sản Superset cấp cho người xem.
 
 Đăng nhập lại sau khi thay đổi role nếu token của phiên hiện tại chưa có quyền mới. Để kiểm tra quyền xem SQL của node lineage, xem [Lineage](lineage.md).
 
@@ -83,7 +83,7 @@ Khi Pipeline thực hiện tác vụ Ingestion theo danh tính chủ Pipeline, c
 
 :::
 
-## Object grant trên query engine
+## Object grant trên Federated Query
 
 Bạn có thể cấp quyền trên source, folder, bảng, view hoặc function theo loại đối tượng. Ví dụ dưới đây cấp quyền đọc bảng khách hàng cho role `data_reader`.
 
@@ -129,7 +129,7 @@ Nếu gắn policy trên view, kiểm tra cả các quyền đọc trực tiếp
 
 :::caution Giới hạn hiện tại
 
-Query engine áp policy cho truy vấn chạy qua query engine, bao gồm truy vấn từ **SQL Studio** và SQL client. Khi Spark hoặc ứng dụng khác đọc trực tiếp từ lakehouse, bản triển khai phải kiểm soát quyền ở hệ thống lưu trữ hoặc catalog mà ứng dụng sử dụng.
+Federated Query áp policy cho truy vấn chạy qua Federated Query, bao gồm truy vấn từ **SQL Studio** và SQL client. Khi Spark hoặc ứng dụng khác đọc trực tiếp từ lakehouse, bản triển khai phải kiểm soát quyền ở hệ thống lưu trữ hoặc catalog mà ứng dụng sử dụng.
 
 :::
 
@@ -141,8 +141,8 @@ Các quy tắc dưới đây áp dụng khi bản triển khai bật mô-đun t�
 
 :::
 
-- **dbt.** Hệ thống áp cả role dbt và quyền project. Các mức project gồm **view**, **run**, **edit** và **manage**. Quyền chủ project vẫn chịu giới hạn của role hiện tại. `dbt-admin` có mức **manage** và quyền quản trị query engine không tự cấp role dbt.
-- **Analytics.** Khi Superset kết nối query engine bằng danh tính người xem, query engine áp object grant và policy của người đó.
+- **dbt.** Hệ thống áp cả role dbt và quyền project. Các mức project gồm **view**, **run**, **edit** và **manage**. Quyền chủ project vẫn chịu giới hạn của role hiện tại. `dbt-admin` có mức **manage** và quyền quản trị Federated Query không tự cấp role dbt.
+- **Analytics.** Khi Superset kết nối Federated Query bằng danh tính người xem, Federated Query áp object grant và policy của người đó.
 - **Ontology.** Quyền vào workspace phụ thuộc vào role Ontology. Xem [Quản trị ontology](../ontology/governance.md).
 
 ## Tiếp theo

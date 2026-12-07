@@ -12,7 +12,7 @@ Use this guide to install Hanas Data Platform on Kubernetes with the helmfile pa
 - The operator machine needs kubeconfig, permissions to create the selected resources, Helm, helmfile, Python 3, and kubectl. Install helm-diff to run `diff` or `apply`.
 - The cluster needs a StorageClass that provisions PVCs dynamically. Nodes must be able to pull the deployment images.
 - Prepare hostnames, gateway access, and TLS for your site. The installer can configure an existing APISIX gateway or run nginx on a node.
-- Prepare the query engine license and any external credentials your configuration requires. See the [configuration reference](configuration.md).
+- Prepare Federated Query license and any external credentials your configuration requires. See the [configuration reference](configuration.md).
 
 ## Installation steps
 
@@ -31,7 +31,7 @@ Use lowercase letters, digits, and hyphens in deployment names, starting with a 
 
 - Select `modules` and infrastructure features. The `lite` profile enables Hanas Catalog, Ontology, Kapas, Analytics, and dbt Studio. Use it as a starting point for a deployment without Compute, Ingestion, and Pipeline.
 - Set `hosts`, `scheme`, `gatewayIP`, and the `apisix` or `edge` block for your access method. Create DNS records or configure hosts on the test machine.
-- Select `storageClass`. If installing the query engine locally with MinIO disabled, configure existing object storage. On a shared cluster, check release names, namespaces, hostnames, buckets, and paths before installing.
+- Select `storageClass`. If installing Federated Query locally with MinIO disabled, configure existing object storage. On a shared cluster, check release names, namespaces, hostnames, buckets, and paths before installing.
 - To reuse a service, set its URL in `existing` and check the realm, clients, and permissions before rendering.
 
 ```yaml
@@ -49,7 +49,7 @@ With this example, you still need to configure access independently or use `edge
 Put external credentials in `environments/shared-secrets.yaml` before generating the secrets file. The script accepts dotted keys or nested YAML. The license is an example:
 
 ```yaml
-dremio:
+federatedQuery:
   licenseKeyB64: "<LICENSE_BASE64>"
 ```
 

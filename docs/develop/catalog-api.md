@@ -12,7 +12,7 @@ Hanas Catalog API là REST API của dịch vụ Hanas Catalog. Bạn dùng nó 
 Mọi endpoint nằm dưới `/api/v1`, và dịch vụ phục vụ dưới tiền tố `/catalog-api`. Qua gateway, URL có dạng `https://<host>/catalog-api/api/v1/...`; dịch vụ lắng nghe ở cổng 8091 trong cụm.
 
 - Entity được định danh bằng `urn`. Dữ liệu JSON dùng camelCase; thời gian là epoch milliseconds.
-- Đọc dữ liệu catalog ở mức người xem: tài khoản đăng nhập nào cũng tìm được, nhưng kết quả chỉ gồm tài sản mà tài khoản được phép xem ở query engine.
+- Đọc dữ liệu catalog ở mức người xem: tài khoản đăng nhập nào cũng tìm được, nhưng kết quả chỉ gồm tài sản mà tài khoản được phép xem ở Federated Query.
 - Tài liệu OpenAPI tương tác nằm tại `/catalog-api/docs`; kiểm tra sức khỏe tại `/catalog-api/health` (không cần token).
 
 ## Xác thực và quyền
@@ -20,7 +20,7 @@ Mọi endpoint nằm dưới `/api/v1`, và dịch vụ phục vụ dưới ti�
 | Yêu cầu | Chi tiết |
 |---|---|
 | Access token Keycloak | Header `Authorization: Bearer <access_token>` cho mọi endpoint, trừ health. |
-| Phiên query engine | Header phiên query engine (xem ví dụ bên dưới) khi đọc hoặc sửa tài sản của query engine; thiếu hoặc hết hạn trả 401. |
+| Phiên Federated Query | Header phiên Federated Query (xem ví dụ bên dưới) khi đọc hoặc sửa tài sản của Federated Query; thiếu hoặc hết hạn trả 401. |
 | Role | Suy ra từ role Keycloak `data-governance-*`: `viewer` (mặc định, không cần role), `editor`, `admin`. |
 
 Endpoint thu thập metadata và secret yêu cầu mức `admin`; endpoint ghi mô tả, tag, glossary, owner và lineage yêu cầu từ mức `editor`. Xem [Phân quyền dữ liệu](../govern/access-control.md) và [Xác thực và SSO](../operate/identity.md).
@@ -39,7 +39,7 @@ Bạn có thể xác nhận role hiện tại bằng `GET /api/v1/me`, trả v�
 ```bash
 curl -s -X POST "https://<host>/catalog-api/api/v1/catalog/search" \
   -H "Authorization: Bearer <access_token>" \
-  -H "X-Dremio-Token: <session_token>" \
+  -H "X-Federated-Query-Token: <session_token>" \
   -H "Content-Type: application/json" \
   -d '{"query": "transactions", "start": 0, "count": 10,
        "filters": [{"field": "_entityType", "values": ["DATASET"]}]}'

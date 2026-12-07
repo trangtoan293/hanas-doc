@@ -30,11 +30,11 @@ flowchart LR
     D -. "Optional" .-> F["Analytics or Kapas"]
 ```
 
-The quickstart uses sample data prepared by the deployment team. Reflections are a query engine feature and require the appropriate permissions. Analytics and Kapas also require their respective modules.
+The quickstart uses sample data prepared by the deployment team. Reflections are a Federated Query feature and require the appropriate permissions. Analytics and Kapas also require their respective modules.
 
 ## Before you begin
 
-You need the Hanas Console address, an account, and the data scope you are authorized to use. To add a source or save a view, you also need permissions in the query engine and on the destination location.
+You need the Hanas Console address, an account, and the data scope you are authorized to use. To add a source or save a view, you also need permissions in Federated Query and on the destination location.
 
 :::tip
 

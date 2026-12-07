@@ -79,7 +79,7 @@
       "id": "source",
       "type": "external",
       "label": "Nguồn",
-      "sublabel": "Query Engine · Oracle · dbt"
+      "sublabel": "Federated Query · Oracle · dbt"
     }
   ],
   "segments": [
@@ -240,7 +240,7 @@
       "title": "Mở rộng dễ dàng",
       "items": [
         "Nhiều runner chạy song song an toàn",
-        "Connector query engine riêng, có lineage view"
+        "Connector Federated Query riêng, có lineage view"
       ]
     }
   ]

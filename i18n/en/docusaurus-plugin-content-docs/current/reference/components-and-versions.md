@@ -18,11 +18,11 @@ The values below come from the installer updated on 30 November 2026. A deployme
 | Component | Role |
 |---|---|
 | Hanas Console | Web interface and reverse proxy to platform APIs. |
-| User API | Manages users, groups, and roles and synchronizes them with the query engine. The Hanas Console chart installs it by default. |
-| query engine | Executes SQL, manages views and Reflections, and provides a REST API and SQL client endpoints. |
+| User API | Manages users, groups, and roles and synchronizes them with Federated Query. The Hanas Console chart installs it by default. |
+| Federated Query | Executes SQL, manages views and Reflections, and provides a REST API and SQL client endpoints. |
 | Keycloak | Manages identities, single sign-on, and OIDC token issuance. |
-| ZooKeeper | Coordinates query engine nodes. |
-| Initialization Jobs | Seed the Keycloak realm and configure the query engine. Separate Jobs issue a Superset PAT or configure APISIX routes when required. |
+| ZooKeeper | Coordinates Federated Query nodes. |
+| Initialization Jobs | Seed the Keycloak realm and configure Federated Query. Separate Jobs issue a Superset PAT or configure APISIX routes when required. |
 
 :::note Requirements
 
@@ -35,7 +35,7 @@ The installer uses the `modules` list to select modules and their corresponding 
 | `governance` | Hanas Catalog, including the API and metadata ingestion runner. |
 | `ontology` | Ontology API and graph worker. |
 | `agent` | Kapas, including agents and tools. |
-| `analytics` | Apache Superset. When the installer deploys Superset, the PAT Job requires a query engine managed by the same installer. |
+| `analytics` | Apache Superset. When the installer deploys Superset, the PAT Job requires a Federated Query deployment managed by the same installer. |
 | `dbt` | dbt runner for dbt projects, runs, and schedules. |
 | `pipeline` | dbt runner for the in-project Pipeline engine. |
 | `compute` | Compute in the dbt runner pod, a separate Spark Operator release, and the Apache Spark image used for runs. |
@@ -62,18 +62,18 @@ This excerpt shows the `repository` and `tag` fields from `environments/images.y
 ```yaml
 images:
   consoleUi:
-    repository: katalysthub/dremio-ee-ui
+    repository: katalysthub/federated-query-ui
     tag: "20261130-bb31ab8e@sha256:6e0959a7c00462fc70f1a6975fea97d0894b68f6e6149c59e076f44a1b5927ce"
   consoleUserApi:
-    repository: katalysthub/dremio-user-api
+    repository: katalysthub/federated-query-user-api
     tag: "20261130-bb31ab8e@sha256:3d0de350ffa54719f4655aa8eb146e2ab9ba725c372e557a8cfe41ed69885a5b"
-  dremio:
-    repository: nghnhhquang/dremio-kt
+  federatedQuery:
+    repository: nghnhhquang/federated-query
     tag: "26.1.6"
   zookeeper:
     repository: katalyst147/bitnami_zookeeper
     tag: "3.9.5-UBI9-r1"
-  dremioInitBase:
+  federatedQueryInitBase:
     repository: katalyst147/base
     tag: "UBI9.3-r1"
   keycloak:
@@ -143,7 +143,7 @@ images:
 
 | Component | Installer version |
 |---|---|
-| query engine | 26.1.6 |
+| Federated Query | 26.1.6 |
 | Keycloak | 26.3.3, theme image `26.3.3-2.2` |
 | Apache Superset | 6.1.0 |
 | Apache Spark in the Compute Spark image | 4.1.3 |

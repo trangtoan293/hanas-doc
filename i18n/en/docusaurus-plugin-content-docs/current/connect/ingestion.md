@@ -66,7 +66,7 @@ With the current Helm configuration, OLake runs in the worker pod. Running an OL
 8. Review **Run schedule** and **Start the first run now**. New flows default to **Manual only**; tick **Start the first run now** to load right after creating.
 9. Select **Create ingestion** to save the flow.
 
-While you browse, the wizard reads configuration through your query engine session. If masked information is required, enter and save it in the connection dialog. Runs use the saved copy. After a source changes in **Connections**, its owner can reopen the connection from **Configuration**, review the fields, and save it again.
+While you browse, the wizard reads configuration through your Federated Query session. If masked information is required, enter and save it in the connection dialog. Runs use the saved copy. After a source changes in **Connections**, its owner can reopen the connection from **Configuration**, review the fields, and save it again.
 
 Destination checks verify that the catalog responds and try to read the namespace. With Hive Metastore, the warehouse must use `s3a://`. If the namespace is missing, creation and write permissions are tested in practice on the first run.
 

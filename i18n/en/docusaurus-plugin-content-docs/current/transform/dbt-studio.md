@@ -73,11 +73,11 @@ from {{ source('bronze_retail', 'account') }}
 
 ## Connections, targets, and table locations
 
-The `dev` target uses the project connection. A `dbt-admin` manages connections, attaches the project connection, configures additional targets, and can regenerate `profiles.yml`. Query engine administration does not grant the dbt admin role.
+The `dev` target uses the project connection. A `dbt-admin` manages connections, attaches the project connection, configures additional targets, and can regenerate `profiles.yml`. Federated Query administration does not grant the dbt admin role.
 
 :::note Requirements
 
-The platform query engine connection uses the caller's identity. In PAT mode, Hanas Console obtains a per-user PAT from your signed-in session when you open dbt Studio. In token exchange mode, the runner uses the Keycloak flow. Scheduled runs use the schedule creator's identity and the deployment's authentication requirements.
+The platform Federated Query connection uses the caller's identity. In PAT mode, Hanas Console obtains a per-user PAT from your signed-in session when you open dbt Studio. In token exchange mode, the runner uses the Keycloak flow. Scheduled runs use the schedule creator's identity and the deployment's authentication requirements.
 
 :::
 
@@ -85,7 +85,7 @@ A **Compute Engine (Spark)** target runs commands that need a warehouse in a Spa
 
 ### Where tables go
 
-Under **Project settings** → **General** → **Where tables go**, users with edit access select a query engine target, the Lakehouse source, and a **Folder**, then select **Save location**. The line above the editor shows the destination for the selected target.
+Under **Project settings** → **General** → **Where tables go**, users with edit access select a Federated Query target, the Lakehouse source, and a **Folder**, then select **Save location**. The line above the editor shows the destination for the selected target.
 
 Table, incremental, seed, and snapshot outputs use a storage location such as `<source>.<folder>`. A model's schema, when set, is appended according to the adapter's rules. Views use the connection's space. A model's `database` setting does not change the table storage location.
 

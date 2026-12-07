@@ -2,7 +2,7 @@
 title: Manage users, groups, and roles
 sidebar_label: Manage users
 sidebar_position: 7
-description: Create and manage users, groups, and roles in Console Settings, synchronized through Keycloak to the query engine and applications.
+description: Create and manage users, groups, and roles in Console Settings, synchronized through Keycloak to Federated Query and applications.
 ---
 
 In Hanas Data Platform, administrators use **Settings** > **User Administration** to manage users and roles in Hanas Console. Manage groups in Keycloak.
@@ -13,13 +13,13 @@ In Hanas Data Platform, administrators use **Settings** > **User Administration*
 flowchart LR
   A["Console Settings"] --> B["User API"]
   B --> C["Keycloak: users, groups, roles"]
-  B --> D["Query engine: users and roles"]
+  B --> D["Federated Query: users and roles"]
   C --> E["Token: roles and groups claim"]
   E --> F["dbt, Ontology, Ingestion, Hanas Catalog, Superset, Iceberg catalog"]
 ```
 
 - Keycloak is the identity source. Users, groups, and roles are created there.
-- The query engine receives a synchronized copy of users and roles to enforce data permissions.
+- Federated Query receives a synchronized copy of users and roles to enforce data permissions.
 - Every other application reads roles and groups from the user's token and decides access itself. See the role table in [Authentication and SSO](identity.md).
 
 ## Settings layout
@@ -40,7 +40,7 @@ Groups and tabs for modules outside the deployment do not appear. A deployment w
 ## Requirements
 
 - An account with the `admin` role and `realm-management` permissions for user management to act on Keycloak.
-- Hanas Console, User API, Keycloak, and the query engine running.
+- Hanas Console, User API, Keycloak, and Federated Query running.
 - For the matching module: `ontology-admin`, `ingest-admin`, or Hanas Catalog administration rights.
 
 If the token lacks `realm-management` roles, the UI shows a warning and create, edit, and delete calls are rejected by Keycloak with `403`.
@@ -52,19 +52,19 @@ If the token lacks `realm-management` roles, the UI shows a warning and create, 
 1. Open **Settings** > **User Administration** and select the **Users** tab.
 2. Choose **New User**, then enter the username, email, full name, and initial password.
 3. Select roles from the application permissions shown in the form.
-4. Select **Create User**. The User API creates the user in Keycloak, then provisions a query engine identity. If the second step fails, the API attempts to roll back the new Keycloak account.
+4. Select **Create User**. The User API creates the user in Keycloak, then provisions a Federated Query identity. If the second step fails, the API attempts to roll back the new Keycloak account.
 
 The username must match the SSO claim exactly (`preferred_username`), otherwise the first sign-in does not map to the pre-created user. Usernames may not contain uppercase letters.
 
 ### Create roles and groups
 
 1. Under **Settings** > **User Administration**, open the **Roles** tab.
-2. Choose **New Role**, set the name, pick the scope (Keycloak or the query engine), and add a description.
+2. Choose **New Role**, set the name, pick the scope (Keycloak or Federated Query), and add a description.
 3. Assign users with **Assign**, or open **Permissions** to grant privileges on data objects.
 
 Create groups directly in Keycloak. Groups appear in the `groups` claim as full paths. Ingestion uses that claim when you share an ingestion flow with a group.
 
-The **Roles** tab also syncs role membership from Keycloak to the query engine: choose **Sync all**, review the changes, then apply. Only direct assignments count; users who inherit a role through a group or composite role are ignored.
+The **Roles** tab also syncs role membership from Keycloak to Federated Query: choose **Sync all**, review the changes, then apply. Only direct assignments count; users who inherit a role through a group or composite role are ignored.
 
 ### Assign application roles
 
@@ -79,7 +79,7 @@ Synchronizing roles does not grant all data permissions. Three kinds of permissi
 | Permission kind | Managed in |
 |---|---|
 | Application access | Keycloak roles. |
-| Data object access (source, workspace, folder, view, table) | Query engine grants; see [Data access control](../govern/access-control.md). |
+| Data object access (source, workspace, folder, view, table) | Federated Query grants; see [Data access control](../govern/access-control.md). |
 | Superset and storage access | Superset roles and the matching storage credentials. |
 
 **Permissions** shows direct and role-based grants. When the direct grant list reaches its 100-row limit, select **View all** to use a SQL query.
@@ -105,7 +105,7 @@ Changing the application admin password directly in Keycloak can be reset to the
 - A user signs in but an application returns `403`: check the matching role and sign in again.
 - User creation fails with `403` from Keycloak: the token lacks `realm-management` (`manage-users`, `view-users`).
 - A user cannot see an ingestion flow shared with a group: check the `groups` mapper and group assignment.
-- A user is missing from the query engine: have them sign in through SSO once, or create them on the **Users** tab first.
+- A user is missing from Federated Query: have them sign in through SSO once, or create them on the **Users** tab first.
 
 See also [Troubleshooting](troubleshooting.md).
 

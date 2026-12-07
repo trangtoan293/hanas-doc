@@ -172,7 +172,7 @@ To remove a project, a user with **Can manage** and a dbt role that permits edit
 
 :::caution Current limitations
 
-Spark accesses the lakehouse using the configured catalog identity. Query engine row access and masking do not apply when Spark reads files directly. A Spark step in a Pipeline currently needs a user identity.
+Spark accesses the lakehouse using the configured catalog identity. Federated Query row access and masking do not apply when Spark reads files directly. A Spark step in a Pipeline currently needs a user identity.
 
 :::
 

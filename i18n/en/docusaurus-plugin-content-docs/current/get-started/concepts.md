@@ -15,15 +15,15 @@ A **feature flag** is a global switch an administrator sets, such as **AI Featur
 
 ## Data and queries
 
-A **source** is a connection from the query engine to an external data system, such as a relational database or object storage. After you add a source, you browse and query the data without copying it. See [Direct-query data sources](../connect/data-sources.md).
+A **source** is a connection from Federated Query to an external data system, such as a relational database or object storage. After you add a source, you browse and query the data without copying it. See [Direct-query data sources](../connect/data-sources.md).
 
-A **physical dataset** is a table or file in a source that the query engine has recognized, with a schema and an access format. A physical dataset is the original data, not saved SQL. See [Direct-query data sources](../connect/data-sources.md).
+A **physical dataset** is a table or file in a source that Federated Query has recognized, with a schema and an access format. A physical dataset is the original data, not saved SQL. See [Direct-query data sources](../connect/data-sources.md).
 
 A **view** (virtual dataset) is a SQL statement that is saved and named for reuse; the result is computed when queried. See [Workspaces, folders, and views](../query/spaces-and-views.md).
 
 A **workspace** (space) and a **folder** are logical containers for organizing views and datasets, and they are also the unit for granting permissions. See [Workspaces, folders, and views](../query/spaces-and-views.md).
 
-A **Reflection** is a data structure the query engine precomputes and stores to accelerate queries. The planner uses a Reflection only when it finds it suitable, so the benefit depends on the query and the refresh state. See [Accelerate queries with Reflections](../query/acceleration.md).
+A **Reflection** is a data structure Federated Query precomputes and stores to accelerate queries. The planner uses a Reflection only when it finds it suitable, so the benefit depends on the query and the refresh state. See [Accelerate queries with Reflections](../query/acceleration.md).
 
 A **job** is one execution of SQL, with a status, timing, and a profile for analysis. See [Job history and query profiles](../query/jobs.md).
 
@@ -73,7 +73,7 @@ The **AI panel** is the chat frame on the right edge of Console. Open it with **
 
 ## Identity and access
 
-A **role** is a set of permissions assigned to a user or group; Keycloak roles control access to services, while grants on data objects are checked by the query engine. See [Manage users, groups, and roles](../operate/user-management.md) and [Data access control](../govern/access-control.md).
+A **role** is a set of permissions assigned to a user or group; Keycloak roles control access to services, while grants on data objects are checked by Federated Query. See [Manage users, groups, and roles](../operate/user-management.md) and [Data access control](../govern/access-control.md).
 
 A **PAT** (personal access token) is a personal token that SQL clients or scripts use to call APIs on your behalf. You create a PAT from the account menu, under **Access Tokens**. See [Integration overview](../develop/index.md).
 

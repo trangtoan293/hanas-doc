@@ -5,17 +5,17 @@ sidebar_position: 1
 description: Thêm source trong Connections, cấu hình làm mới metadata và xem trước dữ liệu trước khi truy vấn bằng SQL.
 ---
 
-Trang này hướng dẫn bạn kết nối nguồn dữ liệu với **Hanas Data Platform** để query engine truy vấn tại chỗ. Bạn có thể duyệt bảng, xem trước dữ liệu và mở bảng trong **SQL Studio** từ **Hanas Console**.
+Trang này hướng dẫn bạn kết nối nguồn dữ liệu với **Hanas Data Platform** để Federated Query truy vấn tại chỗ. Bạn có thể duyệt bảng, xem trước dữ liệu và mở bảng trong **SQL Studio** từ **Hanas Console**.
 
 ## Khái niệm
 
 | Khái niệm | Ý nghĩa |
 |---|---|
 | Source | Kết nối tới một hệ thống bên ngoài. Cây dữ liệu phản ánh cấu trúc mà connector công bố. |
-| Physical dataset | Bảng hoặc dữ liệu dạng tệp đã có định dạng để query engine đọc bằng SQL. |
+| Physical dataset | Bảng hoặc dữ liệu dạng tệp đã có định dạng để Federated Query đọc bằng SQL. |
 | View | Truy vấn đã lưu để dùng lại. View có thể đọc physical dataset hoặc view khác. |
 
-Hộp thoại **Add Source** nhận danh sách loại source từ query engine. Dùng danh sách trong môi trường của bạn để xác định connector có thể tạo.
+Hộp thoại **Add Source** nhận danh sách loại source từ Federated Query. Dùng danh sách trong môi trường của bạn để xác định connector có thể tạo.
 
 | Nhóm | Ví dụ |
 |---|---|
@@ -25,9 +25,9 @@ Hộp thoại **Add Source** nhận danh sách loại source từ query engine. 
 
 ## Điều kiện cần
 
-- Tài khoản có quyền tạo source trong query engine.
+- Tài khoản có quyền tạo source trong Federated Query.
 - Endpoint và thông tin xác thực của hệ thống nguồn, cùng bucket hoặc đường dẫn gốc nếu connector yêu cầu.
-- Kết nối mạng từ query engine tới hệ thống nguồn. Để xem trước bảng, tài khoản của bạn cần có quyền truy vấn bảng đó.
+- Kết nối mạng từ Federated Query tới hệ thống nguồn. Để xem trước bảng, tài khoản của bạn cần có quyền truy vấn bảng đó.
 
 ## Thêm source
 
@@ -35,7 +35,7 @@ Hộp thoại **Add Source** nhận danh sách loại source từ query engine. 
 2. Chọn **New Source**.
 3. Trong **Manual Setup**, tìm và chọn loại connector.
 4. Nhập tên và cấu hình kết nối theo các trường của connector. Mở **Advanced Options** nếu connector có tuỳ chọn cần điều chỉnh.
-5. Chọn **Save**. Query engine thử kết nối khi tạo source và Console hiển thị lý do nếu yêu cầu thất bại.
+5. Chọn **Save**. Federated Query thử kết nối khi tạo source và Console hiển thị lý do nếu yêu cầu thất bại.
 
 Với connector có lựa chọn **Master Credentials**, form tạo mới ưu tiên phương thức này. Nhập tài khoản và mật khẩu truy cập nguồn, hoặc chọn phương thức khác phù hợp với hệ thống.
 
@@ -90,7 +90,7 @@ Chọn bảng hoặc view để mở panel chi tiết. **Preview** chạy truy v
 |---|---|
 | **Save** bị tắt | Kiểm tra tên và thông báo cạnh nút. Nếu form connector tải lỗi, quay lại danh sách và chọn lại loại source. |
 | **Save** báo lỗi trường | Đọc thông báo cạnh các trường được đánh dấu, sửa giá trị rồi lưu lại. |
-| Tạo source báo lỗi kết nối | Kiểm tra host, cổng, thông tin xác thực và mạng từ query engine tới nguồn. |
+| Tạo source báo lỗi kết nối | Kiểm tra host, cổng, thông tin xác thực và mạng từ Federated Query tới nguồn. |
 | Bảng mới chưa xuất hiện | Kiểm tra quyền ở hệ thống nguồn và chu kỳ **Dataset Discovery** trong **Metadata**. |
 | **Preview** báo lỗi đọc | Kiểm tra quyền truy vấn. Với dataset dạng tệp, kiểm tra định dạng và dấu phân tách. |
 

@@ -20,7 +20,7 @@ Role đến từ danh tính của người dùng; xem [Quản lý người dùng
 
 :::caution Giới hạn hiện tại
 
-Workspace là phạm vi dự án, nhưng chưa có danh sách thành viên riêng cho từng workspace. Quyền truy cập dựa trên role và tenant. Cờ `hidden` và business group không phải cơ chế phân quyền; hãy dùng grant, row access và masking tại query engine, xem [Phân quyền dữ liệu](../govern/access-control.md).
+Workspace là phạm vi dự án, nhưng chưa có danh sách thành viên riêng cho từng workspace. Quyền truy cập dựa trên role và tenant. Cờ `hidden` và business group không phải cơ chế phân quyền; hãy dùng grant, row access và masking tại Federated Query, xem [Phân quyền dữ liệu](../govern/access-control.md).
 
 :::
 
@@ -70,7 +70,7 @@ Trong **Publish** của Project IDE, admin xem danh sách dataset, field và rel
 
 Audit log ghi tenant, người thực hiện, hành động, tài nguyên và chi tiết. Các thao tác quan trọng như gửi, từ chối, import, publish, kích hoạt và action request đều được ghi. Admin đọc audit log qua giao diện hoặc API.
 
-Audit log lưu thay đổi của ontology, không lưu bản sao dữ liệu nghiệp vụ, vốn vẫn nằm ở query engine.
+Audit log lưu thay đổi của ontology, không lưu bản sao dữ liệu nghiệp vụ, vốn vẫn nằm ở Federated Query.
 
 ## Import và export
 

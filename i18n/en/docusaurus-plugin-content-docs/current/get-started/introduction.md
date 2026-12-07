@@ -23,7 +23,7 @@ For example, customer, account, and transaction data can be standardized into an
 
 **Hanas Console** brings together the areas for connecting data, SQL Studio, development, administration, and analytics. Menus depend on the modules in the deployment, your permissions, and the feature configuration; each backend still checks permissions when it receives a request.
 
-The **query engine** runs SQL on supported sources and lakehouse tables. It manages datasets, views, jobs, profiles, and Reflections, and provides a REST API and SQL client interfaces.
+The **Federated Query** runs SQL on supported sources and lakehouse tables. It manages datasets, views, jobs, profiles, and Reflections, and provides a REST API and SQL client interfaces.
 
 A **view** stores a SQL definition for reuse instead of storing the full result separately. A **Reflection** creates data structures that accelerate queries when the planner finds a suitable plan. The benefit depends on the query, the data, the refresh state, and the deployment configuration.
 
@@ -41,7 +41,7 @@ A **view** stores a SQL definition for reuse instead of storing the full result 
 
 **Hanas Catalog** stores and serves metadata for searching, discovering, and governing data assets. Schema, descriptions, owners, glossary, tags, and lineage depend on the metadata sources that are collected.
 
-**Ontology** defines concepts, object types, properties, link types, and metrics bound to datasets. You design in **Ontology Workspace**, validate the mapping, then publish and activate the version that serves users. PostgreSQL stores Ontology definitions and state; business records are queried through the query engine.
+**Ontology** defines concepts, object types, properties, link types, and metrics bound to datasets. You design in **Ontology Workspace**, validate the mapping, then publish and activate the version that serves users. PostgreSQL stores Ontology definitions and state; business records are queried through Federated Query.
 
 Catalog and Ontology serve different needs. Catalog describes data assets; Ontology organizes the business model with bindings and query rules. Attaching a glossary term to a table does not automatically create a binding for an object type.
 
@@ -49,11 +49,11 @@ Catalog and Ontology serve different needs. Catalog describes data assets; Ontol
 
 **Kapas** provides conversations, agents, and tools that help find data, write SQL, and compute configured metrics. What it can do depends on the agent, the model, permissions, and the target service; verify analysis results against the source.
 
-**Analytics**, which integrates **Apache Superset**, provides BI datasets, charts, and dashboards in Console. BI datasets reference data through configured connections; saving a view in the query engine does not automatically create a dashboard.
+**Analytics**, which integrates **Apache Superset**, provides BI datasets, charts, and dashboards in Console. BI datasets reference data through configured connections; saving a view in Federated Query does not automatically create a dashboard.
 
 ### Identity and storage
 
-**Keycloak** provides identity and SSO for integrated applications. Groups and roles support per-service authorization, while permissions on sources, tables, or views are checked at the query engine.
+**Keycloak** provides identity and SSO for integrated applications. Groups and roles support per-service authorization, while permissions on sources, tables, or views are checked at Federated Query.
 
 **Apache Iceberg on object storage** is the lakehouse table storage layer, consisting of data files, metadata, and snapshots. Object storage can be MinIO or a compatible service, depending on the environment configuration. The Iceberg catalog manages table lookup; Hanas Catalog serves business and governance metadata.
 
@@ -63,7 +63,7 @@ Each deployment selects the modules it needs. The installer can deploy services 
 
 | Module | Components installed | Console menus |
 |---|---|---|
-| Core (always present) | Query engine, Keycloak, Console, User API | Home, Connections, SQL Studio; Overview, Engine, and Settings for administrators |
+| Core (always present) | Federated Query, Keycloak, Console, User API | Home, Connections, SQL Studio; Overview, Engine, and Settings for administrators |
 | `governance` | Hanas Catalog | Data Governance |
 | `ontology` | Ontology API, with an optional graph worker | Ontology |
 | `agent` | Kapas | AI panel (Kapas) |
@@ -91,7 +91,7 @@ The modules in the table must be selected for the deployment and configured befo
 
 :::caution Current limitations
 
-The list of visible connectors, Iceberg write capabilities, and administration APIs depend on the deployed query engine version. Query engine policies do not automatically apply to Spark or Ingestion when they access storage with their own credentials.
+The list of visible connectors, Iceberg write capabilities, and administration APIs depend on the deployed Federated Query version. Federated Query policies do not automatically apply to Spark or Ingestion when they access storage with their own credentials.
 
 :::
 

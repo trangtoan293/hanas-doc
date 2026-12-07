@@ -9,7 +9,7 @@ Ontology Workspace trong Hanas Data Platform là nơi tác giả thiết kế m�
 
 :::note Điều kiện
 
-Bản triển khai cần bật mô-đun Ontology. Role `ontology-editor` hoặc `ontology-admin` cho phép soạn draft và mở IDE. Tạo project, publish, rollback và kích hoạt deployment cần `ontology-admin`. Để xem trước record, bạn cần quyền đọc dataset tại query engine.
+Bản triển khai cần bật mô-đun Ontology. Role `ontology-editor` hoặc `ontology-admin` cho phép soạn draft và mở IDE. Tạo project, publish, rollback và kích hoạt deployment cần `ontology-admin`. Để xem trước record, bạn cần quyền đọc dataset tại Federated Query.
 
 :::
 

@@ -18,11 +18,11 @@ Các giá trị dưới đây lấy từ bộ cài cập nhật ngày 30/11/2026
 | Thành phần | Vai trò |
 |---|---|
 | Hanas Console | Giao diện web và reverse proxy tới các API của nền tảng. |
-| User API | Quản lý người dùng, group và role, đồng thời đồng bộ với query engine. Chart Hanas Console cài User API theo mặc định. |
-| query engine | Thực thi SQL, quản lý view và Reflection, cung cấp REST API và điểm kết nối cho SQL client. |
+| User API | Quản lý người dùng, group và role, đồng thời đồng bộ với Federated Query. Chart Hanas Console cài User API theo mặc định. |
+| Federated Query | Thực thi SQL, quản lý view và Reflection, cung cấp REST API và điểm kết nối cho SQL client. |
 | Keycloak | Quản lý danh tính, đăng nhập một lần và cấp token OIDC. |
-| ZooKeeper | Điều phối các node của query engine. |
-| Job khởi tạo | Khởi tạo realm Keycloak và cấu hình query engine. Các Job riêng cấp PAT cho Superset hoặc cấu hình route APISIX khi cần. |
+| ZooKeeper | Điều phối các node của Federated Query. |
+| Job khởi tạo | Khởi tạo realm Keycloak và cấu hình Federated Query. Các Job riêng cấp PAT cho Superset hoặc cấu hình route APISIX khi cần. |
 
 :::note Điều kiện
 
@@ -35,7 +35,7 @@ Bộ cài dùng danh sách `modules` để chọn mô-đun và các mục tươn
 | `governance` | Hanas Catalog, gồm API và tiến trình thu thập metadata. |
 | `ontology` | Ontology API và graph worker. |
 | `agent` | Kapas, gồm agent và tool. |
-| `analytics` | Apache Superset. Khi cài Superset bằng bộ cài, Job cấp PAT cần query engine do cùng bộ cài quản lý. |
+| `analytics` | Apache Superset. Khi cài Superset bằng bộ cài, Job cấp PAT cần Federated Query do cùng bộ cài quản lý. |
 | `dbt` | dbt runner cho project, lần chạy và lịch dbt. |
 | `pipeline` | dbt runner cho engine Pipeline trong project. |
 | `compute` | Compute chạy trong pod dbt runner, Spark Operator ở release riêng và image Apache Spark dùng cho các lần chạy. |
@@ -62,18 +62,18 @@ Khối sau trích các trường `repository` và `tag` từ `environments/image
 ```yaml
 images:
   consoleUi:
-    repository: katalysthub/dremio-ee-ui
+    repository: katalysthub/federated-query-ui
     tag: "20261130-bb31ab8e@sha256:6e0959a7c00462fc70f1a6975fea97d0894b68f6e6149c59e076f44a1b5927ce"
   consoleUserApi:
-    repository: katalysthub/dremio-user-api
+    repository: katalysthub/federated-query-user-api
     tag: "20261130-bb31ab8e@sha256:3d0de350ffa54719f4655aa8eb146e2ab9ba725c372e557a8cfe41ed69885a5b"
-  dremio:
-    repository: nghnhhquang/dremio-kt
+  federatedQuery:
+    repository: nghnhhquang/federated-query
     tag: "26.1.6"
   zookeeper:
     repository: katalyst147/bitnami_zookeeper
     tag: "3.9.5-UBI9-r1"
-  dremioInitBase:
+  federatedQueryInitBase:
     repository: katalyst147/base
     tag: "UBI9.3-r1"
   keycloak:
@@ -143,7 +143,7 @@ images:
 
 | Thành phần | Phiên bản trong bộ cài |
 |---|---|
-| query engine | 26.1.6 |
+| Federated Query | 26.1.6 |
 | Keycloak | 26.3.3, image theme `26.3.3-2.2` |
 | Apache Superset | 6.1.0 |
 | Apache Spark trong image Spark của Compute | 4.1.3 |

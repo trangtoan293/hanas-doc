@@ -82,7 +82,7 @@ env:
   QWENPAW_DEFAULT_API_KEY: "<from secret>"
 ```
 
-Both the provider and model variables are required to initialize an active model. For a custom provider, also set its base URL. The installer sets the startup variables from `kapas.defaultModel` and the key in the secrets file. For data integrations, check the query engine, Ontology, dbt, and Superset endpoints so Kapas calls the intended systems. See the [configuration reference](configuration.md).
+Both the provider and model variables are required to initialize an active model. For a custom provider, also set its base URL. The installer sets the startup variables from `kapas.defaultModel` and the key in the secrets file. For data integrations, check Federated Query, Ontology, dbt, and Superset endpoints so Kapas calls the intended systems. See the [configuration reference](configuration.md).
 
 ## On-prem models
 

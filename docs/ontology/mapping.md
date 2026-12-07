@@ -5,7 +5,7 @@ sidebar_position: 3
 description: Ánh xạ object type, property và link type vào dataset, khóa và điều kiện join; dùng automap, Mapping Studio và agent mapping để tăng tốc.
 ---
 
-Trong Hanas Data Platform, mapping nối mô hình nghiệp vụ với bảng hoặc view trong query engine. Trang này dành cho tác giả ontology cần biến một concept thành object type có thể truy vấn, kèm property và quan hệ.
+Trong Hanas Data Platform, mapping nối mô hình nghiệp vụ với bảng hoặc view trong Federated Query. Trang này dành cho tác giả ontology cần biến một concept thành object type có thể truy vấn, kèm property và quan hệ.
 
 Mapping có hai lối vào cùng một bản nháp: màn **Connect data** của Workbench theo biểu mẫu, và tab **Mapping** của Project IDE theo sơ đồ bảng – concept.
 
@@ -19,13 +19,13 @@ Mapping có hai lối vào cùng một bản nháp: màn **Connect data** của 
 | Link mapping | Một hoặc nhiều cặp cột `source_field` và `target_field` dùng để join hai object type. |
 | Grain và date policy | Cách dataset biểu diễn thời gian: không có ngày, snapshot theo ngày hoặc khoảng hiệu lực. |
 
-Dataset binding phải là đường dẫn hợp lệ trong query engine. Với khóa gồm nhiều cột, ontology lưu khóa composite và mã hóa giá trị khi cần dùng trong API, nên bạn không tự ghép chuỗi khóa trong ứng dụng.
+Dataset binding phải là đường dẫn hợp lệ trong Federated Query. Với khóa gồm nhiều cột, ontology lưu khóa composite và mã hóa giá trị khi cần dùng trong API, nên bạn không tự ghép chuỗi khóa trong ứng dụng.
 
 ## Điều kiện cần
 
 - Mô-đun Ontology đã bật.
 - Role `ontology-editor` hoặc `ontology-admin` trong workspace.
-- Dataset đã tồn tại trong query engine và bạn có quyền đọc để kiểm tra schema.
+- Dataset đã tồn tại trong Federated Query và bạn có quyền đọc để kiểm tra schema.
 - Concept đã được chọn là cần runtime. Concept chỉ làm từ vựng không cần mapping.
 
 :::note Điều kiện
@@ -83,7 +83,7 @@ Với dataset snapshot, đặt cột thời gian và chọn `daily_snapshot` là
 3. Chạy **mapping analysis** để biết mức phủ và các đề xuất còn lại.
 4. Mở **Check & publish** để validate toàn bộ draft.
 
-Preview đọc dữ liệu bằng danh tính của bạn. Một người dùng khác có thể thấy kết quả khác nếu có row access hoặc masking khác tại query engine.
+Preview đọc dữ liệu bằng danh tính của bạn. Một người dùng khác có thể thấy kết quả khác nếu có row access hoặc masking khác tại Federated Query.
 
 ## Tab Mapping trong Project IDE
 
@@ -123,7 +123,7 @@ Automap có thể dùng heuristic khi model không khả dụng. Các luồng ag
 :::caution Giới hạn hiện tại
 
 - Kiểu `array_string` được hiển thị nhưng không hỗ trợ search, filter, sort hoặc aggregate.
-- Cờ `hidden` chỉ điều khiển trình bày. Để chặn cột, dùng masking và grant tại query engine.
+- Cờ `hidden` chỉ điều khiển trình bày. Để chặn cột, dùng masking và grant tại Federated Query.
 - Concept, business group hoặc shared property type không tự tạo dataset binding, link hay metric.
 
 :::

@@ -84,7 +84,7 @@ After a Helm rollback, update the source configuration. Otherwise the next `helm
 
 Keep encryption keys, source credentials, PATs, and the realm aligned with the restored database. Pause schedules and workers before restoring to avoid double writes.
 
-Downgrade support for Keycloak, Superset, dbt, Hanas Catalog, Ingestion, the Iceberg catalog, and the query engine is not officially supported for every version pair; always back up before upgrading.
+Downgrade support for Keycloak, Superset, dbt, Hanas Catalog, Ingestion, the Iceberg catalog, and Federated Query is not officially supported for every version pair; always back up before upgrading.
 
 ## Post-upgrade checks
 

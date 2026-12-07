@@ -2,10 +2,10 @@
 title: Dashboard và BI
 sidebar_label: Dashboard & BI
 sidebar_position: 0
-description: Xây dashboard bằng Superset trong Hanas Console hoặc kết nối công cụ BI bên ngoài tới query engine.
+description: Xây dashboard bằng Superset trong Hanas Console hoặc kết nối công cụ BI bên ngoài tới Federated Query.
 ---
 
-Hanas Data Platform phục vụ phân tích theo hai hướng: dùng Apache Superset nhúng trong Hanas Console, hoặc kết nối công cụ BI sẵn có tới query engine. Mục này dành cho analyst, BI developer và quản trị viên chuẩn bị kết nối.
+Hanas Data Platform phục vụ phân tích theo hai hướng: dùng Apache Superset nhúng trong Hanas Console, hoặc kết nối công cụ BI sẵn có tới Federated Query. Mục này dành cho analyst, BI developer và quản trị viên chuẩn bị kết nối.
 
 ## Các trang trong mục
 
@@ -24,12 +24,12 @@ Hanas Data Platform phục vụ phân tích theo hai hướng: dùng Apache Supe
 
 ```mermaid
 flowchart LR
-    G["Gold: mart và view"] --> Q["Query engine"]
+    G["Gold: mart và view"] --> Q["Federated Query"]
     Q --> S["Superset trong Console"]
     Q --> X["Power BI, Tableau, Excel"]
 ```
 
-Cả hai hướng đều đọc qua query engine, nên [workspace và view](../query/spaces-and-views.md) cùng [Reflection](../query/acceleration.md) áp dụng cho cả hai. Nên để BI đọc lớp gold hoặc view đã chuẩn hóa thay vì bảng bronze.
+Cả hai hướng đều đọc qua Federated Query, nên [workspace và view](../query/spaces-and-views.md) cùng [Reflection](../query/acceleration.md) áp dụng cho cả hai. Nên để BI đọc lớp gold hoặc view đã chuẩn hóa thay vì bảng bronze.
 
 :::note Điều kiện
 

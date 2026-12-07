@@ -82,7 +82,7 @@ env:
   QWENPAW_DEFAULT_API_KEY: "<từ Secret>"
 ```
 
-Hai biến provider và model là bắt buộc để khởi tạo. Với provider tự đặt, khai thêm base URL. Bộ cài đặt các biến khởi tạo từ `kapas.defaultModel` và khoá trong file secret. Với các tích hợp dữ liệu, đối chiếu endpoint của query engine, Ontology, dbt và Superset để Kapas gọi đúng hệ thống. Xem [Tham chiếu cấu hình](configuration.md).
+Hai biến provider và model là bắt buộc để khởi tạo. Với provider tự đặt, khai thêm base URL. Bộ cài đặt các biến khởi tạo từ `kapas.defaultModel` và khoá trong file secret. Với các tích hợp dữ liệu, đối chiếu endpoint của Federated Query, Ontology, dbt và Superset để Kapas gọi đúng hệ thống. Xem [Tham chiếu cấu hình](configuration.md).
 
 ## Mô hình on-prem
 

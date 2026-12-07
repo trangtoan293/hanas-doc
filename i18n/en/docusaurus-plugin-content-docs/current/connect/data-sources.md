@@ -12,10 +12,10 @@ This page shows you how to connect a data source to **Hanas Data Platform** for 
 | Concept | Meaning |
 |---|---|
 | Source | A connection to an external system. The data tree reflects the structure exposed by the connector. |
-| Physical dataset | A table or file-based dataset with a format the query engine can read with SQL. |
+| Physical dataset | A table or file-based dataset with a format Federated Query can read with SQL. |
 | View | A saved query you can reuse. A view can read a physical dataset or another view. |
 
-The **Add Source** dialog gets its source types from the query engine. Use the list in your environment to check which connectors you can create.
+The **Add Source** dialog gets its source types from Federated Query. Use the list in your environment to check which connectors you can create.
 
 | Group | Examples |
 |---|---|
@@ -25,9 +25,9 @@ The **Add Source** dialog gets its source types from the query engine. Use the l
 
 ## Prerequisites
 
-- Permission to create a source in the query engine.
+- Permission to create a source in Federated Query.
 - The source endpoint and authentication details, plus the bucket or root path if the connector requires one.
-- Network access from the query engine to the source system. To preview a table, your account needs permission to query it.
+- Network access from Federated Query to the source system. To preview a table, your account needs permission to query it.
 
 ## Add a source
 
@@ -35,7 +35,7 @@ The **Add Source** dialog gets its source types from the query engine. Use the l
 2. Select **New Source**.
 3. In **Manual Setup**, find and select the connector type.
 4. Enter a name and fill in the connection fields for that connector. Open **Advanced Options** if the connector has settings you need to adjust.
-5. Select **Save**. The query engine attempts to connect when it creates the source, and the Console displays the reason if the request fails.
+5. Select **Save**. Federated Query attempts to connect when it creates the source, and the Console displays the reason if the request fails.
 
 For connectors that offer **Master Credentials**, the new-source form prefers this method. Enter the source account name and password or select another method supported by the source system.
 
@@ -90,7 +90,7 @@ To return a file or folder to its unformatted state, use **Remove Format** where
 |---|---|
 | **Save** is disabled | Check the name and the message beside the button. If the connector form failed to load, go back and choose the source type again. |
 | **Save** reports field errors | Read the messages next to the highlighted fields, fix the values, and save again. |
-| Source creation reports a connection error | Check the host, port, credentials, and network path from the query engine to the source. |
+| Source creation reports a connection error | Check the host, port, credentials, and network path from Federated Query to the source. |
 | A new table does not appear | Check your permissions in the source system and the **Dataset Discovery** interval in **Metadata**. |
 | **Preview** reports a read error | Check query permissions. For a file-based dataset, check the format and delimiter. |
 

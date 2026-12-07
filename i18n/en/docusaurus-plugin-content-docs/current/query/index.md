@@ -1,17 +1,17 @@
 ---
-title: Query Engine
-sidebar_label: Query Engine
+title: Federated Query
+sidebar_label: Federated Query
 sidebar_position: 0
-description: The role of the query engine in Hanas Data Platform and the guides for querying, the semantic layer, acceleration, and operations.
+description: The role of Federated Query in Hanas Data Platform and the guides for querying, the semantic layer, acceleration, and operations.
 ---
 
-The query engine is the SQL execution component of Hanas Data Platform. Every query from Hanas Console, BI tools, JDBC, ODBC, or Arrow Flight goes through the query engine, over both lakehouse data and directly connected sources.
+Federated Query is the SQL execution component of Hanas Data Platform. Every query from Hanas Console, BI tools, JDBC, ODBC, or Arrow Flight goes through Federated Query, over both lakehouse data and directly connected sources.
 
 This section is for analysts, data engineers, and administrators who need to write SQL, organize views, maintain Iceberg tables, and monitor performance.
 
 ## Role in the platform
 
-The query engine does four main things:
+Federated Query does four main things:
 
 - Provides one unified SQL layer over Apache Iceberg tables and connected data sources.
 - Stores views and the workspace and folder structure as a semantic layer for business users.
@@ -20,7 +20,7 @@ The query engine does four main things:
 
 ```mermaid
 flowchart LR
-    A["Hanas Console, BI, JDBC, ODBC, Arrow Flight"] --> Q["Query engine"]
+    A["Hanas Console, BI, JDBC, ODBC, Arrow Flight"] --> Q["Federated Query"]
     Q --> L[("Iceberg tables in the lakehouse")]
     Q --> S[("Directly connected sources")]
     Q --> R[("Reflections")]
@@ -43,4 +43,4 @@ flowchart LR
 
 - [Query data sources in place](../connect/data-sources.md).
 - [JDBC, ODBC, and Arrow Flight](../develop/sql-clients.md).
-- [Query engine REST API](../develop/query-engine-api.md).
+- [Federated Query REST API](../develop/federated-query-api.md).

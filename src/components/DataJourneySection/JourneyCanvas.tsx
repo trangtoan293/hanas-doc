@@ -8,7 +8,7 @@ import type {LandingCopy} from '@site/src/components/landingCopy';
 import styles from './styles.module.css';
 
 const PARTICLE_COUNT = 840;
-// Bốn nguồn phải cách nhau đủ rộng để thẻ query engine ở giữa không đè lên thẻ nào.
+// Bốn nguồn phải cách nhau đủ rộng để thẻ Federated Query ở giữa không đè lên thẻ nào.
 const SOURCE_X = 2.62;
 const SOURCE_Y = 1.98;
 const SOURCE_CENTERS = [

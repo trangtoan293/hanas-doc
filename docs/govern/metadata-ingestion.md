@@ -31,12 +31,12 @@ Bản triển khai cần bật mô-đun Data Governance. Bạn cần quyền adm
 
 | Loại source | Metadata được thu thập |
 |---|---|
-| Hanas | Dataset trong các container được chọn của query engine trong bản triển khai. |
+| Hanas | Dataset trong các container được chọn của Federated Query trong bản triển khai. |
 | Oracle | Metadata do connector Oracle đọc từ cơ sở dữ liệu đã cấu hình. |
 | dbt | Metadata từ artifact của project dbt Studio hoặc từ đường dẫn artifact trong recipe. |
 | Superset | Dashboard, chart và dataset theo cấu hình thu thập và quyền của danh tính chạy. |
 
-Các loại source khác phụ thuộc vào connector có trong image và danh sách được bật khi triển khai. Recipe thu thập query engine có từ trước vẫn có thể được mở để chỉnh sửa. Với source mới cho query engine của nền tảng, chọn loại Hanas.
+Các loại source khác phụ thuộc vào connector có trong image và danh sách được bật khi triển khai. Recipe thu thập Federated Query có từ trước vẫn có thể được mở để chỉnh sửa. Với source mới cho Federated Query của nền tảng, chọn loại Hanas.
 
 :::note Điều kiện
 
@@ -46,7 +46,7 @@ Source Superset cần mô-đun Analytics, địa chỉ Superset của bản tri�
 
 :::caution Giới hạn hiện tại
 
-Danh sách connector metadata chặn Iceberg và dbt Cloud. Metadata của bảng Iceberg mà query engine quản lý vẫn có thể được thu thập qua source Hanas.
+Danh sách connector metadata chặn Iceberg và dbt Cloud. Metadata của bảng Iceberg mà Federated Query quản lý vẫn có thể được thu thập qua source Hanas.
 
 :::
 
@@ -79,7 +79,7 @@ Với source Hanas, **Test Connection** kiểm tra đăng nhập qua Apache Arro
 |---|---|
 | Kết nối hoặc đăng nhập thất bại | Kiểm tra địa chỉ, cổng Flight và thông tin xác thực của phiên. |
 | Đăng nhập thành công, truy vấn metadata lỗi | Xem lỗi truy vấn và kiểm tra quyền đọc metadata. |
-| Đăng nhập thành công, truy vấn hết thời gian chờ | Kiểm tra các job đang chạy hoặc đang chờ trong query engine, rồi thử lại. |
+| Đăng nhập thành công, truy vấn hết thời gian chờ | Kiểm tra các job đang chạy hoặc đang chờ trong Federated Query, rồi thử lại. |
 
 Connector khác có thể trả kết quả kiểm tra khác. Với source chọn project dbt Studio, bước kiểm tra xác nhận runner tải được manifest hiện có.
 
@@ -102,17 +102,17 @@ Chạy thủ công dùng token của người bấm **Run**, còn chạy theo l�
 | **Rollback** | Hoàn tác thay đổi metadata của lần thu thập đã kết thúc, nếu lần chạy đủ điều kiện. |
 | Xóa dữ liệu source | Xóa metadata do source thu thập, sau khi xem trước phạm vi. |
 
-Lần chạy source Hanas theo lịch cần PAT dịch vụ trên query engine. Lần chạy thủ công dùng phiên người thực hiện. Nếu source đang chạy hoặc rollback, hãy đợi lần đó kết thúc trước khi yêu cầu lần chạy mới.
+Lần chạy source Hanas theo lịch cần PAT dịch vụ trên Federated Query. Lần chạy thủ công dùng phiên người thực hiện. Nếu source đang chạy hoặc rollback, hãy đợi lần đó kết thúc trước khi yêu cầu lần chạy mới.
 
 ## Nạp lại metadata theo sự kiện
 
-dbt Studio gửi yêu cầu nạp lại sau lần chạy có kết quả phù hợp, kèm project và các bảng của query engine đã ghi thành công. Ingestion lưu bảng đích và lineage sau lần nạp thành công vào đích liên kết với một query engine; Hanas Catalog định kỳ đọc các thay đổi này từ Ingestion.
+dbt Studio gửi yêu cầu nạp lại sau lần chạy có kết quả phù hợp, kèm project và các bảng của Federated Query đã ghi thành công. Ingestion lưu bảng đích và lineage sau lần nạp thành công vào đích liên kết với Federated Query; Hanas Catalog định kỳ đọc các thay đổi này từ Ingestion.
 
 ```mermaid
 flowchart LR
   DBT["dbt Studio"] -->|"Gửi yêu cầu nạp lại"| CAT["Hanas Catalog"]
   CAT -->|"Đọc thay đổi định kỳ"| LOAD["Ingestion"]
-  CAT -->|"Đọc metadata trong phạm vi đã duyệt"| QE["Query Engine"]
+  CAT -->|"Đọc metadata trong phạm vi đã duyệt"| QE["Federated Query"]
 ```
 
 Catalog chỉ nạp lại các bảng nằm trong phạm vi container của source Hanas đã cấu hình. Lần nạp lại thường đọc theo thư mục cha của bảng được báo, và dùng toàn bộ phạm vi của source khi số thư mục vượt giới hạn. Catalog gộp yêu cầu, giới hạn tần suất theo source và bỏ qua bảng vừa được nạp; lần chạy theo sự kiện không dọn metadata cũ.

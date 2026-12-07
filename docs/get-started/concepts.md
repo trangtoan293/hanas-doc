@@ -15,15 +15,15 @@ Trang này định nghĩa các khái niệm bạn gặp ở nhiều thành phầ
 
 ## Dữ liệu và truy vấn
 
-**Source** là kết nối từ query engine tới một hệ thống dữ liệu bên ngoài, ví dụ cơ sở dữ liệu quan hệ hoặc object storage. Sau khi thêm source, bạn duyệt và truy vấn dữ liệu mà không sao chép. Xem [Nguồn dữ liệu truy vấn trực tiếp](../connect/data-sources.md).
+**Source** là kết nối từ Federated Query tới một hệ thống dữ liệu bên ngoài, ví dụ cơ sở dữ liệu quan hệ hoặc object storage. Sau khi thêm source, bạn duyệt và truy vấn dữ liệu mà không sao chép. Xem [Nguồn dữ liệu truy vấn trực tiếp](../connect/data-sources.md).
 
-**Physical dataset** là bảng hoặc tệp trong source đã được query engine nhận diện, có schema và định dạng truy cập. Physical dataset là dữ liệu gốc, không phải SQL đã lưu. Xem [Nguồn dữ liệu truy vấn trực tiếp](../connect/data-sources.md).
+**Physical dataset** là bảng hoặc tệp trong source đã được Federated Query nhận diện, có schema và định dạng truy cập. Physical dataset là dữ liệu gốc, không phải SQL đã lưu. Xem [Nguồn dữ liệu truy vấn trực tiếp](../connect/data-sources.md).
 
 **View** (virtual dataset) là câu SQL được lưu và đặt tên để dùng lại; kết quả được tính khi truy vấn. Xem [Workspace, folder và view](../query/spaces-and-views.md).
 
 **Workspace** (space) và **folder** là container logic để tổ chức view và dataset, đồng thời là đơn vị để cấp quyền. Xem [Workspace, folder và view](../query/spaces-and-views.md).
 
-**Reflection** là cấu trúc dữ liệu được query engine lưu sẵn để tăng tốc truy vấn. Planner chỉ dùng Reflection khi thấy phù hợp, nên hiệu quả phụ thuộc truy vấn và trạng thái refresh. Xem [Tăng tốc truy vấn với Reflection](../query/acceleration.md).
+**Reflection** là cấu trúc dữ liệu được Federated Query lưu sẵn để tăng tốc truy vấn. Planner chỉ dùng Reflection khi thấy phù hợp, nên hiệu quả phụ thuộc truy vấn và trạng thái refresh. Xem [Tăng tốc truy vấn với Reflection](../query/acceleration.md).
 
 **Job** là một lần thực thi SQL, có trạng thái, thời gian và profile để phân tích. Xem [Lịch sử job và profile truy vấn](../query/jobs.md).
 
@@ -73,7 +73,7 @@ Trang này định nghĩa các khái niệm bạn gặp ở nhiều thành phầ
 
 ## Danh tính và truy cập
 
-**Role** là nhóm quyền gán cho người dùng hoặc group; role Keycloak điều khiển truy cập dịch vụ, còn grant trên đối tượng dữ liệu do query engine kiểm tra. Xem [Quản lý người dùng, group và role](../operate/user-management.md) và [Phân quyền dữ liệu](../govern/access-control.md).
+**Role** là nhóm quyền gán cho người dùng hoặc group; role Keycloak điều khiển truy cập dịch vụ, còn grant trên đối tượng dữ liệu do Federated Query kiểm tra. Xem [Quản lý người dùng, group và role](../operate/user-management.md) và [Phân quyền dữ liệu](../govern/access-control.md).
 
 **PAT** (personal access token) là token cá nhân để SQL client hoặc script gọi API dưới danh nghĩa bạn. Bạn tạo PAT từ menu tài khoản, mục **Access Tokens**. Xem [Tổng quan tích hợp](../develop/index.md).
 

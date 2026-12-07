@@ -11,7 +11,7 @@ This feature is in **Preview**. The Console displays one personal dashboard per 
 
 :::note Requirements
 
-Enable the Ontology module in the deployment. Creating or editing components through chat requires the AI Agent module, a Kapas service with an active model, and the **Ontology Dashboard** agent. Select a serving project, use the `ontology-viewer` role or higher, and confirm your read access in the query engine.
+Enable the Ontology module in the deployment. Creating or editing components through chat requires the AI Agent module, a Kapas service with an active model, and the **Ontology Dashboard** agent. Select a serving project, use the `ontology-viewer` role or higher, and confirm your read access in Federated Query.
 
 :::
 
@@ -44,7 +44,7 @@ A component contains rendering code, declared libraries, and a main query when n
 
 For example, a branch table sets `branch` when you select a row. A chart that declares `branch` receives the value and filters account counts. Clear individual parameters at the top of the page or choose **Clear all**.
 
-SQL runs under the viewer's identity. The query engine applies grants, row access, and masking. The agent can use the ontology dictionary to identify tables, columns, and relationships for the SQL. If the SQL needs a business condition, check that the query includes it.
+SQL runs under the viewer's identity. Federated Query applies grants, row access, and masking. The agent can use the ontology dictionary to identify tables, columns, and relationships for the SQL. If the SQL needs a business condition, check that the query includes it.
 
 SQL accepts one statement beginning with `SELECT`, `WITH`, or `VALUES`. Use placeholders such as `{{branch}}` outside quotes. The following condition applies the filter when the parameter has a value.
 

@@ -45,7 +45,7 @@ You use APIs or SQL clients to bring data and analytics into other applications.
 
 - [Integration overview](develop/index.md): choose an interface and an authentication method.
 - [JDBC, ODBC, and Arrow Flight](develop/sql-clients.md): connect applications to query data.
-- [Query engine REST API](develop/query-engine-api.md): submit SQL, track jobs, and retrieve results.
+- [Federated Query REST API](develop/federated-query-api.md): submit SQL, track jobs, and retrieve results.
 - [Kapas API and SSE](develop/kapas-api.md): integrate conversations and receive streamed responses.
 
 ## Product components
@@ -53,7 +53,7 @@ You use APIs or SQL clients to bring data and analytics into other applications.
 | Component | Role | Module | Documentation |
 |---|---|---|---|
 | Hanas Console | Shared interface for data, development, analysis, and administration | Core | [Get to know Console](get-started/console-tour.md) |
-| Query Engine | SQL queries, views, jobs, and Reflections | Core | [Query Engine](query/index.md) |
+| Federated Query | SQL queries, views, jobs, and Reflections | Core | [Federated Query](query/index.md) |
 | Ingestion | Loads data from sources into Iceberg tables; tracks schedules and checkpoints | `ingestion` | [Ingestion](connect/ingestion.md) |
 | dbt Studio | Model development, Git management, and dbt runs and tests | `dbt` | [dbt Studio](transform/dbt-studio.md) |
 | Pipelines | Orchestrates processing steps by dependency, schedule, and run identity | `pipeline` | [Pipelines](transform/pipelines.md) |
@@ -67,7 +67,7 @@ You use APIs or SQL clients to bring data and analytics into other applications.
 
 :::note Requirements
 
-Hanas Console and the query engine are core components. Modules such as Compute Engine and Ingestion must be selected for the deployment. See [when Console menus appear](get-started/console-tour.md).
+Hanas Console and Federated Query are core components. Modules such as Compute Engine and Ingestion must be selected for the deployment. See [when Console menus appear](get-started/console-tour.md).
 
 :::
 

@@ -9,7 +9,7 @@ In Hanas Data Platform, authors design business models in Ontology Workspace, an
 
 :::note Requirements
 
-Enable the Ontology module in the deployment. The `ontology-editor` or `ontology-admin` role lets you author drafts and open the IDE. Creating a project, publishing, rolling back, and activating deployments require `ontology-admin`. Previewing records also requires read access to the dataset in the query engine.
+Enable the Ontology module in the deployment. The `ontology-editor` or `ontology-admin` role lets you author drafts and open the IDE. Creating a project, publishing, rolling back, and activating deployments require `ontology-admin`. Previewing records also requires read access to the dataset in Federated Query.
 
 :::
 

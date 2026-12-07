@@ -18,7 +18,7 @@ flowchart LR
   C --> A
   A --> L["Mô hình ngôn ngữ (LLM)"]
   A --> O["Ontology"]
-  A --> Q["query engine"]
+  A --> Q["Federated Query"]
   A --> S["Superset"]
   A --> D["dbt Studio"]
 ```
@@ -44,7 +44,7 @@ Liên quan: [Cấu hình mô hình AI](../operate/ai-models.md), [Kapas API và 
 
 :::note Điều kiện
 
-Panel cần mô-đun Kapas và cờ **AI Features** đang bật. Để gửi câu hỏi, bạn cần phiên Kapas hợp lệ và mô hình AI đã cấu hình. Agent cần dịch vụ đích đang chạy: query engine, Ontology, Superset hoặc dbt Studio tuỳ tool. Thiếu dịch vụ đó, agent dùng tool tương ứng sẽ báo lỗi thay vì trả lời.
+Panel cần mô-đun Kapas và cờ **AI Features** đang bật. Để gửi câu hỏi, bạn cần phiên Kapas hợp lệ và mô hình AI đã cấu hình. Agent cần dịch vụ đích đang chạy: Federated Query, Ontology, Superset hoặc dbt Studio tuỳ tool. Thiếu dịch vụ đó, agent dùng tool tương ứng sẽ báo lỗi thay vì trả lời.
 
 :::
 

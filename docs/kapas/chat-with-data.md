@@ -18,7 +18,7 @@ Trang này hướng dẫn bạn đặt câu hỏi về dữ liệu với Hanas A
 
 - Tài khoản đăng nhập Hanas qua Keycloak (SSO).
 - Bản triển khai có mô-đun `agent` và cờ **Tính năng AI** đang bật.
-- Quyền đọc dữ liệu tại query engine. Kapas truy vấn bằng quyền của bạn; xem [An toàn](safety.md).
+- Quyền đọc dữ liệu tại Federated Query. Kapas truy vấn bằng quyền của bạn; xem [An toàn](safety.md).
 - Với câu hỏi theo metric: workspace Ontology đã publish và có metric liên quan.
 
 ## Các bước
@@ -45,7 +45,7 @@ sequenceDiagram
   participant U as Người dùng
   participant A as Kapas agent
   participant O as Ontology
-  participant Q as query engine
+  participant Q as Federated Query
   U->>A: KPI, nhóm theo, ngày chốt
   A->>O: Tìm metric và định nghĩa
   O-->>A: Metric, nguồn, quan hệ
@@ -110,7 +110,7 @@ Agent có thể trả bảng hoặc biểu đồ ngay trong chat. Đây là hi�
 | Triệu chứng | Nguyên nhân thường gặp | Cách xử lý |
 |---|---|---|
 | Không thấy thẻ **AI Agent** | Bản triển khai thiếu mô-đun `agent`, hoặc cờ **Tính năng AI** đang tắt | Liên hệ quản trị viên kiểm tra mô-đun và cờ |
-| Báo thiếu hoặc hết hạn token query engine | Phiên đăng nhập hết hạn | Đăng nhập lại. Kapas không có tài khoản dự phòng cho query engine. |
+| Báo thiếu hoặc hết hạn token Federated Query | Phiên đăng nhập hết hạn | Đăng nhập lại. Kapas không có tài khoản dự phòng cho Federated Query. |
 | Agent không tìm thấy bảng | Bạn chưa có quyền hoặc tên không khớp | Cung cấp tên bảng đầy đủ hoặc nhờ quản trị cấp quyền. |
 | Agent hỏi lại ngày chốt | Câu hỏi về số dư thiếu thời điểm | Trả lời ngày chốt cụ thể. |
 | Panel báo mất kết nối | Mạng hoặc máy chủ gián đoạn | Chờ panel tự tải kết quả, hoặc mở lại cuộc trò chuyện từ **Chat history**. |

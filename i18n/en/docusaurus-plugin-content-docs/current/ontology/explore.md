@@ -10,11 +10,11 @@ In Hanas Data Platform, **Explore** lets business users read published ontology 
 ## Requirements
 
 - The Ontology module is enabled.
-- The `ontology-viewer` role or above, and read permission on the data in the query engine.
+- The `ontology-viewer` role or above, and read permission on the data in Federated Query.
 - A workspace with an active deployment; object types already mapped.
 - When several workspaces are published, select the right workspace before browsing.
 
-Explore runs queries with your identity. The query engine's row access and masking still apply.
+Explore runs queries with your identity. Federated Query's row access and masking still apply.
 
 ## Catalog
 

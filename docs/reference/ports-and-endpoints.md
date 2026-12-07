@@ -21,9 +21,9 @@ Các Service ứng dụng dùng ClusterIP theo cấu hình cơ sở. Service hea
 |---|---|---|---|
 | Hanas Console | `dataplatform` | `console-ui` | `80` cho web và reverse proxy, chuyển tới cổng `8080` của container. |
 | User API | `dataplatform` | `console-user-api` | `8081` cho API người dùng và phân quyền. |
-| query engine | `dataplatform` | Service chính | `9047` cho HTTP và REST API, `31010` cho JDBC và ODBC, `32010` cho Arrow Flight. |
-| query engine | `dataplatform` | Service headless | `9047`, `31010`, `32010`, `45678`, `45679`, `44349`, `50000` cho DNS ổn định và kết nối nội bộ. |
-| ZooKeeper | `dataplatform` | Service ZooKeeper của query engine | `2181` cho client nội bộ. Service headless của ZooKeeper dùng `2888` và `3888` để đồng bộ và bầu leader. |
+| Federated Query | `dataplatform` | Service chính | `9047` cho HTTP và REST API, `31010` cho JDBC và ODBC, `32010` cho Arrow Flight. |
+| Federated Query | `dataplatform` | Service headless | `9047`, `31010`, `32010`, `45678`, `45679`, `44349`, `50000` cho DNS ổn định và kết nối nội bộ. |
+| ZooKeeper | `dataplatform` | Service ZooKeeper của Federated Query | `2181` cho client nội bộ. Service headless của ZooKeeper dùng `2888` và `3888` để đồng bộ và bầu leader. |
 | Keycloak | `keycloak-dp` | `keycloak` | `80` cho OIDC và Admin API, chuyển tới cổng `8080` của container. |
 | MinIO | `hanas-minio` | `hanas-minio` | `9000` cho S3 API. Giao diện quản trị MinIO mặc định tắt. |
 | Iceberg catalog | Xem lệnh bên dưới | Service chính | `8181` cho REST catalog dưới `/api/catalog`, `8182` cho endpoint quản trị. |
@@ -56,7 +56,7 @@ Các Service tùy chọn có mặt khi mô-đun hoặc công tắc hạ tầng t
 Các lệnh sau dùng tên mặc định. Chạy lệnh thứ hai khi bản triển khai có Iceberg catalog.
 
 ```bash
-kubectl -n dataplatform get svc dremio-26 dremio-26-headless dremio-26-zookeeper
+kubectl -n dataplatform get svc federated-query federated-query-headless federated-query-zookeeper
 kubectl -n hanas-polaris get svc
 ```
 
@@ -66,17 +66,17 @@ kubectl -n hanas-polaris get svc
 
 :::
 
-## Cổng của query engine
+## Cổng của Federated Query
 
 | Cổng | Giao thức | Mục đích |
 |---:|---|---|
-| 9047 | HTTP | Web và [REST API](../develop/query-engine-api.md). |
+| 9047 | HTTP | Web và [REST API](../develop/federated-query-api.md). |
 | 31010 | JDBC, ODBC | Điểm kết nối cho [SQL client](../develop/sql-clients.md). |
 | 32010 | Apache Arrow Flight, Flight SQL | Điểm kết nối riêng cho [SQL client](../develop/sql-clients.md). |
-| 45678, 45679 | Giao tiếp giữa các node | Lưu lượng nội bộ của query engine. |
+| 45678, 45679 | Giao tiếp giữa các node | Lưu lượng nội bộ của Federated Query. |
 | 2181 | ZooKeeper | Điều phối trong cụm. |
 
-Connector của Hanas Catalog dùng Apache Arrow Flight để thu thập metadata từ query engine. Cổng mặc định là `32010`.
+Connector của Hanas Catalog dùng Apache Arrow Flight để thu thập metadata từ Federated Query. Cổng mặc định là `32010`.
 
 ## Đường dẫn qua Hanas Console
 
@@ -84,7 +84,7 @@ Hanas Console tạo cấu hình proxy khi container khởi động. Bộ cài He
 
 | Tiền tố | Dịch vụ | Điều kiện | Tài liệu |
 |---|---|---|---|
-| `/api/`, `/apiv2/`, `/oauth/` | query engine | Lõi | [REST API của query engine](../develop/query-engine-api.md) |
+| `/api/`, `/apiv2/`, `/oauth/` | Federated Query | Lõi | [REST API của Federated Query](../develop/federated-query-api.md) |
 | `/user-api/` | User API | Lõi | [Quản lý người dùng, group và role](../operate/user-management.md) |
 | `/catalog-api/` | Hanas Catalog | `governance` | [Hanas Catalog API](../develop/catalog-api.md) |
 | `/ontology-api/`, `/api/chat/` | Ontology API | `ontology` | [Ontology API](../develop/ontology-api.md) |
@@ -107,7 +107,7 @@ Gọi các đường dẫn sau trực tiếp trên Service hoặc pod trong cụ
 
 | Dịch vụ | Đường dẫn trực tiếp | Cổng |
 |---|---|---:|
-| query engine | `GET /apiv2/server_status` | 9047 |
+| Federated Query | `GET /apiv2/server_status` | 9047 |
 | Keycloak | `GET /realms/<realm>/.well-known/openid-configuration` | 80 |
 | Ontology API | `GET /readyz` | 8200 |
 | Ontology graph worker | `GET /healthz` | 8210 |
@@ -122,7 +122,7 @@ Chart dùng TCP probe cho dbt runner và Compute. Các endpoint Actuator của h
 ## Lưu ý mạng
 
 - Dùng cổng web của gateway cho Hanas Console. Công bố cổng JDBC, ODBC hoặc Arrow Flight khi client cần kết nối từ ngoài cụm.
-- Giữ datastore, cổng quản trị Iceberg catalog và cổng liên lạc giữa các node query engine trong mạng nội bộ.
+- Giữ datastore, cổng quản trị Iceberg catalog và cổng liên lạc giữa các node Federated Query trong mạng nội bộ.
 - Nếu NetworkPolicy giới hạn egress của pod dbt runner, cho phép container Compute kết nối tới Kubernetes API server. Xem [Kiến trúc triển khai](../operate/deployment-architecture.md).
 
 ## Tiếp theo

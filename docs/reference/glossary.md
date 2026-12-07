@@ -55,9 +55,9 @@ Bảng này giải thích các thuật ngữ thường gặp trong tài liệu H
 
 ## E
 
-**Engine**: nhóm tài nguyên thực thi truy vấn của query engine. Xem [Engine, queue và điều phối tải](../query/workload-management.md).
+**Engine**: nhóm tài nguyên thực thi truy vấn của Federated Query. Xem [Engine, queue và điều phối tải](../query/workload-management.md).
 
-**External BI**: công cụ BI bên ngoài Console kết nối vào query engine. Xem [Kết nối công cụ BI bên ngoài](../bi/external-bi.md).
+**External BI**: công cụ BI bên ngoài Console kết nối vào Federated Query. Xem [Kết nối công cụ BI bên ngoài](../bi/external-bi.md).
 
 ## F
 
@@ -97,7 +97,7 @@ Bảng này giải thích các thuật ngữ thường gặp trong tài liệu H
 
 **JDBC, ODBC**: chuẩn driver để ứng dụng và công cụ BI truy vấn qua SQL. Xem [JDBC, ODBC và Arrow Flight](../develop/sql-clients.md).
 
-**Job**: một lần thực thi SQL trong query engine. Xem [Lịch sử job và profile truy vấn](../query/jobs.md).
+**Job**: một lần thực thi SQL trong Federated Query. Xem [Lịch sử job và profile truy vấn](../query/jobs.md).
 
 ## K
 
@@ -117,7 +117,7 @@ Bảng này giải thích các thuật ngữ thường gặp trong tài liệu H
 
 **Mapping**: ánh xạ object type, property và quan hệ vào dataset. Xem [Ánh xạ ontology vào dữ liệu](../ontology/mapping.md).
 
-**Masking**: che hoặc biến đổi giá trị cột theo chính sách gắn trên cột, áp dụng khi truy vấn qua query engine. Xem [Phân quyền dữ liệu](../govern/access-control.md).
+**Masking**: che hoặc biến đổi giá trị cột theo chính sách gắn trên cột, áp dụng khi truy vấn qua Federated Query. Xem [Phân quyền dữ liệu](../govern/access-control.md).
 
 **Medallion**: kiến trúc nhiều tầng Bronze, Silver, Gold. Xem [Chuẩn mô hình hóa](../transform/modeling-standards.md).
 
@@ -139,9 +139,9 @@ Bảng này giải thích các thuật ngữ thường gặp trong tài liệu H
 
 ## P
 
-**PAT** (personal access token) là token cá nhân do query engine cấp để client và script xác thực. Xem [Tổng quan tích hợp](../develop/index.md).
+**PAT** (personal access token) là token cá nhân do Federated Query cấp để client và script xác thực. Xem [Tổng quan tích hợp](../develop/index.md).
 
-**Physical dataset**: bảng hoặc tệp trong source đã được query engine nhận diện. Xem [Nguồn dữ liệu truy vấn trực tiếp](../connect/data-sources.md).
+**Physical dataset**: bảng hoặc tệp trong source đã được Federated Query nhận diện. Xem [Nguồn dữ liệu truy vấn trực tiếp](../connect/data-sources.md).
 
 **Pipeline**: workflow điều phối nhiều bước. Xem [Pipeline](../transform/pipelines.md).
 
@@ -155,7 +155,7 @@ Bảng này giải thích các thuật ngữ thường gặp trong tài liệu H
 
 ## Q
 
-**Query engine**: thành phần thực thi SQL, quản lý view, job và Reflection. Xem [Query Engine](../query/index.md).
+**Federated Query**: thành phần thực thi SQL, quản lý view, job và Reflection. Xem [Federated Query](../query/index.md).
 
 **Queue**: hàng đợi điều phối truy vấn tới engine. Xem [Engine, queue và điều phối tải](../query/workload-management.md).
 
@@ -169,7 +169,7 @@ Bảng này giải thích các thuật ngữ thường gặp trong tài liệu H
 
 **Role** là tập hợp quyền gán cho người dùng hoặc group. Xem [Quản lý người dùng, group và role](../operate/user-management.md).
 
-**Row access policy**: chính sách lọc dòng theo người truy vấn, áp dụng khi truy vấn qua query engine. Xem [Phân quyền dữ liệu](../govern/access-control.md).
+**Row access policy**: chính sách lọc dòng theo người truy vấn, áp dụng khi truy vấn qua Federated Query. Xem [Phân quyền dữ liệu](../govern/access-control.md).
 
 ## S
 
@@ -181,7 +181,7 @@ Bảng này giải thích các thuật ngữ thường gặp trong tài liệu H
 
 **Snapshot**: trạng thái của bảng Iceberg tại một thời điểm, dùng cho time travel. Xem [Bảng Iceberg](../query/iceberg-tables.md).
 
-**Source**: kết nối từ query engine tới hệ thống dữ liệu ngoài. Xem [Nguồn dữ liệu truy vấn trực tiếp](../connect/data-sources.md).
+**Source**: kết nối từ Federated Query tới hệ thống dữ liệu ngoài. Xem [Nguồn dữ liệu truy vấn trực tiếp](../connect/data-sources.md).
 
 **Spark**: engine xử lý phân tán dùng trong Compute. Xem [Compute](../transform/compute.md).
 
@@ -205,4 +205,4 @@ Bảng này giải thích các thuật ngữ thường gặp trong tài liệu H
 
 ## W
 
-**Workspace** (space) là container logic chứa folder và view. Query engine hỗ trợ cấp quyền trên workspace và folder. Xem [Workspace, folder và view](../query/spaces-and-views.md) và [Phân quyền dữ liệu](../govern/access-control.md).
+**Workspace** (space) là container logic chứa folder và view. Federated Query hỗ trợ cấp quyền trên workspace và folder. Xem [Workspace, folder và view](../query/spaces-and-views.md) và [Phân quyền dữ liệu](../govern/access-control.md).

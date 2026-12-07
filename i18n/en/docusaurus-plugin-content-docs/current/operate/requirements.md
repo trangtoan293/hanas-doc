@@ -32,9 +32,9 @@ An em dash in the CPU limit column means the installer declares no explicit CPU 
 
 | Component | CPU request / limit | RAM request / limit | Logical PVC |
 |---|---|---|---|
-| Query engine master coordinator | `1 / 3` | `3Gi / 6Gi` | `8Gi` |
-| Query engine coordinator | `1 / 3` | `3Gi / 6Gi` | `8Gi` |
-| Query engine executor, default | `1 / 3` | `3Gi / 6Gi` | `8Gi` |
+| Federated Query master coordinator | `1 / 3` | `3Gi / 6Gi` | `8Gi` |
+| Federated Query coordinator | `1 / 3` | `3Gi / 6Gi` | `8Gi` |
+| Federated Query executor, default | `1 / 3` | `3Gi / 6Gi` | `8Gi` |
 | ZooKeeper | `250m / 1` | `512Mi / 768Mi` | `4Gi` |
 | Keycloak | `100m / —` | `512Mi / 1Gi` | None |
 | Keycloak PostgreSQL | `50m / —` | `256Mi / 512Mi` | `4Gi` |
@@ -59,7 +59,7 @@ An em dash in the CPU limit column means the installer declares no explicit CPU 
 | dbt Redis | `50m / —` | `64Mi / 256Mi` | `2Gi` |
 | Each seed, bootstrap, or PAT Job | `50m / —` | `64Mi / 256Mi` | None |
 
-Query engine roles use the chart's `xlarge` preset: request `1 CPU/3072Mi`, limit `3 CPU/6144Mi`. The preset also sets an ephemeral-storage request of `50Mi` and a limit of `2Gi`; do not omit scratch space when sizing nodes.
+Federated Query roles use the chart's `xlarge` preset: request `1 CPU/3072Mi`, limit `3 CPU/6144Mi`. The preset also sets an ephemeral-storage request of `50Mi` and a limit of `2Gi`; do not omit scratch space when sizing nodes.
 
 The Ontology migration Job declares no explicit requests or limits in the template. Init containers and other Jobs can add demand beyond the steady-state containers listed above.
 

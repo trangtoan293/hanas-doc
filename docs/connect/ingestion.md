@@ -66,7 +66,7 @@ Theo cấu hình Helm hiện tại, OLake chạy trong pod của worker. Để c
 8. Kiểm tra **Run schedule** và **Start the first run now**. Luồng mới mặc định **Manual only**; chọn **Start the first run now** nếu muốn nạp ngay sau khi tạo.
 9. Chọn **Create ingestion** để lưu luồng.
 
-Khi duyệt, wizard đọc cấu hình qua phiên query engine của bạn. Nếu thiếu thông tin bị che, bổ sung và lưu trong hộp thoại kết nối. Run dùng bản sao đã lưu. Sau khi đổi source trong **Connections**, chủ kết nối có thể mở kết nối từ **Configuration**, kiểm tra các trường và lưu lại.
+Khi duyệt, wizard đọc cấu hình qua phiên Federated Query của bạn. Nếu thiếu thông tin bị che, bổ sung và lưu trong hộp thoại kết nối. Run dùng bản sao đã lưu. Sau khi đổi source trong **Connections**, chủ kết nối có thể mở kết nối từ **Configuration**, kiểm tra các trường và lưu lại.
 
 Kiểm tra đích xác minh catalog phản hồi và thử đọc namespace. Với Hive Metastore, warehouse phải dùng `s3a://`. Nếu namespace chưa tồn tại, lần chạy đầu mới thử tạo namespace và xác nhận quyền ghi trên thực tế.
 

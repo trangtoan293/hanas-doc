@@ -9,13 +9,13 @@ This section shows data engineers and data administrators how to bring data into
 
 | Approach | Where the data lives | When to use it |
 |---|---|---|
-| Direct query | Data stays in the source system. The query engine caches metadata for queries. | Explore data or compare results with the source system. |
+| Direct query | Data stays in the source system. Federated Query caches metadata for queries. | Explore data or compare results with the source system. |
 | File upload | The file and its dataset are stored in your home space. | Query a local file, such as reference data for a one-off analysis. |
 | Lakehouse ingestion | An ingestion flow writes data to Apache Iceberg tables. | Run recurring analytics, retain change history, or move most queries to the lakehouse. |
 
 ```mermaid
 flowchart LR
-  C["Connections"] -->|"Direct query"| Q["Query engine"]
+  C["Connections"] -->|"Direct query"| Q["Federated Query"]
   C -->|"Compatible source and destination catalog"| I["Ingestion"]
   A["Kafka or REST API connection"] --> I
   I --> T["Iceberg tables"]
@@ -28,7 +28,7 @@ For a compatible database table, select **Load into Lakehouse** from the details
 
 :::note Requirements
 
-The deployment must enable the Ingestion module to show **Ingestion Flows** and **Load into Lakehouse** for compatible tables. File uploads depend on the query engine configuration.
+The deployment must enable the Ingestion module to show **Ingestion Flows** and **Load into Lakehouse** for compatible tables. File uploads depend on Federated Query configuration.
 
 :::
 

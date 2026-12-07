@@ -27,7 +27,7 @@ A target selects the execution configuration in `profiles.yml`. A selector limit
 
 With `dbt-editor` or higher, you need **Can run** to start or cancel a dbt run and **Can edit** to create, change, or delete schedules. **Can view** lets you read run history and results. Prepare the connection, target, and data access before running dbt. A **Compute Engine (Spark)** target requires Compute access as well.
 
-Cron schedules run under the creator's identity. The platform query engine connection requires data access and a valid credential for background runs. Check the schedule card for authentication warnings.
+Cron schedules run under the creator's identity. The platform Federated Query connection requires data access and a valid credential for background runs. Check the schedule card for authentication warnings.
 
 :::
 
@@ -115,7 +115,7 @@ The runner can skip nodes it proves unchanged. For Iceberg tables, the decision 
 
 :::note Requirements
 
-When the dbt runner connects to Hanas Catalog, a command that writes data can request a metadata refresh after the run. The background request uses successful node results to identify query engine relations for collection. Look up the tables in the catalog after the request is processed.
+When the dbt runner connects to Hanas Catalog, a command that writes data can request a metadata refresh after the run. The background request uses successful node results to identify Federated Query relations for collection. Look up the tables in the catalog after the request is processed.
 
 :::
 

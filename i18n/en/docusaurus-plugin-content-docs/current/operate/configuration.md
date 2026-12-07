@@ -22,7 +22,7 @@ Internal and public URLs are derived from `hosts`, `scheme`, release names, and 
 | `governance` | Hanas Catalog, PostgreSQL | Needs `hanasCatalog.*` secrets. |
 | `ontology` | Ontology API, graph-worker, PostgreSQL, Redis | Needs a 1024-dimension embedding provider. |
 | `agent` | Kapas, PostgreSQL, Redis | Needs PostgreSQL, Redis, JWT, and credentials. |
-| `analytics` | Superset, PostgreSQL, Redis, PAT Job | Self-installed Superset requires a self-installed query engine. |
+| `analytics` | Superset, PostgreSQL, Redis, PAT Job | Self-installed Superset requires a self-installed Federated Query deployment. |
 | `dbt` | dbt runner, PostgreSQL, Redis | Console gets the dbt URL; Hanas Catalog gets it when enabled. |
 | `pipeline` | dbt runner | Helm does not install the orchestration service; the legacy engine in the dbt runner is used. |
 | `compute` | dbt runner, Compute container, Spark Operator, and Spark namespace | Enables dbt runner automatically and requires the Spark and Compute images. |
@@ -44,8 +44,8 @@ Infrastructure features are not modules and always live under `features`.
 
 | Key | Default | Effect and conditions |
 |---|---|---|
-| `minio` | `true` | Installs MinIO with a locally installed query engine. If MinIO is disabled in that configuration, configure external object storage. |
-| Iceberg catalog | Disabled | Installs the catalog and its PostgreSQL database. The bootstrap Job registers a source in the local query engine. |
+| `minio` | `true` | Installs MinIO with a locally installed Federated Query deployment. If MinIO is disabled in that configuration, configure external object storage. |
+| Iceberg catalog | Disabled | Installs the catalog and its PostgreSQL database. The bootstrap Job registers a source in the local Federated Query deployment. |
 | `apisixRoutes` | `false` | Runs the Job that creates APISIX upstreams and routes. Needs `apisix.adminUrl` and `apisix.adminKey`. |
 
 YAML keys for the infrastructure features:
@@ -66,7 +66,7 @@ The `existing` block replaces a service with a running system instead of install
 | Key | URL shape | Notes |
 |---|---|---|
 | `keycloak` | Keycloak root URL | The realm must exist. Optional seeding uses `keycloakSeed.existingRealm.enabled`. |
-| Query engine and sign-in client | Query engine root URL and client ID | Use a public PKCE client. The first token audience must match the External Token Provider configuration. |
+| Federated Query and sign-in client | Federated Query root URL and client ID | Use a public PKCE client. The first token audience must match the External Token Provider configuration. |
 | `userApi` | Root serving `/user-api/` | The Console proxy preserves the prefix. |
 | `catalog` | Root serving `/catalog-api/` | The Console proxy preserves the prefix. Requires `governance`. |
 | `ontology` | Ontology API root | Replaces `/ontology-api`. |
@@ -76,15 +76,15 @@ The `existing` block replaces a service with a running system instead of install
 | `compute` | Base URL serving `/compute/` and `/sse/compute-runs/` | For a service behind a Console, use a URL ending in `/compute-api`. |
 | `ingestion` | Ingestion base URL | For a service behind a Console, use a URL ending in `/ingest-api`. |
 
-Example using an existing query engine and a sign-in client already configured in Keycloak:
+Example using an existing Federated Query deployment and a sign-in client already configured in Keycloak:
 
 ```yaml
 existing:
-  dremio: https://query.example.com
-  dremioLoginClient: console-query-login
+  federatedQuery: https://query.example.com
+  federatedQueryLoginClient: console-query-login
 ```
 
-When reusing a query engine, disable the installer-managed Iceberg catalog and reuse Superset or omit `analytics`. The catalog bootstrap and Superset PAT Jobs rely on a locally installed query engine.
+When reusing an existing Federated Query deployment, disable the installer-managed Iceberg catalog and reuse Superset or omit `analytics`. The catalog bootstrap and Superset PAT Jobs rely on a locally installed Federated Query deployment.
 
 If you enable `compute` and reuse dbt runner, also set `existing.compute`. You can deploy only the Console UI workload by reusing the core services and all services for the selected modules. Configure the gateway and identity for those services using [Authentication and SSO](identity.md).
 
@@ -97,14 +97,14 @@ If you enable `compute` and reuse dbt runner, also set `existing.compute`. You c
 | `apisix.adminUrl`, `apisix.idPrefix` | Site-specific URL, empty prefix by default | Admin API and ID prefix used by the route Job. |
 | `realm` | `data-platform` | One Keycloak realm shared by the platform. |
 | `clients.*` | See [Authentication and SSO](identity.md) | Client IDs per application. The Kapas client is case-sensitive. |
-| `rbacClients.*` | Inherits `clients.*` | Selects the role-holding client for the query engine, Superset, and Kapas. |
+| `rbacClients.*` | Inherits `clients.*` | Selects the role-holding client for Federated Query, Superset, and Kapas. |
 | `urls.*` | Empty | Use derived URLs. Do not put Service DNS into browser URLs. |
 | `storageClass` | `longhorn` | Must exist before installation. |
 | `externalS3.*` | MinIO endpoint in the default configuration | Object storage connection. The Iceberg catalog bucket is configured separately. |
 | `minio.size` | `10Gi` | Small on purpose for installer checks; raise for real data. |
 | `imageRegistry` | Empty | Internal registry for offline installs. Must be a host without a scheme. |
 | `mirrors.pipIndexUrl`, `mirrors.dbtPackageHubUrl` | Empty | Package mirrors for user code in dbt and Kapas. |
-| `keycloakSeed.enabled` | `true` | Disabling on a fresh install skips the realm seed the query engine needs. |
+| `keycloakSeed.enabled` | `true` | Disabling on a fresh install skips the realm seed Federated Query needs. |
 | `keycloakSeed.existingRealm.enabled` | `false` | Runs seed in client/role mode against an existing realm. |
 | `keycloakSeed.groupsClaim` | `true` | Adds the `groups` claim (full path); used when sharing an ingestion flow with a group. |
 | `keycloakSeed.translations.enabled` | `true` | Loads vi/en translations into Realm Localization; keys in the file overwrite manual edits on every Job run. |
@@ -128,13 +128,13 @@ If you enable `compute` and reuse dbt runner, also set `existing.compute`. You c
 | Kapas web | 1 replica, RWO PVC | Holds shared state; do not raise replicas casually. |
 | Kapas mode, cookie secure, TLS acknowledgement | `development`, `false`, `false` | Must change together for HTTPS production. |
 
-Example settings for Iceberg catalog and the query engine Jobs:
+Example settings for Iceberg catalog and Federated Query Jobs:
 
 ```yaml
 polaris:
   catalog: lakehouse
   bucket: lakehouse
-  dremioSource: Lakehouse
+  federatedQuerySource: Lakehouse
   dbtNamespace: dbt
   console: false
 ```
@@ -142,22 +142,22 @@ polaris:
 When you enable the management UI, set its host and image as described in [API gateway and domains](gateway.md).
 
 ```yaml
-dremioBootstrap:
+federatedQueryBootstrap:
   localAdmin:
     username: query-local-admin  # choose a name distinct from the SSO administrator
   patMaxDays: 36525          # maximum PAT lifetime, separate from each token's lifetime
-dremioPat:
-  secretName: superset-dremio-pat   # Secret written by the Job, read by Superset
+federatedQueryPat:
+  secretName: superset-federated-query-pat   # Secret written by the Job, read by Superset
 ```
 
-The PAT Job supplies the Secret a local Superset installation uses to connect to the query engine.
+The PAT Job supplies the Secret a local Superset installation uses to connect to Federated Query.
 
 ## Sizing per environment
 
-The sizing block overlays the query engine chart values when present. The lite profile has overrides for a development environment.
+The sizing block overlays Federated Query chart values when present. The lite profile has overrides for a development environment.
 
 ```yaml
-dremioSizing:
+federatedQuerySizing:
   coordinatorReplicas: 0          # 0 = master coordinator only
   executorReplicas: 2
   masterCoordinator:
@@ -185,13 +185,13 @@ The block below lists key names in the deployment secret file. Never store value
 
 ```yaml
 # Client credentials
-clientSecrets: [dremio, superset, bootstrap, ontology, kapas, dbt]
+clientSecrets: [federatedQuery, superset, bootstrap, ontology, kapas, dbt]
 # Keycloak
 keycloak: [masterAdminPassword, appAdminPassword, existingAdminPassword, db.password, db.postgresPassword]
-# Query engine and S3
-dremio: [authPassword, s3AccessKeyID, s3AccessKeySecret, licenseKeyB64]
+# Federated Query and S3
+federatedQuery: [authPassword, s3AccessKeyID, s3AccessKeySecret, licenseKeyB64]
 # Ontology
-ontology: [postgresPassword, embeddingApiKey, graphWorkerSharedSecret, dremioPat]
+ontology: [postgresPassword, embeddingApiKey, graphWorkerSharedSecret, federatedQueryPat]
 # Superset
 superset: [secretKey, guestTokenJwtSecret, postgresPassword, password]
 # Kapas
@@ -199,7 +199,7 @@ kapas: [postgresPassword, redisPassword, jwtSecret, defaultModelApiKey, authPass
 # dbt
 dbtRunner: [appEncryptionKey, postgresPassword, postgresAdminPassword, redisPassword]
 # Hanas Catalog
-hanasCatalog: [databasePassword, appEncryptionKey, dremioServicePat, dbtStudioClientSecret]
+hanasCatalog: [databasePassword, appEncryptionKey, federatedQueryServicePat, dbtStudioClientSecret]
 # Iceberg catalog
 polaris: [databasePassword, rootClientSecret, tokenSecret]
 # Ingestion
@@ -208,7 +208,7 @@ ingestion: [databasePassword, appEncryptionKey, datahubToken]
 apisix: [adminKey]
 ```
 
-The groups map to client credentials, Keycloak, the query engine and S3, Ontology, Superset, Kapas, dbt, Hanas Catalog, the Iceberg catalog, Ingestion, and the gateway.
+The groups map to client credentials, Keycloak, Federated Query and S3, Ontology, Superset, Kapas, dbt, Hanas Catalog, the Iceberg catalog, Ingestion, and the gateway.
 
 Some keys are needed only with the matching feature, such as the Hanas Catalog PAT for scheduled sources or `kapas.defaultModelApiKey` when a default model is set. Conversely, helmfile checks `clientSecrets` for every declared client, so do not delete a whole group without checking.
 

@@ -22,7 +22,7 @@ A `modules:` list in the deployment file decides the whole package. Helmfile rea
 | `compute` | Compute container in the dbt runner pod, Spark Operator, namespace `hanas-compute` | **Compute Engine** |
 | `ingestion` | Ingestion service and PostgreSQL | **Ingestion Flows** |
 
-The core is always present: query engine, Keycloak, Hanas Console, User API, **Home**, **Connections**, **SQL Studio**, **Engine**, and **Settings**. The standard lite package uses `[governance, ontology, agent, analytics, dbt]`; an empty list means every module.
+The core is always present: Federated Query, Keycloak, Hanas Console, User API, **Home**, **Connections**, **SQL Studio**, **Engine**, and **Settings**. The standard lite package uses `[governance, ontology, agent, analytics, dbt]`; an empty list means every module.
 
 The `lite` profile selects `governance`, `ontology`, `agent`, `analytics`, and `dbt`. It excludes Compute, Ingestion, and Pipeline. The profile uses the same chart set and includes overrides for namespaces, hosts, sizing, and the Iceberg catalog management UI image.
 
@@ -44,7 +44,7 @@ flowchart TB
   G --> B["Apache Superset"]
   G --> A["Kapas"]
   G --> P["Catalog admin UI"]
-  C --> Q["query engine"]
+  C --> Q["Federated Query"]
   C --> UA["User API"]
   UA --> K
   UA --> Q
@@ -102,7 +102,7 @@ flowchart LR
   CC -->|"in-cluster token"| K8S["API server"]
   K8S --> SP["SparkApplication"]
   SP --> EX["Driver and executors"]
-  EX --> Q["query engine and Iceberg catalog"]
+  EX --> Q["Federated Query and Iceberg catalog"]
 ```
 
 The Compute container uses the `compute-runner` ServiceAccount created by the chart, takes an in-cluster token, and needs no kubeconfig. The pod sets `automountServiceAccountToken: false`; the token is mounted only into the Compute container, so user dbt code running in the runner container cannot read it. That is the main security boundary between the two containers.
@@ -124,14 +124,14 @@ Hanas Console generates all of its nginx proxies at container start from the `MO
 
 Superset and Kapas still need to reach the public Keycloak domain from inside the pod. The installer adds hostAliases via `gatewayIP` for that path, but it does not replace DNS on user machines.
 
-Console and the bootstrap Job pin the query engine SSO connection to the master coordinator through headless DNS. That routing keeps the OAuth request on the node that issued the state; round-robin can break the sign-in session.
+Console and the bootstrap Job pin Federated Query SSO connection to the master coordinator through headless DNS. That routing keeps the OAuth request on the node that issued the state; round-robin can break the sign-in session.
 
 ## Deployment order
 
 ```mermaid
 flowchart LR
   K["Keycloak"] --> S["Seed realm and clients"]
-  S --> Q["Query engine"]
+  S --> Q["Federated Query"]
   M["MinIO or S3 ready"] --> Q
   M --> P["Iceberg catalog when enabled"]
   P --> B["Identity, PAT, and source bootstrap"]
@@ -163,7 +163,7 @@ A completed apply does not prove Superset web, worker, and Celery beat are Ready
 
 Each application has its own PostgreSQL, so no single database holds all platform state. Ontology and Kapas use pgvector; recovery must preserve the right extension.
 
-The query engine uses object storage and metadata on a PVC. dbt keeps storage, workspace, and Git SSH data on PVCs. Ingestion persists engine state in its work directory. The Iceberg catalog's PostgreSQL database stores pointers to table metadata in object storage.
+Federated Query uses object storage and metadata on a PVC. dbt keeps storage, workspace, and Git SSH data on PVCs. Ingestion persists engine state in its work directory. The Iceberg catalog's PostgreSQL database stores pointers to table metadata in object storage.
 
 The dbt runner has a nightly `pg_dumpall` CronJob that writes to a dedicated backup PVC and keeps 14 days by default. Kapas has a similar CronJob but it is disabled in the sample configuration. A dump inside the same cluster is not enough to recover from cluster loss, so copy it out.
 

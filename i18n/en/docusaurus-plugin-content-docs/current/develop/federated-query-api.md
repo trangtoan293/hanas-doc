@@ -1,15 +1,15 @@
 ---
-title: Query engine REST API
-sidebar_label: Query engine REST API
+title: Federated Query REST API
+sidebar_label: Federated Query REST API
 sidebar_position: 2
-description: The REST v3 endpoint groups of the query engine, with cURL examples to submit SQL, track jobs, and fetch results.
+description: The REST v3 endpoint groups of Federated Query, with cURL examples to submit SQL, track jobs, and fetch results.
 ---
 
-The query engine REST API lets you submit SQL, track jobs, and manage catalogs and Reflections over HTTP. This page is for developers who need to automate operations that you normally perform in Hanas Console.
+Federated Query REST API lets you submit SQL, track jobs, and manage catalogs and Reflections over HTTP. This page is for developers who need to automate operations that you normally perform in Hanas Console.
 
 ## Concepts
 
-The API is under the base path `/api/v3`, on the query engine web port (default 9047) or through your organization's gateway domain. Every request sends JSON and needs the header `Authorization: Bearer <PAT>`; see [Create a Personal Access Token](index.md).
+The API is under the base path `/api/v3`, on Federated Query web port (default 9047) or through your organization's gateway domain. Every request sends JSON and needs the header `Authorization: Bearer <PAT>`; see [Create a Personal Access Token](index.md).
 
 Hanas Console also uses some internal non-v3 APIs for sign-in and system settings. Those APIs are not part of the integration contract; rely only on the v3 endpoint groups below.
 
@@ -22,7 +22,7 @@ Hanas Console also uses some internal non-v3 APIs for sign-in and system setting
 | Catalog | `GET /catalog`, `GET /catalog/{id}`, `GET /catalog/by-path/{path}`, `POST /catalog`, `PUT /catalog/{id}`, `DELETE /catalog/{id}` | List, read, create, update, and delete sources, spaces, folders, and views. |
 | Catalog (extended) | `POST /catalog/{id}` (promote dataset), `POST /catalog/{id}/refresh`, `GET /catalog/search`, `POST /catalog/by-ids`, `POST /catalog/by-paths` | Promote a file or folder to a dataset, refresh metadata, search, and look up in bulk. |
 | Reflection | `GET /reflection/{id}`, `POST /reflection`, `PUT /reflection/{id}`, `DELETE /reflection/{id}` | Manage [Reflections](../query/acceleration.md). |
-| User | `POST /user`, `GET /user/{id}`, `PUT /user/{id}`, `GET /user/by-name/{name}` | Manage users in the query engine. |
+| User | `POST /user`, `GET /user/{id}`, `PUT /user/{id}`, `GET /user/by-name/{name}` | Manage users in Federated Query. |
 | Source | `/source`, `/source/type` | List of source types and the source configuration that Console uses. |
 | Role | `/role` and member operations | Manage roles. |
 | Object ACL | `GET/PUT /catalog/{id}/grants` | Read and write permissions on objects. |
@@ -31,7 +31,7 @@ Hanas Console also uses some internal non-v3 APIs for sign-in and system setting
 
 :::note Requirements
 
-Hanas Console calls the Source, Role, Object ACL, Workload, and PAT groups, but the level of support depends on the query engine version that is running. Test them in your environment before relying on them in production automation. The SQL, Job, Catalog, Reflection, and User groups are the core groups.
+Hanas Console calls the Source, Role, Object ACL, Workload, and PAT groups, but the level of support depends on Federated Query version that is running. Test them in your environment before relying on them in production automation. The SQL, Job, Catalog, Reflection, and User groups are the core groups.
 
 :::
 
@@ -42,7 +42,7 @@ Hanas Console calls the Source, Role, Object ACL, Workload, and PAT groups, but 
 ```mermaid
 sequenceDiagram
   participant C as Client
-  participant Q as Query engine
+  participant Q as Federated Query
   C->>Q: POST /api/v3/sql
   Q-->>C: job id
   loop Until a final state

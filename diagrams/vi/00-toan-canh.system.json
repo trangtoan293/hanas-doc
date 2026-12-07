@@ -25,7 +25,7 @@
    "id": "Q",
    "label": "Truy vấn",
    "color": "orange",
-   "note": "người dùng, BI, ứng dụng đọc dữ liệu qua hanas-engine"
+   "note": "người dùng, BI, ứng dụng đọc dữ liệu qua Federated Query"
   },
   {
    "id": "B",
@@ -279,9 +279,9 @@
    "w": 340,
    "tag": "core",
    "badge": "LÕI",
-   "icon": "hanas-engine",
-   "title": "hanas-engine",
-   "subtitle": "query engine: truy vấn liên nguồn, kiểm quyền theo từng người",
+   "icon": "federated-query",
+   "title": "Federated Query",
+   "subtitle": "Federated Query: truy vấn liên nguồn, kiểm quyền theo từng người",
    "pills": [
     "REST",
     "JDBC",
@@ -534,7 +534,7 @@
    "icon": "Tools",
    "iconSvg": "<g fill=\"none\" stroke=\"#0369a1\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z\"/></g>",
    "title": "Công cụ của agent",
-   "subtitle": "chạy bằng token của người hỏi; chỉ SELECT trên hanas-engine",
+   "subtitle": "chạy bằng token của người hỏi; chỉ SELECT trên Federated Query",
    "pills": [
     "safe_query",
     "inspect_schema",

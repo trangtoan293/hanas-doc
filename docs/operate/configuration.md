@@ -22,7 +22,7 @@ URL nội bộ và public được suy ra từ `hosts`, `scheme`, tên release v
 | `governance` | Hanas Catalog, PostgreSQL | Cần secret `hanasCatalog.*`. |
 | `ontology` | Ontology API, graph-worker, PostgreSQL, Redis | Cần embedding 1024 chiều. |
 | `agent` | Kapas, PostgreSQL, Redis | Cần PostgreSQL, Redis, JWT và credential. |
-| `analytics` | Superset, PostgreSQL, Redis, Job PAT | Superset tự cài cần query engine tự cài. |
+| `analytics` | Superset, PostgreSQL, Redis, Job PAT | Superset tự cài cần Federated Query tự cài. |
 | `dbt` | dbt runner, PostgreSQL, Redis | Console nhận URL dbt; Hanas Catalog nhận URL dbt nếu bật. |
 | `pipeline` | dbt runner | Helm chưa cài orchestration service; dùng engine cũ trong dbt runner. |
 | `compute` | dbt runner, container Compute, Spark Operator và namespace cho Spark | Tự bật dbt runner; cần image Spark và image Compute. |
@@ -44,8 +44,8 @@ Feature hạ tầng nằm ngoài khái niệm mô-đun và luôn khai trong `fea
 
 | Khoá | Mẫu | Tác động và điều kiện |
 |---|---|---|
-| `minio` | `true` | Cài MinIO khi tự cài query engine. Nếu tắt MinIO trong cấu hình này, khai object storage ngoài. |
-| Iceberg catalog | Tắt | Cài catalog và PostgreSQL riêng. Job bootstrap đăng ký source trong query engine tự cài. |
+| `minio` | `true` | Cài MinIO khi tự cài Federated Query. Nếu tắt MinIO trong cấu hình này, khai object storage ngoài. |
+| Iceberg catalog | Tắt | Cài catalog và PostgreSQL riêng. Job bootstrap đăng ký source trong Federated Query tự cài. |
 | `apisixRoutes` | `false` | Bật Job tạo upstream và route APISIX. Cần `apisix.adminUrl` và `apisix.adminKey`. |
 
 Tên khoá YAML của các feature hạ tầng:
@@ -66,7 +66,7 @@ Khối `existing` cho phép thay một dịch vụ bằng hệ thống đang ch�
 | Khoá | Dạng URL | Ghi chú |
 |---|---|---|
 | `keycloak` | Gốc Keycloak | Realm phải có sẵn. Seed tuỳ chọn dùng `keycloakSeed.existingRealm.enabled`. |
-| Query engine và client đăng nhập | Gốc query engine và ID client | Dùng client public PKCE. Audience đầu tiên của token phải khớp cấu hình External Token Provider. |
+| Federated Query và client đăng nhập | Gốc Federated Query và ID client | Dùng client public PKCE. Audience đầu tiên của token phải khớp cấu hình External Token Provider. |
 | `userApi` | Gốc phục vụ `/user-api/` | Proxy Console giữ tiền tố. |
 | `catalog` | Gốc phục vụ `/catalog-api/` | Proxy Console giữ tiền tố. Cần `governance`. |
 | `ontology` | Gốc API Ontology | Thay `/ontology-api`. |
@@ -76,15 +76,15 @@ Khối `existing` cho phép thay một dịch vụ bằng hệ thống đang ch�
 | `compute` | Base URL có endpoint `/compute/` và `/sse/compute-runs/` | Với dịch vụ sau Console, dùng URL kết thúc bằng `/compute-api`. |
 | `ingestion` | Base URL Ingestion | Với dịch vụ sau Console, dùng URL kết thúc bằng `/ingest-api`. |
 
-Ví dụ khai query engine và client đăng nhập đã tạo trong Keycloak:
+Ví dụ khai Federated Query và client đăng nhập đã tạo trong Keycloak:
 
 ```yaml
 existing:
-  dremio: https://query.example.com
-  dremioLoginClient: console-query-login
+  federatedQuery: https://query.example.com
+  federatedQueryLoginClient: console-query-login
 ```
 
-Nếu dùng query engine có sẵn, hãy tắt Iceberg catalog do bộ cài quản lý và dùng Superset có sẵn hoặc bỏ `analytics`. Job bootstrap catalog và Job cấp PAT cho Superset dựa vào query engine tự cài.
+Nếu dùng Federated Query có sẵn, hãy tắt Iceberg catalog do bộ cài quản lý và dùng Superset có sẵn hoặc bỏ `analytics`. Job bootstrap catalog và Job cấp PAT cho Superset dựa vào Federated Query tự cài.
 
 Nếu bật `compute` với dbt runner có sẵn, phải khai thêm `existing.compute`. Bạn có thể chỉ triển khai workload UI của Console bằng cách dùng lại dịch vụ lõi và các dịch vụ của mô-đun đã chọn. Cấu hình gateway và xác thực cho các dịch vụ có sẵn theo [Xác thực và SSO](identity.md).
 
@@ -97,14 +97,14 @@ Nếu bật `compute` với dbt runner có sẵn, phải khai thêm `existing.co
 | `apisix.adminUrl`, `apisix.idPrefix` | Theo site, tiền tố mặc định rỗng | Admin API và tiền tố ID dùng khi Job tạo route. |
 | `realm` | `data-platform` | Một realm Keycloak dùng chung cho cả nền tảng. |
 | `clients.*` | Xem [Xác thực và SSO](identity.md) | Client ID cho từng ứng dụng. Client của Kapas phân biệt hoa thường. |
-| `rbacClients.*` | Theo `clients.*` | Chọn client chứa role cho query engine, Superset và Kapas. |
+| `rbacClients.*` | Theo `clients.*` | Chọn client chứa role cho Federated Query, Superset và Kapas. |
 | `urls.*` | Rỗng | Dùng URL suy ra. Không đặt DNS nội bộ của Service vào URL dành cho trình duyệt. |
 | `storageClass` | `longhorn` | Phải tồn tại trước khi cài. |
 | `externalS3.*` | Endpoint MinIO trong cấu hình mặc định | Khai kết nối object storage. Bucket của Iceberg catalog được cấu hình riêng. |
 | `minio.size` | `10Gi` | Dung lượng nhỏ để kiểm bộ cài; tăng khi dùng dữ liệu thật. |
 | `imageRegistry` | Rỗng | Registry nội bộ cho cài offline. Phải là host thật, không kèm scheme. |
 | `mirrors.pipIndexUrl`, `mirrors.dbtPackageHubUrl` | Rỗng | Mirror package cho code người dùng trong dbt và Kapas. |
-| `keycloakSeed.enabled` | `true` | Tắt khi cài mới sẽ làm mất bước seed realm mà query engine cần. |
+| `keycloakSeed.enabled` | `true` | Tắt khi cài mới sẽ làm mất bước seed realm mà Federated Query cần. |
 | `keycloakSeed.existingRealm.enabled` | `false` | Chạy seed ở chế độ chỉ tạo client và role trên realm có sẵn. |
 | `keycloakSeed.groupsClaim` | `true` | Thêm mapper claim `groups` (đường dẫn đầy đủ); dùng khi chia sẻ luồng nạp cho group. |
 | `keycloakSeed.translations.enabled` | `true` | Nạp bản dịch vi/en vào Realm Localization; khoá có trong file ghi đè phần chỉnh tay mỗi lần Job chạy lại. |
@@ -128,13 +128,13 @@ Nếu bật `compute` với dbt runner có sẵn, phải khai thêm `existing.co
 | Kapas web | 1 replica, PVC RWO | Có shared state; không tăng replica tuỳ ý. |
 | Kapas mode, cookie secure, xác nhận TLS | `development`, `false`, `false` | Phải đổi đồng bộ khi chuyển sang HTTPS production. |
 
-Ví dụ cấu hình Iceberg catalog và các Job của query engine:
+Ví dụ cấu hình Iceberg catalog và các Job của Federated Query:
 
 ```yaml
 polaris:
   catalog: lakehouse
   bucket: lakehouse
-  dremioSource: Lakehouse
+  federatedQuerySource: Lakehouse
   dbtNamespace: dbt
   console: false
 ```
@@ -142,22 +142,22 @@ polaris:
 Khi bật giao diện quản trị, khai `hosts` và image giao diện theo [API gateway và tên miền](gateway.md).
 
 ```yaml
-dremioBootstrap:
+federatedQueryBootstrap:
   localAdmin:
     username: query-local-admin  # dùng tên khác tài khoản SSO admin
   patMaxDays: 36525          # trần tuổi thọ PAT; không phải tuổi thọ của mọi token
-dremioPat:
-  secretName: superset-dremio-pat   # Secret do Job ghi, Superset đọc
+federatedQueryPat:
+  secretName: superset-federated-query-pat   # Secret do Job ghi, Superset đọc
 ```
 
-Job cấp PAT cung cấp Secret mà Superset tự cài dùng trong kết nối với query engine.
+Job cấp PAT cung cấp Secret mà Superset tự cài dùng trong kết nối với Federated Query.
 
 ## Sizing theo môi trường
 
-Khối sizing chồng lên values của chart query engine khi được khai. Profile lite có override riêng cho môi trường development.
+Khối sizing chồng lên values của chart Federated Query khi được khai. Profile lite có override riêng cho môi trường development.
 
 ```yaml
-dremioSizing:
+federatedQuerySizing:
   coordinatorReplicas: 0          # 0 = chỉ master coordinator
   executorReplicas: 2
   masterCoordinator:
@@ -185,13 +185,13 @@ Khối dưới liệt kê tên khoá trong file secret của bản triển khai.
 
 ```yaml
 # Client credentials
-clientSecrets: [dremio, superset, bootstrap, ontology, kapas, dbt]
+clientSecrets: [federatedQuery, superset, bootstrap, ontology, kapas, dbt]
 # Keycloak
 keycloak: [masterAdminPassword, appAdminPassword, existingAdminPassword, db.password, db.postgresPassword]
-# Query engine và S3
-dremio: [authPassword, s3AccessKeyID, s3AccessKeySecret, licenseKeyB64]
+# Federated Query và S3
+federatedQuery: [authPassword, s3AccessKeyID, s3AccessKeySecret, licenseKeyB64]
 # Ontology
-ontology: [postgresPassword, embeddingApiKey, graphWorkerSharedSecret, dremioPat]
+ontology: [postgresPassword, embeddingApiKey, graphWorkerSharedSecret, federatedQueryPat]
 # Superset
 superset: [secretKey, guestTokenJwtSecret, postgresPassword, password]
 # Kapas
@@ -199,7 +199,7 @@ kapas: [postgresPassword, redisPassword, jwtSecret, defaultModelApiKey, authPass
 # dbt
 dbtRunner: [appEncryptionKey, postgresPassword, postgresAdminPassword, redisPassword]
 # Hanas Catalog
-hanasCatalog: [databasePassword, appEncryptionKey, dremioServicePat, dbtStudioClientSecret]
+hanasCatalog: [databasePassword, appEncryptionKey, federatedQueryServicePat, dbtStudioClientSecret]
 # Iceberg catalog
 polaris: [databasePassword, rootClientSecret, tokenSecret]
 # Ingestion
@@ -208,7 +208,7 @@ ingestion: [databasePassword, appEncryptionKey, datahubToken]
 apisix: [adminKey]
 ```
 
-Các nhóm trên tương ứng: client credentials, Keycloak, query engine và S3, Ontology, Superset, Kapas, dbt, Hanas Catalog, Iceberg catalog, Ingestion và gateway.
+Các nhóm trên tương ứng: client credentials, Keycloak, Federated Query và S3, Ontology, Superset, Kapas, dbt, Hanas Catalog, Iceberg catalog, Ingestion và gateway.
 
 Một số khoá chỉ cần khi bật tính năng liên quan, ví dụ PAT của Hanas Catalog cho nguồn chạy theo lịch hay `kapas.defaultModelApiKey` khi khai model mặc định. Ngược lại, helmfile kiểm `clientSecrets` cho mọi client đã khai, nên đừng xoá cả nhóm khi chưa kiểm tra.
 

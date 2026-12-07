@@ -23,7 +23,7 @@ Ví dụ, dữ liệu khách hàng, tài khoản và giao dịch có thể đư�
 
 **Hanas Console** tập hợp các khu vực kết nối dữ liệu, SQL Studio, phát triển, quản trị và phân tích. Menu phụ thuộc mô-đun của bản triển khai, quyền của bạn và cấu hình tính năng; mỗi backend vẫn kiểm tra quyền khi nhận yêu cầu.
 
-**query engine** thực thi SQL trên nguồn được hỗ trợ và bảng lakehouse. Thành phần này quản lý dataset, view, job, profile và Reflection, đồng thời cung cấp REST API và giao diện SQL client.
+**Federated Query** thực thi SQL trên nguồn được hỗ trợ và bảng lakehouse. Thành phần này quản lý dataset, view, job, profile và Reflection, đồng thời cung cấp REST API và giao diện SQL client.
 
 Một **view** lưu định nghĩa SQL để tái sử dụng, thay vì lưu riêng toàn bộ kết quả. **Reflection** tạo cấu trúc dữ liệu phục vụ tăng tốc khi planner tìm được phương án phù hợp. Hiệu quả phụ thuộc truy vấn, dữ liệu, trạng thái refresh và cấu hình triển khai.
 
@@ -41,7 +41,7 @@ Một **view** lưu định nghĩa SQL để tái sử dụng, thay vì lưu ri�
 
 **Hanas Catalog** lưu và phục vụ metadata để tìm kiếm, khám phá và quản trị tài sản dữ liệu. Schema, mô tả, owner, glossary, tag và lineage phụ thuộc nguồn metadata được thu thập.
 
-**Ontology** định nghĩa concept, object type, property, link type và metric gắn với dataset. Bạn thiết kế trong **Ontology Workspace**, kiểm tra mapping, rồi publish và activate phiên bản phục vụ người dùng. PostgreSQL lưu định nghĩa và trạng thái Ontology; record nghiệp vụ được truy vấn qua query engine.
+**Ontology** định nghĩa concept, object type, property, link type và metric gắn với dataset. Bạn thiết kế trong **Ontology Workspace**, kiểm tra mapping, rồi publish và activate phiên bản phục vụ người dùng. PostgreSQL lưu định nghĩa và trạng thái Ontology; record nghiệp vụ được truy vấn qua Federated Query.
 
 Catalog và Ontology phục vụ những nhu cầu khác nhau. Catalog mô tả tài sản dữ liệu; Ontology tổ chức mô hình nghiệp vụ có binding và quy tắc truy vấn. Việc gắn glossary term lên một bảng chưa tự tạo binding cho object type.
 
@@ -49,11 +49,11 @@ Catalog và Ontology phục vụ những nhu cầu khác nhau. Catalog mô tả 
 
 **Kapas** cung cấp hội thoại, agent và tool hỗ trợ tìm dữ liệu, viết SQL và tính metric đã cấu hình. Khả năng thực hiện phụ thuộc agent, model, quyền và dịch vụ đích; kết quả phân tích cần được đối chiếu với nguồn.
 
-**Analytics**, tích hợp **Apache Superset**, cung cấp dataset BI, chart và dashboard trong Console. Dataset BI tham chiếu dữ liệu qua kết nối đã cấu hình; lưu view trong query engine chưa tự tạo dashboard.
+**Analytics**, tích hợp **Apache Superset**, cung cấp dataset BI, chart và dashboard trong Console. Dataset BI tham chiếu dữ liệu qua kết nối đã cấu hình; lưu view trong Federated Query chưa tự tạo dashboard.
 
 ### Danh tính và lưu trữ
 
-**Keycloak** cung cấp danh tính và SSO cho các ứng dụng được tích hợp. Group và role hỗ trợ phân quyền theo dịch vụ, còn quyền trên source, table hoặc view được kiểm tra tại query engine.
+**Keycloak** cung cấp danh tính và SSO cho các ứng dụng được tích hợp. Group và role hỗ trợ phân quyền theo dịch vụ, còn quyền trên source, table hoặc view được kiểm tra tại Federated Query.
 
 **Apache Iceberg trên object storage** là lớp lưu bảng lakehouse, gồm data file, metadata và snapshot. Object storage có thể là MinIO hoặc dịch vụ tương thích theo cấu hình môi trường. Iceberg catalog quản lý việc tra cứu bảng; Hanas Catalog phục vụ metadata nghiệp vụ và quản trị.
 
@@ -63,7 +63,7 @@ Mỗi bản cài chọn các mô-đun cần dùng. Bộ cài có thể triển k
 
 | Mô-đun | Thành phần được cài | Menu trong Console |
 |---|---|---|
-| Lõi (luôn có) | Query engine, Keycloak, Console, User API | Home, Connections, SQL Studio; Overview, Engine và Settings cho quản trị viên |
+| Lõi (luôn có) | Federated Query, Keycloak, Console, User API | Home, Connections, SQL Studio; Overview, Engine và Settings cho quản trị viên |
 | `governance` | Hanas Catalog | Data Governance |
 | `ontology` | Ontology API, có thể kèm graph worker | Ontology |
 | `agent` | Kapas | Panel AI (Kapas) |
@@ -91,7 +91,7 @@ Các mô-đun trong bảng cần được chọn khi triển khai và cấu hìn
 
 :::caution Giới hạn hiện tại
 
-Danh sách connector hiển thị, khả năng ghi Iceberg và các API quản trị phụ thuộc bản query engine được triển khai. Chính sách query engine không tự áp dụng cho Spark hoặc Ingestion khi truy cập storage bằng credential riêng.
+Danh sách connector hiển thị, khả năng ghi Iceberg và các API quản trị phụ thuộc bản Federated Query được triển khai. Chính sách Federated Query không tự áp dụng cho Spark hoặc Ingestion khi truy cập storage bằng credential riêng.
 
 :::
 

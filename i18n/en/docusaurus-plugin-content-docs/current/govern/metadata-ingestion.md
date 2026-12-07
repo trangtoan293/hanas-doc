@@ -31,12 +31,12 @@ The deployment must enable the Data Governance module. You need Data Governance 
 
 | Source type | Metadata collected |
 |---|---|
-| Hanas | Datasets in selected containers of the deployment's query engine. |
+| Hanas | Datasets in selected containers of the deployment's Federated Query. |
 | Oracle | Metadata that the Oracle connector reads from the configured database. |
 | dbt | Metadata from dbt Studio project artifacts or from artifact paths in the recipe. |
 | Superset | Dashboards, charts, and datasets according to collection settings and the permissions of the run identity. |
 
-Other source types depend on which connectors the image contains and which the deployment enables. You can still open existing query engine recipes for editing. For a new source for the platform's query engine, select Hanas.
+Other source types depend on which connectors the image contains and which the deployment enables. You can still open existing Federated Query recipes for editing. For a new source for the platform's Federated Query, select Hanas.
 
 :::note Requirements
 
@@ -46,7 +46,7 @@ The Superset source requires the Analytics module, a configured Superset address
 
 :::caution Current limitations
 
-The connector list blocks Iceberg and dbt Cloud metadata connectors. You can still collect metadata for Iceberg tables managed by the query engine through a Hanas source.
+The connector list blocks Iceberg and dbt Cloud metadata connectors. You can still collect metadata for Iceberg tables managed by Federated Query through a Hanas source.
 
 :::
 
@@ -79,7 +79,7 @@ For a Hanas source, **Test Connection** checks sign-in through Apache Arrow Flig
 |---|---|
 | Connection or sign-in failed | Check the address, Flight port, and session credentials. |
 | Sign-in passed and the metadata query failed | Review the query error and check metadata read permissions. |
-| Sign-in passed and the query timed out | Check running or queued query engine jobs, then retry. |
+| Sign-in passed and the query timed out | Check running or queued Federated Query jobs, then retry. |
 
 Other connectors can return different test results. For a source that selects a dbt Studio project, the test checks whether the runner can download the existing manifest.
 
@@ -102,17 +102,17 @@ Manual runs use the token of the person who selects **Run**. Scheduled and event
 | **Rollback** | Undo metadata changes from a finished collection run, if the run is eligible. |
 | Delete source data | Delete metadata collected by a source after reviewing the scope. |
 
-Scheduled Hanas source runs require a query engine service PAT. Manual runs use the caller's session. If the source is running or rolling back, wait for it to finish before requesting another run.
+Scheduled Hanas source runs require a Federated Query service PAT. Manual runs use the caller's session. If the source is running or rolling back, wait for it to finish before requesting another run.
 
 ## Event-driven metadata refresh
 
-After a run with eligible results, dbt Studio sends a refresh request with the project and the query engine tables it wrote successfully. After a successful load to a destination linked to a query engine, Ingestion records the target tables and lineage; Hanas Catalog periodically reads these changes from Ingestion.
+After a run with eligible results, dbt Studio sends a refresh request with the project and Federated Query tables it wrote successfully. After a successful load to a destination linked to Federated Query, Ingestion records the target tables and lineage; Hanas Catalog periodically reads these changes from Ingestion.
 
 ```mermaid
 flowchart LR
   DBT["dbt Studio"] -->|"Sends a refresh request"| CAT["Hanas Catalog"]
   CAT -->|"Periodically reads changes"| LOAD["Ingestion"]
-  CAT -->|"Reads metadata within the approved scope"| QE["Query Engine"]
+  CAT -->|"Reads metadata within the approved scope"| QE["Federated Query"]
 ```
 
 The catalog refreshes only tables inside the configured containers of a Hanas source. A refresh usually reads from the parent folders of the reported tables, and uses the whole source scope when there are too many folders. The catalog groups requests, limits frequency per source, and skips recently refreshed tables; an event-driven run skips stale-metadata cleanup.

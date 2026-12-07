@@ -12,7 +12,7 @@ This section is for developers and data engineers who need to access Hanas Data 
 | Surface | Use when | Details |
 |---|---|---|
 | SQL client (JDBC, ODBC, Arrow Flight) | Run SQL from BI tools, applications, or Python, and get results as tables or Arrow. | [JDBC, ODBC, and Arrow Flight](sql-clients.md) |
-| Query engine REST API | Submit SQL asynchronously, and manage catalogs, Reflections, jobs, and users over HTTP. | [Query engine REST API](query-engine-api.md) |
+| Federated Query REST API | Submit SQL asynchronously, and manage catalogs, Reflections, jobs, and users over HTTP. | [Federated Query REST API](federated-query-api.md) |
 | Ontology API | Read and operate on ontology objects, relationships, and metrics. | [Ontology API](ontology-api.md) |
 | Kapas API | Ask questions about data and receive streamed responses. | [Kapas API and SSE](kapas-api.md) |
 | Hanas Catalog API | Search data assets, read lineage, manage glossary and tags, and ingest metadata. | [Hanas Catalog API](catalog-api.md) |
@@ -20,7 +20,7 @@ This section is for developers and data engineers who need to access Hanas Data 
 ```mermaid
 flowchart LR
   A["Application / script"] --> G["API gateway"]
-  B["BI tool"] --> Q["Query engine"]
+  B["BI tool"] --> Q["Federated Query"]
   G --> C["Hanas Console and service APIs"]
   G --> Q
   C --> Q
@@ -37,13 +37,13 @@ Hanas supports two types of credentials. They differ in where they are issued an
 | Method | Issued by | Used for | How to send |
 |---|---|---|---|
 | Keycloak OIDC token | Keycloak, after sign-in or through client credentials | Hanas service APIs (Hanas Catalog, Ontology, Kapas, dbt, Ingestion) | Header `Authorization: Bearer <access_token>` |
-| Personal Access Token (PAT) | Hanas Console, account menu **Access Tokens** | Query engine: REST, JDBC, ODBC, Arrow Flight; scripts and tools that cannot sign in interactively | Header `Authorization: Bearer <PAT>` or as the SQL client password |
+| Personal Access Token (PAT) | Hanas Console, account menu **Access Tokens** | Federated Query: REST, JDBC, ODBC, Arrow Flight; scripts and tools that cannot sign in interactively | Header `Authorization: Bearer <PAT>` or as the SQL client password |
 
 Keycloak tokens are short-lived and are reissued when you sign in or refresh. For a service account, use the client credentials flow of the Hanas realm; see [Authentication and SSO with Keycloak](../operate/identity.md) for the realm, client, and audience.
 
 :::note Requirements
 
-Whether the query engine accepts Keycloak tokens directly depends on the environment's SSO configuration. If it is not enabled, use a PAT for all access to the query engine.
+Whether Federated Query accepts Keycloak tokens directly depends on the environment's SSO configuration. If it is not enabled, use a PAT for all access to Federated Query.
 
 :::
 
@@ -79,12 +79,12 @@ Store the PAT in a secret manager or an environment variable. Do not put it in s
 | 409 | Conflict, such as a duplicate name or an object being processed by another operation. | Change the name or retry later. |
 | 5xx | Service-side error. | Retry with backoff; include the job ID or the time of the error when you contact [support](../reference/support.md). |
 
-Hanas Catalog returns errors as JSON `{ "status": 400, "message": "...", "detail": "..." }`. The query engine returns JSON that describes the error along with the HTTP code; for SQL jobs, the error state is in the job record, not in the response to the submit request.
+Hanas Catalog returns errors as JSON `{ "status": 400, "message": "...", "detail": "..." }`. Federated Query returns JSON that describes the error along with the HTTP code; for SQL jobs, the error state is in the job record, not in the response to the submit request.
 
 When you call an API, record the job ID or the call time so you can match it against the [job history](../query/jobs.md) and service logs.
 
 ## Next steps
 
 - [Connect with JDBC, ODBC, or Arrow Flight](sql-clients.md).
-- [Submit SQL through the REST API](query-engine-api.md).
+- [Submit SQL through the REST API](federated-query-api.md).
 - [Look up metadata through the Hanas Catalog API](catalog-api.md).

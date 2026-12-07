@@ -36,7 +36,7 @@
         "focus": [
           "kapas",
           "tools",
-          "query-engine"
+          "federated-query"
         ],
         "note": "Agent dùng quyền của chính người hỏi."
       }
@@ -68,9 +68,9 @@
       "sublabel": "dbt · SQL · chart"
     },
     {
-      "id": "query-engine",
+      "id": "federated-query",
       "type": "backend",
-      "label": "Query Engine",
+      "label": "Federated Query",
       "sublabel": "dữ liệu"
     }
   ],
@@ -122,13 +122,13 @@
     },
     {
       "from": "tools",
-      "to": "query-engine",
+      "to": "federated-query",
       "y": 306,
       "label": "SQL chỉ-đọc",
       "variant": "security"
     },
     {
-      "from": "query-engine",
+      "from": "federated-query",
       "to": "tools",
       "y": 334,
       "label": "kết quả theo quyền",

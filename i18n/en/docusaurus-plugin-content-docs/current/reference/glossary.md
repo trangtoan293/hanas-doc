@@ -55,9 +55,9 @@ This glossary explains terms used throughout Hanas Data Platform documentation, 
 
 ## E
 
-**Engine**: a group of resources that executes queries in the query engine. See [Engines, queues, and workload orchestration](../query/workload-management.md).
+**Engine**: a group of resources that executes queries in Federated Query. See [Engines, queues, and workload orchestration](../query/workload-management.md).
 
-**External BI**: a BI tool outside Console that connects to the query engine. See [Connect external BI tools](../bi/external-bi.md).
+**External BI**: a BI tool outside Console that connects to Federated Query. See [Connect external BI tools](../bi/external-bi.md).
 
 ## F
 
@@ -97,7 +97,7 @@ This glossary explains terms used throughout Hanas Data Platform documentation, 
 
 **JDBC, ODBC**: driver standards for applications and BI tools to query through SQL. See [JDBC, ODBC, and Arrow Flight](../develop/sql-clients.md).
 
-**Job**: one SQL execution in the query engine. See [Job history and query profiles](../query/jobs.md).
+**Job**: one SQL execution in Federated Query. See [Job history and query profiles](../query/jobs.md).
 
 ## K
 
@@ -117,7 +117,7 @@ This glossary explains terms used throughout Hanas Data Platform documentation, 
 
 **Mapping**: the mapping of object types, properties, and relationships to datasets. See [Map the ontology to data](../ontology/mapping.md).
 
-**Masking**: hiding or transforming column values according to a policy attached to the column, applied when querying through the query engine. See [Data access control](../govern/access-control.md).
+**Masking**: hiding or transforming column values according to a policy attached to the column, applied when querying through Federated Query. See [Data access control](../govern/access-control.md).
 
 **Medallion**: a multi-layer architecture of Bronze, Silver, and Gold. See [Modeling standards](../transform/modeling-standards.md).
 
@@ -139,9 +139,9 @@ This glossary explains terms used throughout Hanas Data Platform documentation, 
 
 ## P
 
-**PAT** (personal access token) is a personal token issued by the query engine for client and script authentication. See [Integration overview](../develop/index.md).
+**PAT** (personal access token) is a personal token issued by Federated Query for client and script authentication. See [Integration overview](../develop/index.md).
 
-**Physical dataset**: a table or file in a source that the query engine has recognized. See [Directly queryable data sources](../connect/data-sources.md).
+**Physical dataset**: a table or file in a source that Federated Query has recognized. See [Directly queryable data sources](../connect/data-sources.md).
 
 **Pipeline**: a workflow that orchestrates multiple steps. See [Pipelines](../transform/pipelines.md).
 
@@ -155,7 +155,7 @@ This glossary explains terms used throughout Hanas Data Platform documentation, 
 
 ## Q
 
-**Query engine**: the component that executes SQL and manages views, jobs, and Reflections. See [Query engine](../query/index.md).
+**Federated Query**: the component that executes SQL and manages views, jobs, and Reflections. See [Federated Query](../query/index.md).
 
 **Queue**: a queue that routes queries to an engine. See [Engines, queues, and workload orchestration](../query/workload-management.md).
 
@@ -169,7 +169,7 @@ This glossary explains terms used throughout Hanas Data Platform documentation, 
 
 **Role** is a set of permissions assigned to a user or group. See [Manage users, groups, and roles](../operate/user-management.md).
 
-**Row access policy**: a policy that filters rows based on who is querying, applied when querying through the query engine. See [Data access control](../govern/access-control.md).
+**Row access policy**: a policy that filters rows based on who is querying, applied when querying through Federated Query. See [Data access control](../govern/access-control.md).
 
 ## S
 
@@ -181,7 +181,7 @@ This glossary explains terms used throughout Hanas Data Platform documentation, 
 
 **Snapshot**: the state of an Iceberg table at a point in time, used for time travel. See [Iceberg tables](../query/iceberg-tables.md).
 
-**Source**: a connection from the query engine to an external data system. See [Directly queryable data sources](../connect/data-sources.md).
+**Source**: a connection from Federated Query to an external data system. See [Directly queryable data sources](../connect/data-sources.md).
 
 **Spark**: the distributed processing engine used in Compute. See [Compute](../transform/compute.md).
 
@@ -205,4 +205,4 @@ This glossary explains terms used throughout Hanas Data Platform documentation, 
 
 ## W
 
-**Workspace** (space) is a logical container for folders and views. The query engine supports grants on workspaces and folders. See [Workspaces, folders, and views](../query/spaces-and-views.md) and [Data access control](../govern/access-control.md).
+**Workspace** (space) is a logical container for folders and views. Federated Query supports grants on workspaces and folders. See [Workspaces, folders, and views](../query/spaces-and-views.md) and [Data access control](../govern/access-control.md).

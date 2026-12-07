@@ -12,8 +12,8 @@
     "description": "The label for category 'Kết nối dữ liệu' in sidebar 'product'"
   },
   "sidebar.product.category.query": {
-    "message": "Query Engine",
-    "description": "The label for category 'Query Engine' in sidebar 'product'"
+    "message": "Federated Query",
+    "description": "The label for category 'Federated Query' in sidebar 'product'"
   },
   "sidebar.product.category.transform": {
     "message": "Transform & Model",

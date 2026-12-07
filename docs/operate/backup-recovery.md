@@ -36,7 +36,7 @@ CronJob dbt chạy hằng đêm theo múi giờ của bộ điều khiển CronJ
 | Ontology | PostgreSQL (pgvector) | Cần extension và số chiều embedding đúng; đổi model embedding phải tạo lại vector. |
 | Kapas | PostgreSQL và PVC (data, secrets, backups) | Giữ cấu hình agent và credential; kiểm tra tác động migration template trước khi khởi động. |
 | Iceberg catalog | PostgreSQL, thông tin xác thực principal và khoá ký token | Database giữ con trỏ tới file metadata. Khôi phục cùng mốc với object storage. |
-| Query engine | PVC metadata, bảo mật, keystore và trạng thái ZooKeeper cần thiết | Object storage không phải toàn bộ backup của query engine. |
+| Federated Query | PVC metadata, bảo mật, keystore và trạng thái ZooKeeper cần thiết | Object storage không phải toàn bộ backup của Federated Query. |
 | Object storage (MinIO hoặc S3) | Object ở bucket và path đang dùng, cùng IAM và policy | Không đổi endpoint hay bucket rồi mong metadata tự tìm lại dữ liệu. |
 | Cấu hình phát hành | File bản triển khai, `images.yaml` (digest, revision), route APISIX, TLS, secret | Tái lập đúng môi trường. Không lưu secret dạng plaintext trong Git. |
 
@@ -51,7 +51,7 @@ flowchart LR
   S["Secret và khoá mã hoá"] --> M["Object storage"]
   S --> K["Keycloak và PostgreSQL"]
   M --> L["Iceberg catalog nếu bật"]
-  M --> Q["Query engine, PVC và ZooKeeper"]
+  M --> Q["Federated Query, PVC và ZooKeeper"]
   K --> Q
   L --> B["Kiểm tra source Iceberg"]
   Q --> B
@@ -66,7 +66,7 @@ flowchart LR
 2. Khôi phục object storage với đúng bucket, path và quyền.
 3. Khôi phục Keycloak (database, realm), rồi xác nhận client secret khớp.
 4. Nếu bật Iceberg catalog, khôi phục PostgreSQL của catalog và xác nhận file metadata trên object storage có sẵn.
-5. Khôi phục PVC và trạng thái điều phối của query engine, rồi kiểm tra source Iceberg nếu dùng.
+5. Khôi phục PVC và trạng thái điều phối của Federated Query, rồi kiểm tra source Iceberg nếu dùng.
 6. Khôi phục các ứng dụng có database riêng (Superset, Ontology, dbt) cùng PVC của chúng.
 7. Khôi phục Hanas Catalog, Ingestion, Kapas nếu bật.
 8. Kiểm tra route, quyền và các luồng chính, rồi mới bật schedule và worker.

@@ -33,7 +33,7 @@ Các tên source, workspace và bảng trong ví dụ là giả định; hãy th
 4. Chọn **Save** để tạo source.
 5. Mở source và ghi lại đường dẫn đầy đủ của ba bảng mẫu, gồm schema nếu có.
 
-Khi lưu, query engine thử kết nối; nếu không kết nối được, source không được tạo và lý do hiện ngay trên biểu mẫu. Danh sách loại nguồn phụ thuộc bản query engine triển khai. Xem [Nguồn dữ liệu truy vấn trực tiếp](../connect/data-sources.md).
+Khi lưu, Federated Query thử kết nối; nếu không kết nối được, source không được tạo và lý do hiện ngay trên biểu mẫu. Danh sách loại nguồn phụ thuộc bản Federated Query triển khai. Xem [Nguồn dữ liệu truy vấn trực tiếp](../connect/data-sources.md).
 
 ### 3. Truy vấn trong SQL Studio
 

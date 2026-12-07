@@ -14,7 +14,7 @@ Hanas Data Platform combines SQL queries, lakehouse storage, and modules for pro
 | Layer | Components | Responsibilities |
 |---|---|---|
 | Interface and identity | Hanas Console, User API, Keycloak | Navigation, SSO, and user, group, and role management. |
-| Query | query engine | Query connected sources and lakehouse tables, and manage views, jobs, and Reflections. |
+| Query | Federated Query | Query connected sources and lakehouse tables, and manage views, jobs, and Reflections. |
 | Storage | Apache Iceberg, Iceberg catalog, object storage | Manage tables, table metadata, snapshots, and data files. |
 | Ingestion and transformation | Ingestion, dbt runner, Pipeline, hanas-compute, and Spark Operator | Load data, run models, orchestrate steps, and run Spark. |
 | Governance and semantics | Hanas Catalog, Ontology API | Collect metadata, manage lineage, and map business models to data. |
@@ -24,11 +24,11 @@ Hanas Data Platform combines SQL queries, lakehouse storage, and modules for pro
 
 ## Core components
 
-Hanas Console, User API, Keycloak, and the query engine make up the core. Helm can use existing services when the deployment configuration points to them. **Home**, **Connections**, and **SQL Studio** support everyday work. **Overview**, **Engine**, and **Settings** are administration areas.
+Hanas Console, User API, Keycloak, and Federated Query make up the core. Helm can use existing services when the deployment configuration points to them. **Home**, **Connections**, and **SQL Studio** support everyday work. **Overview**, **Engine**, and **Settings** are administration areas.
 
-The query engine runs interactive queries against supported sources, including Iceberg tables. You can save SQL definitions as views, track jobs, and configure Reflections. For external clients, see the interfaces listed in [Integrations](../develop/index.md).
+Federated Query runs interactive queries against supported sources, including Iceberg tables. You can save SQL definitions as views, track jobs, and configure Reflections. For external clients, see the interfaces listed in [Integrations](../develop/index.md).
 
-In the lakehouse, object storage holds Apache Iceberg data files, table metadata, and snapshots. The Iceberg catalog lets the query engine and processing engines locate tables and their metadata. The installer can deploy an Iceberg REST catalog. Hanas Catalog supports discovery and governance of business metadata.
+In the lakehouse, object storage holds Apache Iceberg data files, table metadata, and snapshots. The Iceberg catalog lets Federated Query and processing engines locate tables and their metadata. The installer can deploy an Iceberg REST catalog. Hanas Catalog supports discovery and governance of business metadata.
 
 ## Optional modules
 
@@ -41,7 +41,7 @@ The Helm module list determines which components are installed or connected to e
 | Module | Components and execution flow |
 |---|---|
 | **Ingestion** | Ingestion service manages flows, schedules, logs, and checkpoints. Console obtains source and destination lakehouse configuration from connections the user can access. The engine depends on the source type and sync mode. For example, OLake supports compatible database and Kafka sources, and dlt handles REST API sources. OLake runs as a worker process or a Kubernetes Job, depending on configuration. |
-| **dbt Studio** | The dbt runner manages projects, Git, and dbt runs. Models execute on the target engine of the connection, such as the query engine or Spark for projects configured to use Compute Engine. |
+| **dbt Studio** | The dbt runner manages projects, Git, and dbt runs. Models execute on the target engine of the connection, such as Federated Query or Spark for projects configured to use Compute Engine. |
 | **Pipeline** | Orchestrates steps and schedules by dependency. The current Helm configuration uses the engine integrated with the dbt runner. The source also supports a separate orchestration service backed by Temporal when that service is deployed and Console is configured to use it. |
 | **Compute Engine** | hanas-compute accepts run requests and creates SparkApplication resources. Spark Operator creates Spark drivers and executors on Kubernetes. Compute uses the dbt runner's project infrastructure. |
 | **Data Governance** | Hanas Catalog uses an API and an ingestion runner to support search, glossary, tags, ownership, and lineage from collected metadata. |
@@ -58,11 +58,11 @@ The Helm module list determines which components are installed or connected to e
 
 ## Identity flow
 
-When you run SQL in Console, the query engine checks source, table, and view permissions against your session. Kapas can use a query engine token from Console. When that token is unavailable and the integration is configured, Kapas can exchange your Keycloak token for a query engine token.
+When you run SQL in Console, Federated Query checks source, table, and view permissions against your session. Kapas can use a Federated Query token from Console. When that token is unavailable and the integration is configured, Kapas can exchange your Keycloak token for a Federated Query token.
 
 :::note Requirements
 
-Token exchange requires client configuration, exchange permissions in Keycloak, and a corresponding External Token Provider in the query engine. See [Authentication and SSO with Keycloak](../operate/identity.md).
+Token exchange requires client configuration, exchange permissions in Keycloak, and a corresponding External Token Provider in Federated Query. See [Authentication and SSO with Keycloak](../operate/identity.md).
 
 :::
 

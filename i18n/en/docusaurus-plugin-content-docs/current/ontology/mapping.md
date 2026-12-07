@@ -5,7 +5,7 @@ sidebar_position: 3
 description: Map object types, properties, and link types to datasets, keys, and join conditions; use automap, Mapping Studio, and the mapping agent to speed up the work.
 ---
 
-In Hanas Data Platform, mapping links the business model to tables or views in the query engine. This page is for ontology authors turning a concept into a queryable object type with properties and relationships.
+In Hanas Data Platform, mapping links the business model to tables or views in Federated Query. This page is for ontology authors turning a concept into a queryable object type with properties and relationships.
 
 There are two doors into the same draft: the **Connect data** screen of Workbench with forms, and the **Mapping** tab of the Project IDE with a table-to-concept diagram.
 
@@ -19,13 +19,13 @@ There are two doors into the same draft: the **Connect data** screen of Workbenc
 | Link mapping | One or more `source_field` and `target_field` column pairs used to join two object types. |
 | Grain and date policy | How the dataset represents time: no date, a daily snapshot, or an effective range. |
 
-A dataset binding must be a valid path in the query engine. For a multi-column key, the ontology stores the composite key and encodes values when used in the API, so you do not concatenate key parts in the application.
+A dataset binding must be a valid path in Federated Query. For a multi-column key, the ontology stores the composite key and encodes values when used in the API, so you do not concatenate key parts in the application.
 
 ## Requirements
 
 - The Ontology module is enabled.
 - The `ontology-editor` or `ontology-admin` role in the workspace.
-- A dataset that already exists in the query engine, with read permission to check its schema.
+- A dataset that already exists in Federated Query, with read permission to check its schema.
 - A concept selected as needing a runtime. Vocabulary-only concepts need no mapping.
 
 :::note Requirements
@@ -83,7 +83,7 @@ For a snapshot dataset, set the time column and use the `daily_snapshot` grain. 
 3. Run **mapping analysis** to see coverage and the remaining suggestions.
 4. Open **Check & publish** to validate the whole draft.
 
-Preview reads data with your identity. Another user may see different results under different row access or masking in the query engine.
+Preview reads data with your identity. Another user may see different results under different row access or masking in Federated Query.
 
 ## The Mapping tab of the Project IDE
 
@@ -119,7 +119,7 @@ Automap can use heuristics when the model is unavailable. Agent flows require th
 :::caution Current limitations
 
 - The `array_string` type is displayed but does not support search, filter, sort, or aggregate.
-- The `hidden` flag only controls presentation. To block a column, use masking and grants in the query engine.
+- The `hidden` flag only controls presentation. To block a column, use masking and grants in Federated Query.
 - A concept, business group, or shared property type does not create a dataset binding, link, or metric by itself.
 
 :::

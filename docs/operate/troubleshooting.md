@@ -28,22 +28,22 @@ Xem Events trước khi kết luận image hỏng. Nếu có release lỗi trong
 | Helmfile dừng với mã `A19` | Bật `apisixRoutes` mà thiếu `apisix.adminUrl`. | Khai `apisix.adminUrl` hoặc tắt feature. |
 | `unknown module` trong log Console | Id trong `modules` sai chính tả. | Sửa danh sách; helmfile đã chặn id lạ khi render, nên lỗi này thường đến từ cấu hình đặt tay. |
 | `template` báo thiếu `computeSpark`/`hanasCompute` | Bật `compute` mà image chưa khai. | Thêm image Spark và image Compute vào `images.yaml`. |
-| Pod `Pending` với `Insufficient cpu` | Cụm không đủ request. | Giảm request qua `dremioSizing`/`valueOverrides`, hoặc thêm node. |
+| Pod `Pending` với `Insufficient cpu` | Cụm không đủ request. | Giảm request qua `federatedQuerySizing`/`valueOverrides`, hoặc thêm node. |
 | Helm hết timeout ở release Keycloak | Không xếp lịch được, thường do cụm chật. | Chạy các release khác trước để nhả request, rồi apply lại Keycloak và seed. |
 
-## Query engine và Console
+## Federated Query và Console
 
 | Triệu chứng | Nguyên nhân | Cách xử lý |
 |---|---|---|
-| ZooKeeper bị `OOMKilled`, query engine restart theo | Heap cũ lớn hơn giới hạn bộ nhớ của container. | Cấu hình hiện tại đã giảm heap và nâng giới hạn RAM. Kiểm tra values thực tế và áp lực bộ nhớ trên node. |
-| Query engine bị restart trước khi khởi động xong | Liveness probe có độ trễ ban đầu quá ngắn. | Cấu hình hiện tại dùng độ trễ `180s` và timeout release `1800s`. Kiểm tra Events của probe. |
-| Lỗi `Failed to load private key` sau restart trên PVC cũ | Đổi quyền đệ quy do fsGroup làm thư mục bảo mật sai quyền sở hữu. | Master coordinator đã đặt `fsGroupChangePolicy: OnRootMismatch`. Với PVC đã hỏng quyền, snapshot rồi sửa quyền cùng đội phụ trách query engine. |
+| ZooKeeper bị `OOMKilled`, Federated Query restart theo | Heap cũ lớn hơn giới hạn bộ nhớ của container. | Cấu hình hiện tại đã giảm heap và nâng giới hạn RAM. Kiểm tra values thực tế và áp lực bộ nhớ trên node. |
+| Federated Query bị restart trước khi khởi động xong | Liveness probe có độ trễ ban đầu quá ngắn. | Cấu hình hiện tại dùng độ trễ `180s` và timeout release `1800s`. Kiểm tra Events của probe. |
+| Lỗi `Failed to load private key` sau restart trên PVC cũ | Đổi quyền đệ quy do fsGroup làm thư mục bảo mật sai quyền sở hữu. | Master coordinator đã đặt `fsGroupChangePolicy: OnRootMismatch`. Với PVC đã hỏng quyền, snapshot rồi sửa quyền cùng đội phụ trách Federated Query. |
 | Đăng nhập SSO báo `400 Invalid state` ngẫu nhiên | Request OAuth đi qua coordinator khác node đã phát state. | Console và Job bootstrap phải dùng DNS headless ghim vào master coordinator. Không đổi thành Service round-robin. |
-| Console trả `502` sau khi query engine restart | nginx giữ IP của pod cũ. | Image Console hiện tại phân giải lại DNS mỗi request, nên lỗi này thường do Service không tồn tại hoặc DNS trong pod. Kiểm tra FQDN và log nginx của Console. |
+| Console trả `502` sau khi Federated Query restart | nginx giữ IP của pod cũ. | Image Console hiện tại phân giải lại DNS mỗi request, nên lỗi này thường do Service không tồn tại hoặc DNS trong pod. Kiểm tra FQDN và log nginx của Console. |
 | Một tiền tố API trả `503` với `module_not_deployed` | Mô-đun không có trong gói của bản triển khai. | Đây là hành vi đúng. Thêm id vào `modules` nếu cần dùng. |
 | Tiền tố API trả `503` với `<service>_not_configured` | Mô-đun có nhưng URL backend chưa đặt. | Kiểm tra biến tương ứng của Console (`CATALOG_API_URL`, `DBT_RUNNER_URL`, `COMPUTE_SERVICE_URL`, `INGEST_URL`, `KAPAS_URL`). |
 | Các đường API Hanas Catalog hoặc Ingestion trả `502` | Mô-đun bật nhưng pod backend chưa Ready. | Kiểm tra pod và log của dịch vụ; Console vẫn chạy bình thường. |
-| Truy vấn treo hàng loạt dù cụm còn tài nguyên | Pool lập kế hoạch của coordinator nhỏ hơn nhu cầu; mặc định bằng số CPU trừ 1. | Đặt `dremioSizing.commandPoolSize` cao hơn số CPU, rồi apply lại. |
+| Truy vấn treo hàng loạt dù cụm còn tài nguyên | Pool lập kế hoạch của coordinator nhỏ hơn nhu cầu; mặc định bằng số CPU trừ 1. | Đặt `federatedQuerySizing.commandPoolSize` cao hơn số CPU, rồi apply lại. |
 
 ## Đăng nhập và SSO
 
@@ -56,8 +56,8 @@ Xem Events trước khi kết luận image hỏng. Nếu có release lỗi trong
 | Ontology tool hoặc chat trả `401` | Thiếu audience, thiếu tenant fallback hoặc client chưa được phép token exchange. | Kiểm tra audience, ánh xạ tenant, và quyền exchange của client `ontology` sang các audience cần dùng. |
 | Người dùng Ontology bị `403` dù có role `admin` | Ứng dụng dựa vào role `ontology-*`. | Gán realm role `ontology-*` hoặc client role cùng tên trên client `ontology-web`. |
 | Superset hiện form đăng nhập trong iframe | Console và Keycloak khác site, cookie bị chặn. | Đưa Keycloak về cùng site, hoặc bật `edge.proxyKeycloak` khi dùng Keycloak ngoài. |
-| Superset đổi token sang query engine bị `401` | Actor PAT lấy từ người dùng SSO, hoặc PAT không hợp lệ. | Dùng PAT của local admin do Job bootstrap tạo; kiểm tra Secret đích. Không in PAT ra terminal. |
-| dbt báo chưa có quyền truy cập query engine | Realm chạy HTTP nên dbt dùng PAT của từng người, và người đó chưa mở dbt/Pipeline/Compute lần nào. | Mở một trong ba trang trên Console sau khi đăng nhập để Console gửi PAT; hoặc chuyển realm sang HTTPS để dùng token exchange. |
+| Superset đổi token sang Federated Query bị `401` | Actor PAT lấy từ người dùng SSO, hoặc PAT không hợp lệ. | Dùng PAT của local admin do Job bootstrap tạo; kiểm tra Secret đích. Không in PAT ra terminal. |
+| dbt báo chưa có quyền truy cập Federated Query | Realm chạy HTTP nên dbt dùng PAT của từng người, và người đó chưa mở dbt/Pipeline/Compute lần nào. | Mở một trong ba trang trên Console sau khi đăng nhập để Console gửi PAT; hoặc chuyển realm sang HTTPS để dùng token exchange. |
 | Lỗi sau khi chuyển `scheme` sang `https` | Các kiểm tra production đòi HTTPS và exchange, trong khi URL nội bộ vẫn HTTP. | Rà toàn bộ URL nội bộ, chế độ xác thực và thiết lập production, không chỉ đổi `scheme`. |
 
 ## Kapas
@@ -68,7 +68,7 @@ Xem Events trước khi kết luận image hỏng. Nếu có release lỗi trong
 | Lỗi DNS database hoặc Redis, hoặc lỗi nội suy Alembic | Mật khẩu có ký tự phá connection URL. | Dùng mật khẩu chỉ gồm `A-Za-z0-9._~-`, đồng bộ phía server và ứng dụng. |
 | `502` khi bật NetworkPolicy | Policy mặc định chọn namespace ingress khác với gateway thực tế. | Khai đúng namespace và nhãn của gateway. Không tắt toàn bộ policy để thay cho thiết kế truy cập. |
 | Mọi câu hỏi báo "No active model configured" | Chưa có model active. | Khai `kapas.defaultModel` hoặc chọn model trong **Models**. Xem [Cấu hình mô hình AI](ai-models.md). |
-| Agent gọi sang hệ thống của nhà cung cấp | URL tích hợp còn để mặc định trong code. | Đặt `DREMIO_URL`, `ONTOLOGY_API_URL`, `DBT_RUNNER_URL`, `SUPERSET_URL` theo Service trong cluster. |
+| Agent gọi sang hệ thống của nhà cung cấp | URL tích hợp còn để mặc định trong code. | Đặt `FEDERATED_QUERY_URL`, `ONTOLOGY_API_URL`, `DBT_RUNNER_URL`, `SUPERSET_URL` theo Service trong cluster. |
 
 ## Superset
 
@@ -99,7 +99,7 @@ Xem Events trước khi kết luận image hỏng. Nếu có release lỗi trong
 
 | Triệu chứng | Nguyên nhân | Cách xử lý |
 |---|---|---|
-| Query engine trả `Apache Polaris is not supported` | Option `apache.polaris.enabled` chưa bật. | Job bootstrap bật option này khi `features.polaris`; kiểm tra Job đã chạy lại sau khi bật feature. |
+| Federated Query trả `Apache Polaris is not supported` | Option `apache.polaris.enabled` chưa bật. | Job bootstrap bật option này khi `features.polaris`; kiểm tra Job đã chạy lại sau khi bật feature. |
 | Tạo bảng Iceberg báo thiếu thư mục | Catalog chỉ nhận bảng trong một namespace có sẵn. | Dùng `Lakehouse.<polaris.dbtNamespace>` hoặc tạo namespace trước trong giao diện quản trị catalog. |
 | Giao diện quản trị báo người dùng không tồn tại trong catalog | Người dùng chưa có principal trùng tên đăng nhập. | Tạo principal trong giao diện quản trị và cấp principal role, hoặc dùng tài khoản admin đã được Job tạo sẵn. |
 | Giao diện quản trị catalog không mở được | `polaris.console` tắt hoặc thiếu image. | Bật feature, khai `hosts.polaris` và `images.polarisConsole`; kiểm tra route `polaris-console`. |

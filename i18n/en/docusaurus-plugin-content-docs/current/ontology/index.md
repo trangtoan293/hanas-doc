@@ -5,13 +5,13 @@ sidebar_position: 0
 description: Learn about the Ontology layer and how it turns tables and views into business objects for exploration, analysis, and integration.
 ---
 
-The Ontology in Hanas Data Platform adds business semantics on top of the tables and views served by the query engine. Instead of starting from column names or SQL statements, you work with customers, accounts, transactions, and the relationships between them.
+The Ontology in Hanas Data Platform adds business semantics on top of the tables and views served by Federated Query. Instead of starting from column names or SQL statements, you work with customers, accounts, transactions, and the relationships between them.
 
 This section is for business model designers, administrators, and data consumers. Developers can use the same definitions to build applications through the Ontology API.
 
 ## Where does the Ontology sit in the architecture?
 
-The Ontology keeps object definitions, data mappings, metrics, and release information in the PostgreSQL metadata store. Business data is still read through the query engine; publishing an ontology does not copy all records into the metadata store.
+The Ontology keeps object definitions, data mappings, metrics, and release information in the PostgreSQL metadata store. Business data is still read through Federated Query; publishing an ontology does not copy all records into the metadata store.
 
 ```mermaid
 flowchart LR
@@ -19,17 +19,17 @@ flowchart LR
   K["Keycloak: identity and roles"] --> C
   C --> O["Ontology: definitions and query planning"]
   O --> M[("PostgreSQL: metadata and revisions")]
-  O --> Q["query engine: executes on behalf of the user"]
+  O --> Q["Federated Query: executes on behalf of the user"]
   Q --> D[("Business data tables and views")]
 ```
 
 When you filter a customer list, the Ontology identifies the declared object type, properties, and capabilities. The planner validates the request and generates a query from valid definitions, instead of accepting free-form SQL from the Query DSL.
 
-In a token exchange configuration, queries run on behalf of the caller through token exchange with Keycloak. Data permissions, row access, and masking depend on the policies configured in the query engine.
+In a token exchange configuration, queries run on behalf of the caller through token exchange with Keycloak. Data permissions, row access, and masking depend on the policies configured in Federated Query.
 
 :::note Requirements
 
-Enable the Ontology module in the deployment. To read records, the workspace must have an active deployment, and the object type must be mapped to a valid dataset. Users need an appropriate Ontology role and read permission on the data in the query engine.
+Enable the Ontology module in the deployment. To read records, the workspace must have an active deployment, and the object type must be mapped to a valid dataset. Users need an appropriate Ontology role and read permission on the data in Federated Query.
 
 :::
 
@@ -41,7 +41,7 @@ An account view can link to customers through the customer ID. A link type descr
 
 | Layer | Content | Example |
 |---|---|---|
-| Data source | Tables or views that already exist in the query engine | Customer and account views |
+| Data source | Tables or views that already exist in Federated Query | Customer and account views |
 | Business definition | Meaning, identity, and relationships of a concept | A customer owns accounts |
 | Mapping | Dataset, columns, keys, and join conditions | Customer ID joins to accounts |
 | Runtime | Published object types, properties, links, and metrics | A customer list and related accounts |

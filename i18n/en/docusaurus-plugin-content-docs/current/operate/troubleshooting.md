@@ -28,22 +28,22 @@ Read Events before blaming an image. If a release failed during the last apply, 
 | Helmfile stops with code `A19` | `apisixRoutes` is on without `apisix.adminUrl`. | Set `apisix.adminUrl` or disable the feature. |
 | `unknown module` in Console logs | A typo in the `modules` list. | Fix the list; helmfile already rejects unknown ids at render, so this usually comes from hand-set configuration. |
 | `template` reports missing `computeSpark`/`hanasCompute` | `compute` is on without an image. | Add the Spark and Compute images to `images.yaml`. |
-| Pod `Pending` with `Insufficient cpu` | The cluster lacks request capacity. | Lower requests through `dremioSizing`/`valueOverrides`, or add nodes. |
+| Pod `Pending` with `Insufficient cpu` | The cluster lacks request capacity. | Lower requests through `federatedQuerySizing`/`valueOverrides`, or add nodes. |
 | Helm times out on the Keycloak release | It cannot schedule, usually on a tight cluster. | Apply other releases first to release requests, then re-apply Keycloak and seed. |
 
-## Query engine and Console
+## Federated Query and Console
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| ZooKeeper `OOMKilled`, the query engine restarts with it | The old heap exceeded the container memory limit. | The current configuration lowers the heap and raises the limit. Check actual values and node memory pressure. |
-| Query engine restarts before finishing startup | The liveness probe's initial delay is too short. | The current configuration uses `180s` delay and a `1800s` release timeout. Check probe Events. |
-| `Failed to load private key` after a restart on an old PVC | Recursive permission changes from fsGroup break the security folder. | The master coordinator sets `fsGroupChangePolicy: OnRootMismatch`. For an already broken PVC, snapshot it and fix ownership with the query engine team. |
+| ZooKeeper `OOMKilled`, Federated Query restarts with it | The old heap exceeded the container memory limit. | The current configuration lowers the heap and raises the limit. Check actual values and node memory pressure. |
+| Federated Query restarts before finishing startup | The liveness probe's initial delay is too short. | The current configuration uses `180s` delay and a `1800s` release timeout. Check probe Events. |
+| `Failed to load private key` after a restart on an old PVC | Recursive permission changes from fsGroup break the security folder. | The master coordinator sets `fsGroupChangePolicy: OnRootMismatch`. For an already broken PVC, snapshot it and fix ownership with Federated Query team. |
 | Random `400 Invalid state` on SSO | The OAuth request went to a different coordinator than the one that issued state. | Console and the bootstrap Job must use headless DNS pinned to the master coordinator. Do not switch to a round-robin Service. |
-| Console returns `502` after a query engine restart | nginx kept the old pod IP. | The current Console image re-resolves DNS per request, so this usually means a missing Service or pod DNS. Check the FQDN and Console nginx logs. |
+| Console returns `502` after a Federated Query restart | nginx kept the old pod IP. | The current Console image re-resolves DNS per request, so this usually means a missing Service or pod DNS. Check the FQDN and Console nginx logs. |
 | One API prefix returns `503` with `module_not_deployed` | The module is not in the deployment package. | That is correct behaviour. Add the id to `modules` if you need it. |
 | An API prefix returns `503` with `<service>_not_configured` | The module exists but its backend URL is unset. | Check the matching Console variable (`CATALOG_API_URL`, `DBT_RUNNER_URL`, `COMPUTE_SERVICE_URL`, `INGEST_URL`, `KAPAS_URL`). |
 | Hanas Catalog or Ingestion APIs return `502` | The module is on but the backend pod is not Ready. | Check the pod and service logs; Console keeps running. |
-| Many queries hang although the cluster has capacity | The coordinator planning pool is smaller than demand; by default it equals CPU count minus 1. | Set `dremioSizing.commandPoolSize` above the CPU count and apply. |
+| Many queries hang although the cluster has capacity | The coordinator planning pool is smaller than demand; by default it equals CPU count minus 1. | Set `federatedQuerySizing.commandPoolSize` above the CPU count and apply. |
 
 ## Sign-in and SSO
 
@@ -56,8 +56,8 @@ Read Events before blaming an image. If a release failed during the last apply, 
 | Ontology tools or chat return `401` | Missing audience, missing tenant fallback, or the client is not allowed to exchange tokens. | Check audiences, tenant mapping, and the `ontology` client's exchange rights to the required audiences. |
 | Ontology users get `403` despite the `admin` role | The application relies on `ontology-*` roles. | Assign the `ontology-*` realm role or the same-name client role on `ontology-web`. |
 | Superset shows a login form inside the iframe | Console and Keycloak are on different sites, so cookies are blocked. | Put Keycloak on the same site, or enable `edge.proxyKeycloak` for an external Keycloak. |
-| Superset token exchange to the query engine returns `401` | The actor PAT comes from the SSO user, or the PAT is invalid. | Use the local admin PAT created by the bootstrap Job; check the target Secret. Never print PATs to a terminal. |
-| dbt reports no access to the query engine | The realm runs HTTP, so dbt uses per-user PATs, and the user has never opened dbt, Pipeline, or Compute. | Open one of those pages after signing in so Console sends the PAT, or move the realm to HTTPS and use token exchange. |
+| Superset token exchange to Federated Query returns `401` | The actor PAT comes from the SSO user, or the PAT is invalid. | Use the local admin PAT created by the bootstrap Job; check the target Secret. Never print PATs to a terminal. |
+| dbt reports no access to Federated Query | The realm runs HTTP, so dbt uses per-user PATs, and the user has never opened dbt, Pipeline, or Compute. | Open one of those pages after signing in so Console sends the PAT, or move the realm to HTTPS and use token exchange. |
 | Errors after switching `scheme` to `https` | Production checks require HTTPS and exchange while internal URLs are still HTTP. | Review every internal URL, auth mode, and production setting, not just `scheme`. |
 
 ## Kapas
@@ -68,7 +68,7 @@ Read Events before blaming an image. If a release failed during the last apply, 
 | Database or Redis DNS errors, or Alembic interpolation errors | Passwords contain characters that break connection URLs. | Use only `A-Za-z0-9._~-` and keep server and application values in sync. |
 | `502` after enabling NetworkPolicy | The default policy selects a different ingress namespace than the real gateway. | Set the correct gateway namespace and labels. Do not disable all policies as a substitute for design. |
 | Every question reports "No active model configured" | No active model. | Declare `kapas.defaultModel` or pick a model in **Models**. See [Configure AI models](ai-models.md). |
-| Agents call the vendor's systems | Integration URLs still use code defaults. | Set `DREMIO_URL`, `ONTOLOGY_API_URL`, `DBT_RUNNER_URL`, and `SUPERSET_URL` to in-cluster Services. |
+| Agents call the vendor's systems | Integration URLs still use code defaults. | Set `FEDERATED_QUERY_URL`, `ONTOLOGY_API_URL`, `DBT_RUNNER_URL`, and `SUPERSET_URL` to in-cluster Services. |
 
 ## Superset
 
@@ -99,7 +99,7 @@ Read Events before blaming an image. If a release failed during the last apply, 
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| The query engine returns `Apache Polaris is not supported` | The `apache.polaris.enabled` option is off. | The bootstrap Job enables it when `features.polaris`; check the Job ran again after enabling the feature. |
+| Federated Query returns `Apache Polaris is not supported` | The `apache.polaris.enabled` option is off. | The bootstrap Job enables it when `features.polaris`; check the Job ran again after enabling the feature. |
 | Creating an Iceberg table fails with a missing folder | The catalog only accepts tables inside an existing namespace. | Use `Lakehouse.<polaris.dbtNamespace>` or create the namespace first in the catalog admin UI. |
 | The catalog admin UI reports the user does not exist | The user has no principal with the same sign-in name. | Create a principal in the admin UI and grant a principal role, or use the admin account the Job created. |
 | The catalog admin UI does not open | `polaris.console` is off or the image is missing. | Enable the feature, set `hosts.polaris` and `images.polarisConsole`; check the `polaris-console` route. |

@@ -49,7 +49,7 @@ Agents created by your organization depend on their own configuration. For Catal
 
 ## Main tool groups
 
-### Query engine
+### Federated Query
 
 | Tool | Function |
 |---|---|

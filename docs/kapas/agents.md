@@ -49,7 +49,7 @@ Các agent tổ chức tự tạo phụ thuộc cấu hình riêng. Với Catalo
 
 ## Nhóm tool chính
 
-### Query engine
+### Federated Query
 
 | Tool | Chức năng |
 |---|---|

@@ -23,9 +23,9 @@
     "message": "Quickstart",
     "description": "The label of footer link with label=Quickstart linking to /get-started/quickstart"
   },
-  "link.item.label.Query Engine": {
-    "message": "Query Engine",
-    "description": "The label of footer link with label=Query Engine linking to /query"
+  "link.item.label.Federated Query": {
+    "message": "Federated Query",
+    "description": "The label of footer link with label=Federated Query linking to /query"
   },
   "link.item.label.Ontology": {
     "message": "Ontology",

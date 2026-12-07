@@ -11,7 +11,7 @@ Tính năng ở trạng thái **Preview**. Console hiển thị một dashboard 
 
 :::note Điều kiện
 
-Bản triển khai cần bật mô-đun Ontology. Để tạo hoặc sửa component bằng chat, cần mô-đun AI Agent, dịch vụ Kapas có model hoạt động và agent **Ontology Dashboard**. Chọn project đang phục vụ, dùng role `ontology-viewer` trở lên và bảo đảm bạn có quyền đọc dữ liệu tại query engine.
+Bản triển khai cần bật mô-đun Ontology. Để tạo hoặc sửa component bằng chat, cần mô-đun AI Agent, dịch vụ Kapas có model hoạt động và agent **Ontology Dashboard**. Chọn project đang phục vụ, dùng role `ontology-viewer` trở lên và bảo đảm bạn có quyền đọc dữ liệu tại Federated Query.
 
 :::
 
@@ -44,7 +44,7 @@ Component gồm mã hiển thị, thư viện khai báo và truy vấn chính n�
 
 Ví dụ, bảng chi nhánh đặt tham số `branch` khi bạn chọn một dòng. Biểu đồ khai báo `branch` sẽ nhận giá trị đó để lọc số tài khoản. Bạn có thể bỏ từng tham số ở đầu trang hoặc chọn **Clear all**.
 
-SQL chạy theo danh tính người xem. Grant, row access và masking do query engine áp dụng. Agent có thể tra từ điển ontology để xác định bảng, cột và quan hệ, rồi dùng chúng khi viết SQL. Nếu câu SQL cần điều kiện nghiệp vụ, hãy kiểm tra điều kiện đã được đưa vào truy vấn.
+SQL chạy theo danh tính người xem. Grant, row access và masking do Federated Query áp dụng. Agent có thể tra từ điển ontology để xác định bảng, cột và quan hệ, rồi dùng chúng khi viết SQL. Nếu câu SQL cần điều kiện nghiệp vụ, hãy kiểm tra điều kiện đã được đưa vào truy vấn.
 
 SQL nhận một câu bắt đầu bằng `SELECT`, `WITH` hoặc `VALUES`. Dùng tham số dạng `{{branch}}` ngoài dấu nháy. Ví dụ, điều kiện sau áp dụng bộ lọc khi tham số có giá trị.
 

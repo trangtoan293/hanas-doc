@@ -18,7 +18,7 @@ flowchart LR
   C --> A
   A --> L["Large language model (LLM)"]
   A --> O["Ontology"]
-  A --> Q["query engine"]
+  A --> Q["Federated Query"]
   A --> S["Superset"]
   A --> D["dbt Studio"]
 ```
@@ -45,7 +45,7 @@ Related: [Configure AI models](../operate/ai-models.md), [Kapas API and SSE](../
 
 :::note Requirements
 
-The panel requires the Kapas module and **AI Features**. To send a question, you need a valid Kapas session and a configured model. The agent needs its target service running: the query engine, Ontology, Superset, or dbt Studio depending on the tool. Without it, the agent using that tool reports an error instead of answering.
+The panel requires the Kapas module and **AI Features**. To send a question, you need a valid Kapas session and a configured model. The agent needs its target service running: Federated Query, Ontology, Superset, or dbt Studio depending on the tool. Without it, the agent using that tool reports an error instead of answering.
 
 :::
 

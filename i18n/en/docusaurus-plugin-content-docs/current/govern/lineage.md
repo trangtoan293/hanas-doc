@@ -60,16 +60,16 @@ The Hanas Catalog API does not return transformation SQL when any related datase
 | Metadata ingestion | Relationships between datasets, jobs, and dashboards when the connector provides the metadata. |
 | dbt | Relationships between models and sources from project artifacts. |
 | View and job SQL | Table and column relationships when the catalog can resolve the SQL and schema. |
-| Ingestion | The source table, ingestion flow, and target table, when the destination is linked to a query engine source. |
+| Ingestion | The source table, ingestion flow, and target table, when the destination is linked to Federated Query source. |
 | Manual declaration | Edges added by editors from SQL or through the API. |
 
-### Beyond the query engine
+### Beyond Federated Query
 
-On the query engine dataset's **Lineage** page, the Hanas Catalog lineage panel appears at the upper left of the graph. The panel lists upstream or downstream assets found in the catalog, such as dbt models, ingestion flows, and tables in source systems.
+On Federated Query dataset's **Lineage** page, the Hanas Catalog lineage panel appears at the upper left of the graph. The panel lists upstream or downstream assets found in the catalog, such as dbt models, ingestion flows, and tables in source systems.
 
 :::note Requirements
 
-The panel needs the Data Governance module and a matching dataset in Hanas Catalog. Ingestion lineage requires a destination linked to the query engine and a target table in a container that an administrator configured for a Hanas source.
+The panel needs the Data Governance module and a matching dataset in Hanas Catalog. Ingestion lineage requires a destination linked to Federated Query and a target table in a container that an administrator configured for a Hanas source.
 
 :::
 
@@ -81,7 +81,7 @@ Linked entries open the corresponding asset or flow. Select **Open full lineage 
 
 - The graph reflects collected or declared relationships. A source table that has yet to be collected may appear as a reference only.
 - Project lineage in dbt Studio displays table-level relationships from the manifest. Column-level lineage in Hanas Catalog depends on the metadata and schemas available there.
-- The parser may skip query-engine-specific SQL syntax. Review the status of each statement in **Check** before saving.
+- The parser may skip Federated Query-specific SQL syntax. Review the status of each statement in **Check** before saving.
 - **Save lineage** adds relationships. Use the API to remove previously declared edges when changing a table-level relationship. Manage connector-collected edges through the metadata source.
 
 :::

@@ -38,7 +38,7 @@ After the agent answers, Kapas compares the tagged figures against the query res
 | `derived` | The figure is computed from the result. |
 | `unverified` | It could not be matched. |
 
-Open the citation to see the SQL statement, the schema, the query engine job ID, and the identity of the user who ran it. You can use the job ID to review it in [Job history](../query/jobs.md).
+Open the citation to see the SQL statement, the schema, Federated Query job ID, and the identity of the user who ran it. You can use the job ID to review it in [Job history](../query/jobs.md).
 
 :::caution Current limitations
 

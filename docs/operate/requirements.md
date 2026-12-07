@@ -32,9 +32,9 @@ Dấu `—` trong cột CPU limit nghĩa bộ cài không khai báo limit CPU t�
 
 | Thành phần | CPU request / limit | RAM request / limit | PVC logic |
 |---|---|---|---|
-| Query engine master coordinator | `1 / 3` | `3Gi / 6Gi` | `8Gi` |
-| Query engine coordinator | `1 / 3` | `3Gi / 6Gi` | `8Gi` |
-| Query engine executor mặc định | `1 / 3` | `3Gi / 6Gi` | `8Gi` |
+| Federated Query master coordinator | `1 / 3` | `3Gi / 6Gi` | `8Gi` |
+| Federated Query coordinator | `1 / 3` | `3Gi / 6Gi` | `8Gi` |
+| Federated Query executor mặc định | `1 / 3` | `3Gi / 6Gi` | `8Gi` |
 | ZooKeeper | `250m / 1` | `512Mi / 768Mi` | `4Gi` |
 | Keycloak | `100m / —` | `512Mi / 1Gi` | Không |
 | PostgreSQL Keycloak | `50m / —` | `256Mi / 512Mi` | `4Gi` |
@@ -59,7 +59,7 @@ Dấu `—` trong cột CPU limit nghĩa bộ cài không khai báo limit CPU t�
 | Redis dbt | `50m / —` | `64Mi / 256Mi` | `2Gi` |
 | Mỗi Job seed, bootstrap hoặc cấp PAT | `50m / —` | `64Mi / 256Mi` | Không |
 
-Các role query engine dùng preset `xlarge` của chart với request `1 CPU/3072Mi`, limit `3 CPU/6144Mi`. Preset còn đặt ephemeral-storage request `50Mi`, limit `2Gi`; không được bỏ qua dung lượng tạm khi tính tài nguyên node.
+Các role Federated Query dùng preset `xlarge` của chart với request `1 CPU/3072Mi`, limit `3 CPU/6144Mi`. Preset còn đặt ephemeral-storage request `50Mi`, limit `2Gi`; không được bỏ qua dung lượng tạm khi tính tài nguyên node.
 
 Ontology migration Job không khai báo requests và limits tường minh trong template. InitContainer và Job khác có thể tạo nhu cầu tài nguyên ngoài các container thường trực ở bảng trên.
 

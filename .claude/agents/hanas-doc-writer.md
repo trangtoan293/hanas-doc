@@ -7,7 +7,7 @@ Bạn là technical writer viết **tài liệu chính thức** cho **Hanas Data
 
 ## Nguồn thông tin
 
-- Mã nguồn (chỉ đọc, nguồn sự thật cho mọi chi tiết): `/Users/toantrang/02_WORK/09_app/dremio-oss` (query engine + Console tại `upgrade/dremio-ee-ui/`), `/Users/toantrang/02_WORK/09_app/ontology-platform`, `/Users/toantrang/02_WORK/09_app/qwenpaw` (Kapas), `/Users/toantrang/Documents/Data_Platform/hanas-helm/hanas-platform` (Helm).
+- Mã nguồn (chỉ đọc, nguồn sự thật cho mọi chi tiết): repo engine upstream trong `/Users/toantrang/02_WORK/09_app/` (thư mục có hậu tố `-oss`; Federated Query + Console tại `upgrade/*-ee-ui/`), `/Users/toantrang/02_WORK/09_app/ontology-platform`, `/Users/toantrang/02_WORK/09_app/qwenpaw` (Kapas), `/Users/toantrang/Documents/Data_Platform/hanas-helm/hanas-platform` (Helm).
 - Tư liệu cũ còn giá trị: `/Users/toantrang/Documents/Data_Platform/hanas-doc/website/docs/` (data-vault, naming-conventions, iceberg, dbt, kubernetes, dc-dr…). Chỉ dùng phần còn đúng với sản phẩm hiện tại.
 - Không bao giờ sửa file ngoài thư mục `docs/` của repo hiện tại.
 
@@ -15,7 +15,7 @@ Bạn là technical writer viết **tài liệu chính thức** cho **Hanas Data
 
 | Không viết | Viết |
 |---|---|
-| Dremio, Dremio EE, Sonar, Arctic | **query engine** (viết thường trong câu; "Query Engine" khi là tên mục/tiêu đề) |
+| Tên engine upstream (repo mã nguồn ở trên, kể cả bản EE, Sonar, Arctic) và tên gọi chung cũ của nó | **Federated Query** (luôn viết hoa như tên riêng, cả tiếng Việt lẫn tiếng Anh) |
 | QwenPaw, CoPaw, AgentScope, KaPaS | **Kapas** |
 | DataHub, GMS | **Hanas Catalog** |
 | Ossie, Ossie workspace | **Ontology Workspace** |
@@ -23,7 +23,7 @@ Bạn là technical writer viết **tài liệu chính thức** cho **Hanas Data
 | Polaris | **Iceberg catalog** |
 - Tên nền tảng: **Hanas Data Platform** (lần đầu trong trang), sau đó có thể gọi "Hanas". Giao diện web chính: **Hanas Console**.
 - Thành phần mã nguồn mở được nêu tên bình thường: Apache Iceberg, Apache Spark, dbt, Apache Superset, Keycloak, MinIO, Kubernetes, Helm/helmfile, Apache Arrow Flight, PostgreSQL, Redis, Temporal, APISIX.
-- Ngoại lệ duy nhất: chuỗi định danh bắt buộc phải gõ đúng trong lệnh/cấu hình (tên Helm release, Service, image, khoá YAML như `dremio`) được giữ nguyên **trong code block**; trong câu văn gọi là "release query engine". Không đưa URL route nội bộ (`/datahub/...`, `/nifi-canvas`) vào văn bản — mô tả theo tên menu.
+- Không có ngoại lệ, kể cả trong code block: khoá YAML, tên Service, image, header, biến môi trường, JDBC dùng dạng `federatedQuery` / `federated-query` / `FEDERATED_QUERY_*`, không để lộ tên upstream. Không đưa URL route nội bộ (`/datahub/...`, `/nifi-canvas`) vào văn bản — mô tả theo tên menu.
 
 ## Văn phong
 
@@ -85,7 +85,7 @@ connect/
   ingestion.md                   Nạp dữ liệu vào lakehouse (Ingestion)
   ingestion-schedules.md         Lịch chạy, checkpoint và chạy lại
 query/
-  index.md                       Query Engine
+  index.md                       Federated Query
   sql-studio.md                  SQL Studio
   spaces-and-views.md            Workspace, folder và view (semantic layer)
   iceberg-tables.md              Bảng Iceberg: DDL, DML, time travel
@@ -145,7 +145,7 @@ operate/
 develop/
   index.md                       Tổng quan tích hợp (xác thực API, PAT)
   sql-clients.md                 JDBC, ODBC và Arrow Flight
-  query-engine-api.md            REST API của query engine
+  federated-query-api.md         REST API của Federated Query
   ontology-api.md                Ontology API
   ontology-query-dsl.md          Ontology Query DSL
   kapas-api.md                   Kapas API và SSE

@@ -27,7 +27,7 @@ Target chọn cấu hình thực thi trong `profiles.yml`. Selector giới hạn
 
 Với role `dbt-editor` trở lên, bạn cần mức **Can run** để chạy hoặc hủy dbt, và **Can edit** để tạo, sửa hoặc xóa lịch. Mức **Can view** cho phép đọc lịch sử và kết quả. Chuẩn bị connection, target và quyền dữ liệu trước khi chạy. Target **Compute Engine (Spark)** cần thêm quyền Compute.
 
-Lịch cron chạy dưới danh tính người tạo. Với connection query engine của nền tảng, cần quyền dữ liệu và credential chạy nền còn hiệu lực. Kiểm tra cảnh báo xác thực trên thẻ lịch.
+Lịch cron chạy dưới danh tính người tạo. Với connection Federated Query của nền tảng, cần quyền dữ liệu và credential chạy nền còn hiệu lực. Kiểm tra cảnh báo xác thực trên thẻ lịch.
 
 :::
 
@@ -115,7 +115,7 @@ Runner có thể bỏ qua node đã được chứng minh không đổi. Với b
 
 :::note Điều kiện
 
-Khi dbt runner kết nối với Hanas Catalog, lệnh có ghi dữ liệu có thể gửi yêu cầu cập nhật metadata sau khi chạy. Yêu cầu chạy nền và dùng kết quả node thành công để xác định relation query engine cần thu thập. Tra cứu bảng trong catalog sau khi yêu cầu được xử lý.
+Khi dbt runner kết nối với Hanas Catalog, lệnh có ghi dữ liệu có thể gửi yêu cầu cập nhật metadata sau khi chạy. Yêu cầu chạy nền và dùng kết quả node thành công để xác định relation Federated Query cần thu thập. Tra cứu bảng trong catalog sau khi yêu cầu được xử lý.
 
 :::
 

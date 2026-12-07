@@ -84,7 +84,7 @@ Sau khi rollback bằng Helm, cập nhật lại cấu hình nguồn. Nếu khô
 
 Khi khôi phục, giữ khoá mã hoá, credential nguồn, PAT và realm đúng với bản database. Tạm dừng schedule và worker trước khi restore để tránh ghi kép.
 
-Khả năng downgrade của Keycloak, Superset, dbt, Hanas Catalog, Ingestion, Iceberg catalog và query engine theo từng cặp phiên bản không được hỗ trợ chính thức; luôn sao lưu trước khi nâng cấp.
+Khả năng downgrade của Keycloak, Superset, dbt, Hanas Catalog, Ingestion, Iceberg catalog và Federated Query theo từng cặp phiên bản không được hỗ trợ chính thức; luôn sao lưu trước khi nâng cấp.
 
 ## Kiểm tra sau nâng cấp
 

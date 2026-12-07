@@ -210,7 +210,7 @@ In a real environment you need two more things: a Stop button (call the stop API
 
 :::caution Current limitations
 
-- With the Embed API, your backend is responsible for sending the correct end-user token. Kapas does not exchange query engine tokens by itself as it does in Console. See [Safety](../kapas/safety.md).
+- With the Embed API, your backend is responsible for sending the correct end-user token. Kapas does not exchange Federated Query tokens by itself as it does in Console. See [Safety](../kapas/safety.md).
 - Embedded integration has no automatic reconnection; the backend and frontend must handle it themselves as described in [Kapas API](kapas-api.md).
 - `meta.app` is context, not permission. Always check the user's permissions on the resource in your backend.
 - Hanas Analyst has no `embed` channel; use another agent or Kapas Console.

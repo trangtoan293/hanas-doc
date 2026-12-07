@@ -22,7 +22,7 @@ Một danh sách `modules:` trong file của bản triển khai quyết định 
 | `compute` | Container Compute trong pod dbt runner, Spark Operator, namespace `hanas-compute` | **Compute Engine** |
 | `ingestion` | Ingestion service và PostgreSQL | **Ingestion Flows** |
 
-Phần lõi gồm query engine, Keycloak, Hanas Console và User API. Bạn có thể dùng lại các dịch vụ lõi có sẵn. Chỉ định `modules: []` để giữ phần lõi trong Console.
+Phần lõi gồm Federated Query, Keycloak, Hanas Console và User API. Bạn có thể dùng lại các dịch vụ lõi có sẵn. Chỉ định `modules: []` để giữ phần lõi trong Console.
 
 Profile `lite` chọn `governance`, `ontology`, `agent`, `analytics` và `dbt`. Gói này không bật Compute, Ingestion hoặc Pipeline. Profile dùng cùng bộ chart và có override cho namespace, host, sizing và image của giao diện quản trị Iceberg catalog.
 
@@ -44,7 +44,7 @@ flowchart TB
   G --> B["Apache Superset"]
   G --> A["Kapas"]
   G --> P["Giao diện catalog"]
-  C --> Q["query engine"]
+  C --> Q["Federated Query"]
   C --> UA["User API"]
   UA --> K
   UA --> Q
@@ -102,7 +102,7 @@ flowchart LR
   CC -->|"in-cluster token"| K8S["API server"]
   K8S --> SP["SparkApplication"]
   SP --> EX["Driver và executor"]
-  EX --> Q["query engine và Iceberg catalog"]
+  EX --> Q["Federated Query và Iceberg catalog"]
 ```
 
 Container Compute dùng ServiceAccount `compute-runner` do chart tạo, lấy token in-cluster và không cần kubeconfig. Pod đặt `automountServiceAccountToken: false`; token chỉ mount vào container Compute, nên code dbt của người dùng chạy trong container runner không đọc được token. Đây là ranh giới bảo mật chính giữa hai container.
@@ -124,14 +124,14 @@ Hanas Console tự sinh toàn bộ proxy nginx từ danh sách `MODULES` và cá
 
 Riêng Superset và Kapas cần truy cập được tên miền public Keycloak từ bên trong pod. Bộ cài thêm hostAliases theo `gatewayIP` cho đường này, nhưng không thay thế DNS trên máy người dùng.
 
-Console và Job bootstrap ghim kết nối SSO của query engine vào master coordinator qua headless DNS. Cách định tuyến này giữ request OAuth trên node đã phát state; thay bằng round-robin có thể gây lỗi phiên đăng nhập.
+Console và Job bootstrap ghim kết nối SSO của Federated Query vào master coordinator qua headless DNS. Cách định tuyến này giữ request OAuth trên node đã phát state; thay bằng round-robin có thể gây lỗi phiên đăng nhập.
 
 ## Thứ tự triển khai
 
 ```mermaid
 flowchart LR
   K["Keycloak"] --> S["Seed realm và client"]
-  S --> Q["Query engine"]
+  S --> Q["Federated Query"]
   M["MinIO hoặc S3 sẵn sàng"] --> Q
   M --> P["Iceberg catalog khi bật"]
   P --> B["Bootstrap danh tính, PAT và source"]
@@ -163,7 +163,7 @@ Hoàn tất apply không chứng minh Superset web, worker và Celery beat đã 
 
 Mỗi ứng dụng có PostgreSQL riêng, vì vậy không có một database duy nhất chứa toàn bộ trạng thái nền tảng. Ontology và Kapas dùng pgvector; khi phục hồi cần duy trì extension phù hợp.
 
-Query engine dùng object storage cùng metadata trên PVC. dbt lưu storage, workspace và dữ liệu Git SSH trên PVC. Ingestion giữ trạng thái trong workdir bền vững. PostgreSQL của Iceberg catalog giữ con trỏ tới metadata bảng trên object storage.
+Federated Query dùng object storage cùng metadata trên PVC. dbt lưu storage, workspace và dữ liệu Git SSH trên PVC. Ingestion giữ trạng thái trong workdir bền vững. PostgreSQL của Iceberg catalog giữ con trỏ tới metadata bảng trên object storage.
 
 PostgreSQL đi kèm dbt runner có CronJob sao lưu trên PVC riêng. Xem lịch, retention và phạm vi tại [Sao lưu và khôi phục](backup-recovery.md).
 

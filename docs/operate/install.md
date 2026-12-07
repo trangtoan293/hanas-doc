@@ -12,7 +12,7 @@ Trang này hướng dẫn quản trị viên cài Hanas Data Platform trên Kube
 - Máy vận hành có kubeconfig, quyền tạo các tài nguyên đã chọn, Helm, helmfile, Python 3 và kubectl. Cài plugin helm-diff nếu dùng `diff` hoặc `apply`.
 - Cụm có StorageClass cấp PVC động và các node kéo được image của bản triển khai.
 - Chuẩn bị tên miền, gateway và TLS theo site. Bộ cài có thể cấu hình APISIX sẵn có hoặc chạy nginx trên một node.
-- Chuẩn bị license query engine và những khoá dịch vụ ngoài cần cho cấu hình đã chọn. Xem [Tham chiếu cấu hình](configuration.md).
+- Chuẩn bị license Federated Query và những khoá dịch vụ ngoài cần cho cấu hình đã chọn. Xem [Tham chiếu cấu hình](configuration.md).
 
 ## Các bước cài
 
@@ -31,7 +31,7 @@ Dùng chữ thường, chữ số và dấu gạch ngang cho tên bản triển 
 
 - Chọn danh sách `modules` và các feature hạ tầng. Profile `lite` bật Hanas Catalog, Ontology, Kapas, Analytics và dbt Studio. Bạn có thể dùng cấu hình đó làm mẫu khi cần một gói không có Compute, Ingestion và Pipeline.
 - Điền `hosts`, `scheme`, `gatewayIP` và khối `apisix` hoặc `edge` theo cách truy cập đã chọn. Tạo bản ghi DNS hoặc cấu hình hosts trên máy kiểm tra.
-- Chọn `storageClass`. Nếu tự cài query engine và tắt MinIO, cấu hình object storage sẵn có. Khi dùng chung cụm, kiểm tra cả tên release, namespace, hostname, bucket và đường dẫn trước khi cài.
+- Chọn `storageClass`. Nếu tự cài Federated Query và tắt MinIO, cấu hình object storage sẵn có. Khi dùng chung cụm, kiểm tra cả tên release, namespace, hostname, bucket và đường dẫn trước khi cài.
 - Nếu dùng lại dịch vụ, khai URL tương ứng trong `existing` và kiểm tra realm, client và quyền trước khi render.
 
 ```yaml
@@ -49,7 +49,7 @@ Với file ví dụ này, bạn vẫn cần tự khai đường vào hoặc dùn
 Đặt khoá ngoài trong `environments/shared-secrets.yaml` trước khi tạo secret. Script chấp nhận khoá dạng chấm hoặc YAML lồng nhau. Ví dụ với license:
 
 ```yaml
-dremio:
+federatedQuery:
   licenseKeyB64: "<LICENSE_BASE64>"
 ```
 

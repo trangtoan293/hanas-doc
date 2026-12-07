@@ -2,7 +2,7 @@
 title: SQL reference
 sidebar_label: SQL reference
 sidebar_position: 7
-description: Overview of the query engine's SQL command groups, function groups, and data types, with common examples.
+description: Overview of Federated Query's SQL command groups, function groups, and data types, with common examples.
 ---
 
 This page summarizes what you can write in the SQL Editor (opened from the **Workspaces** menu) and through SQL clients. It is an overview and does not list every function; use autocomplete in the [SQL Editor](sql-studio.md) to see the full list of functions.

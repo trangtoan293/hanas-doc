@@ -10,11 +10,11 @@ Trong Hanas Data Platform, **Explore** cho phép người dùng nghiệp vụ đ
 ## Điều kiện cần
 
 - Mô-đun Ontology đã bật.
-- Role `ontology-viewer` trở lên và quyền đọc dữ liệu tại query engine.
+- Role `ontology-viewer` trở lên và quyền đọc dữ liệu tại Federated Query.
 - Workspace có deployment đang phục vụ; các object type đã được ánh xạ.
 - Khi nhiều workspace đã phát hành, chọn đúng workspace trước khi duyệt.
 
-Explore chạy truy vấn bằng danh tính của bạn. Row access và masking của query engine vẫn áp dụng.
+Explore chạy truy vấn bằng danh tính của bạn. Row access và masking của Federated Query vẫn áp dụng.
 
 ## Catalog
 

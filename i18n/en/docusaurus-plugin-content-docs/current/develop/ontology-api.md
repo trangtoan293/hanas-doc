@@ -16,7 +16,7 @@ Every request sends the header `Authorization: Bearer <JWT>` with a token issued
 | Token | Header `Authorization: Bearer <JWT>`; an expired token returns 401. |
 | Role | `ontology-viewer`, `ontology-editor`, `ontology-admin`; missing permission returns 403. |
 | Workspace | Parameter `?workspace=<slug>` for runtime endpoints when multiple workspaces are published. |
-| Data | Queries run on behalf of the caller; the query engine's row access and masking still apply. |
+| Data | Queries run on behalf of the caller; Federated Query's row access and masking still apply. |
 
 When multiple workspaces are published and the request does not specify a workspace, the API can reject the request instead of choosing implicitly.
 

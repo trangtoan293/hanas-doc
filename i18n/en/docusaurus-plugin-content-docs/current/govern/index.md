@@ -2,7 +2,7 @@
 title: Catalog & Data Governance
 sidebar_label: Catalog & Data Governance
 sidebar_position: 0
-description: The role of Hanas Catalog, how it differs from the query engine's execution catalog, and the data governance guides.
+description: The role of Hanas Catalog, how it differs from Federated Query's execution catalog, and the data governance guides.
 ---
 
 Hanas Catalog helps you find, describe, and track data assets in Hanas Data Platform. This section is for data stewards, analytics engineers, and administrators who need to identify where data comes from, who owns it, and who can access it.
@@ -17,14 +17,14 @@ The deployment must enable the Data Governance module. Which assets you can see 
 
 ## Two kinds of catalog in the platform
 
-| | Query engine execution catalog | Hanas Catalog |
+| | Federated Query execution catalog | Hanas Catalog |
 |---|---|---|
 | Purpose | Find sources, workspaces, folders, tables, and views to query. | Discover, describe, label, and trace data assets. |
-| Information it manages | Objects that the query engine uses to read and write data. | Metadata from connectors and information added by editors. |
+| Information it manages | Objects that Federated Query uses to read and write data. | Metadata from connectors and information added by editors. |
 | Actions | Run SQL, create views, configure Reflections, and grant object permissions. | Search, edit descriptions, apply tags and terms, and view lineage. |
-| Scope | Objects managed by the query engine. | Can include dbt models, Superset assets, and tables in source systems. |
+| Scope | Objects managed by Federated Query. | Can include dbt models, Superset assets, and tables in source systems. |
 
-The catalog applies query engine visibility when showing related assets. dbt and Superset assets also have service-specific access requirements. See [Data access control](access-control.md).
+The catalog applies Federated Query visibility when showing related assets. dbt and Superset assets also have service-specific access requirements. See [Data access control](access-control.md).
 
 ```mermaid
 flowchart LR

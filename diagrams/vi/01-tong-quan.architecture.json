@@ -40,7 +40,7 @@
           "store-parquet",
           "store-object"
         ],
-        "note": "Mọi công cụ khai thác đi qua query engine để giữ đúng quyền."
+        "note": "Mọi công cụ khai thác đi qua Federated Query để giữ đúng quyền."
       },
       {
         "id": "quan-tri",
@@ -148,7 +148,7 @@
     {
       "id": "query",
       "type": "backend",
-      "label": "Query engine",
+      "label": "Federated Query",
       "sublabel": "truy vấn liên nguồn",
       "pos": [
         840,
@@ -511,7 +511,7 @@
     },
     {
       "dot": "emerald",
-      "title": "Query engine là lõi",
+      "title": "Federated Query là lõi",
       "items": [
         "Truy vấn liên nguồn, không cần sao chép",
         "SQL Studio, Superset, Kapas cùng đi qua một cửa",

@@ -16,12 +16,12 @@ Hanas Data Platform gom kết nối, truy vấn, biến đổi, quản trị met
 
 ## Positioning
 
-Một nền tảng dữ liệu, một lần đăng nhập, quyền đi theo người dùng. Query engine đọc dữ liệu tại chỗ (không bắt buộc sao chép trước); mọi dịch vụ cần dữ liệu đều đi qua query engine nên quyền được kiểm tra ở một chỗ, truy vấn chạy bằng danh tính của chính người dùng (Keycloak SSO). Giao diện tiếng Việt mặc định.
+Một nền tảng dữ liệu, một lần đăng nhập, quyền đi theo người dùng. Federated Query đọc dữ liệu tại chỗ (không bắt buộc sao chép trước); mọi dịch vụ cần dữ liệu đều đi qua Federated Query nên quyền được kiểm tra ở một chỗ, truy vấn chạy bằng danh tính của chính người dùng (Keycloak SSO). Giao diện tiếng Việt mặc định.
 
 ## Capabilities and Constraints
 
-- Thành phần: Hanas Console, Query Engine (SQL, view, job, Reflection; REST, JDBC, ODBC, Arrow Flight), Ingestion vào Apache Iceberg, dbt Studio, Pipeline, Compute (Spark), Hanas Catalog, Ontology, Kapas AI, Analytics (Apache Superset), Keycloak.
-- Tên gọi bắt buộc: không viết Dremio, QwenPaw, DataHub, Ossie, NiFi trong văn bản. Dùng "query engine", "Kapas", "Hanas Catalog", "Ontology Workspace".
+- Thành phần: Hanas Console, Federated Query (SQL, view, job, Reflection; REST, JDBC, ODBC, Arrow Flight), Ingestion vào Apache Iceberg, dbt Studio, Pipeline, Compute (Spark), Hanas Catalog, Ontology, Kapas AI, Analytics (Apache Superset), Keycloak.
+- Tên gọi bắt buộc: không viết tên engine upstream, QwenPaw, DataHub, Ossie, NiFi trong văn bản. Dùng "Federated Query", "Kapas", "Hanas Catalog", "Ontology Workspace".
 - Không hứa: lineage mức cột, streaming thời gian thực, chất lượng dữ liệu trong Catalog, thông báo email/Slack, Helm chart trọn bộ (xem "Những điều không được hứa" trong `hanas-sales-kit/index.html`).
 
 ## Brand Commitments

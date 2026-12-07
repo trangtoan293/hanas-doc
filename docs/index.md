@@ -45,7 +45,7 @@ Bạn sử dụng API hoặc SQL client để đưa dữ liệu và khả năng 
 
 - [Tổng quan tích hợp](develop/index.md): lựa chọn giao diện và phương thức xác thực.
 - [JDBC, ODBC và Arrow Flight](develop/sql-clients.md): kết nối ứng dụng truy vấn dữ liệu.
-- [REST API của query engine](develop/query-engine-api.md): gửi SQL, theo dõi job và lấy kết quả.
+- [REST API của Federated Query](develop/federated-query-api.md): gửi SQL, theo dõi job và lấy kết quả.
 - [Kapas API và SSE](develop/kapas-api.md): tích hợp hội thoại và nhận phản hồi theo luồng.
 
 ## Các thành phần sản phẩm
@@ -53,7 +53,7 @@ Bạn sử dụng API hoặc SQL client để đưa dữ liệu và khả năng 
 | Thành phần | Vai trò | Mô-đun | Tài liệu |
 |---|---|---|---|
 | Hanas Console | Giao diện chung cho dữ liệu, phát triển, phân tích và quản trị | Lõi | [Làm quen Console](get-started/console-tour.md) |
-| Query Engine | Truy vấn SQL, view, job và Reflection | Lõi | [Query Engine](query/index.md) |
+| Federated Query | Truy vấn SQL, view, job và Reflection | Lõi | [Federated Query](query/index.md) |
 | Ingestion | Nạp dữ liệu từ nguồn vào bảng Iceberg, theo dõi lịch và checkpoint | `ingestion` | [Ingestion](connect/ingestion.md) |
 | dbt Studio | Phát triển model, quản lý Git, chạy và kiểm thử dbt | `dbt` | [dbt Studio](transform/dbt-studio.md) |
 | Pipelines | Điều phối các bước xử lý theo dependency, lịch và danh tính chạy | `pipeline` | [Pipelines](transform/pipelines.md) |
@@ -67,7 +67,7 @@ Bạn sử dụng API hoặc SQL client để đưa dữ liệu và khả năng 
 
 :::note Điều kiện
 
-Hanas Console và query engine thuộc phần lõi. Các mô-đun như Compute Engine và Ingestion cần được chọn khi triển khai. Xem [điều kiện hiển thị trong Console](get-started/console-tour.md).
+Hanas Console và Federated Query thuộc phần lõi. Các mô-đun như Compute Engine và Ingestion cần được chọn khi triển khai. Xem [điều kiện hiển thị trong Console](get-started/console-tour.md).
 
 :::
 
