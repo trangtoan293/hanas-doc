@@ -2,36 +2,63 @@
 title: Kiến trúc triển khai
 sidebar_label: Kiến trúc triển khai
 sidebar_position: 1
-description: Kiến trúc Kubernetes, datastore, đường truy cập và quan hệ phụ thuộc của các thành phần Hanas Data Platform.
+description: Mô-đun, bản triển khai, các Helm release, datastore và đường giao tiếp của Hanas Data Platform trên Kubernetes.
 ---
 
-Hanas Data Platform tổ chức các ứng dụng thành nhiều Helm release trên Kubernetes, với Keycloak cung cấp danh tính chung. Trang này giúp đội vận hành xác định đường truy cập, dữ liệu bền vững và thứ tự triển khai.
+Hanas Data Platform đóng gói nhiều dịch vụ thành các Helm release trên Kubernetes, dùng chung Keycloak làm nguồn danh tính. Mỗi bản triển khai chọn một tập mô-đun; lựa chọn đó quyết định cả release được cài lẫn menu hiện trên Hanas Console.
+
+## Mô-đun và bản triển khai
+
+Một danh sách `modules:` trong file của bản triển khai quyết định toàn bộ gói. Helmfile đọc danh sách này để bật release tương ứng, đồng thời truyền cùng danh sách vào biến `MODULES` của Hanas Console.
+
+| Mô-đun | Dịch vụ được cài | Menu trên Console |
+|---|---|---|
+| `governance` | Hanas Catalog (API, runner, PostgreSQL) | **Data Governance** |
+| `ontology` | Ontology API, graph-worker, PostgreSQL pgvector, Redis | **Ontology** |
+| `agent` | Kapas, PostgreSQL pgvector, Redis | **AI Agent** |
+| `analytics` | Apache Superset, PostgreSQL, Redis, Job cấp PAT | **Analytics** |
+| `dbt` | dbt runner, PostgreSQL, Redis | **dbt Studio** |
+| `pipeline` | dbt runner; engine mới cần orchestration service | **Pipelines** |
+| `compute` | Container Compute trong pod dbt runner, Spark Operator, namespace `hanas-compute` | **Compute Engine** |
+| `ingestion` | Ingestion service và PostgreSQL | **Ingestion Flows** |
+
+Phần lõi gồm Federated Query, Keycloak, Hanas Console và User API. Bạn có thể dùng lại các dịch vụ lõi có sẵn. Chỉ định `modules: []` để giữ phần lõi trong Console.
+
+Profile `lite` chọn `governance`, `ontology`, `agent`, `analytics` và `dbt`. Gói này không bật Compute, Ingestion hoặc Pipeline. Profile dùng cùng bộ chart và có override cho namespace, host, sizing và image của giao diện quản trị Iceberg catalog.
+
+Mô-đun không có trong gói thì dịch vụ của nó không cần triển khai. Hanas Console ẩn menu, không tải trang và nginx của Console trả `503` cho tiền tố API của mô-đun đó, nên không phát sinh request tới service vắng mặt.
+
+:::note Điều kiện
+
+`compute` tự bật dbt runner và triển khai Spark Operator nếu dùng máy chủ Compute của bộ cài. Pipeline đi kèm dbt runner cần một project dbt Studio hoặc Compute.
+
+:::
 
 ## Thành phần và đường giao tiếp
 
-Hanas Console là giao diện web chính, đồng thời sử dụng nginx để proxy các API nội bộ. APISIX tiếp nhận truy cập từ bên ngoài và chuyển request tới Service phù hợp trong cluster.
-
 ```mermaid
 flowchart TB
-  U["Trình duyệt"] --> G["APISIX"]
+  U["Trình duyệt"] --> G["APISIX hoặc gateway expose"]
   G --> C["Hanas Console và nginx"]
   G --> K["Keycloak"]
   G --> B["Apache Superset"]
   G --> A["Kapas"]
-  C --> Q["query engine"]
+  G --> P["Giao diện catalog"]
+  C --> Q["Federated Query"]
   C --> UA["User API"]
   UA --> K
   UA --> Q
   C --> O["Ontology API và graph-worker"]
-  C --> D["dbt runner"]
-  C -.-> H["Hanas Catalog"]
-  C -.-> I["Ingestion"]
+  C --> D["dbt runner và Compute"]
+  C --> H["Hanas Catalog"]
+  C --> I["Ingestion"]
   O <--> A
   B --> Q
   D --> Q
+  D --> SP["API Kubernetes và workload Spark"]
   Q --> Z["ZooKeeper"]
   Q --> S["MinIO hoặc S3"]
-  D -.-> SP["Spark Operator và Spark run"]
+  Q --> L["Iceberg catalog"]
   K --> PK["PostgreSQL Keycloak"]
   O --> PO["PostgreSQL pgvector và Redis"]
   A --> PA["PostgreSQL pgvector và Redis"]
@@ -39,11 +66,12 @@ flowchart TB
   D --> PD["PostgreSQL, Redis và PVC"]
   H --> PH["PostgreSQL Hanas Catalog"]
   I --> PI["PostgreSQL và PVC trạng thái"]
+  L --> PL["PostgreSQL catalog"]
 ```
 
-Đường nét đứt thể hiện thành phần tuỳ chọn theo feature flag. Sơ đồ lược bỏ một số kết nối xác thực để thể hiện rõ phụ thuộc ứng dụng và dữ liệu.
+Sơ đồ minh hoạ các đường giao tiếp chính của cấu hình có mô-đun và feature tuỳ chọn.
 
-Bộ cài khai báo 14 release; cấu hình mẫu bật 11 release và tắt Hanas Catalog, Ingestion, Spark Operator. Số release không tương đương số pod, vì một release có thể chứa nhiều workload và datastore.
+Helmfile khai báo các release luôn cài cùng những release bật theo mô-đun hoặc feature hạ tầng. Số release không tương đương số pod, vì một release có thể chứa nhiều workload và datastore.
 
 | Nhóm | Workload chính | Namespace mẫu |
 |---|---|---|
@@ -51,38 +79,68 @@ Bộ cài khai báo 14 release; cấu hình mẫu bật 11 release và tắt Han
 | Truy vấn | Master coordinator, coordinator, executor, ZooKeeper và bootstrap | `dataplatform` |
 | Giao diện | Console UI và User API | `dataplatform` |
 | Object storage | MinIO standalone | `hanas-minio` |
+| Iceberg catalog | API catalog, PostgreSQL và giao diện quản trị | `hanas-polaris` |
 | BI | Superset web, worker, Celery beat, PostgreSQL, Redis và Job cấp PAT | `superset-dp` |
 | Ontology | API, graph-worker, migration Job, PostgreSQL pgvector và Redis | `ontology` |
-| AI | Kapas web, PostgreSQL pgvector và Redis | `kapas` |
-| Biến đổi | dbt runner, PostgreSQL, Redis và PVC | `dbt-studio` |
-| Quản trị metadata | Hanas Catalog API, runner và PostgreSQL | `hanas-catalog` |
-| Nạp dữ liệu | API, worker và PostgreSQL | `ingestion` |
+| AI | Kapas, PostgreSQL pgvector và Redis | `kapas` |
+| Biến đổi | dbt runner, Compute, PostgreSQL, Redis và PVC | `dbt-studio` |
 | Compute | Spark Operator và workload Spark theo run | `hanas-compute` |
+| Quản trị metadata | Hanas Catalog API, runner và PostgreSQL | `hanas-catalog` |
+| Nạp dữ liệu | Ingestion service và PostgreSQL | `ingestion` |
+| Gateway | nginx expose cho môi trường không có gateway | `dataplatform` |
+
+## Compute trong pod dbt runner
+
+Compute chạy trong container riêng bên cạnh dbt runner. Hai container dùng chung PVC workspace và storage, dùng chung Service và lắng nghe trên hai cổng khác nhau.
+
+```mermaid
+flowchart LR
+  UI["Hanas Console"] -->|"/dbt-runner/"| S["Service dbt runner :8080 và :8081"]
+  UI -->|"/compute-api/"| S
+  S --> R["Container dbt-runner :8080"]
+  S --> CC["Container hanas-compute :8081"]
+  CC -->|"in-cluster token"| K8S["API server"]
+  K8S --> SP["SparkApplication"]
+  SP --> EX["Driver và executor"]
+  EX --> Q["Federated Query và Iceberg catalog"]
+```
+
+Container Compute dùng ServiceAccount `compute-runner` do chart tạo, lấy token in-cluster và không cần kubeconfig. Pod đặt `automountServiceAccountToken: false`; token chỉ mount vào container Compute, nên code dbt của người dùng chạy trong container runner không đọc được token. Đây là ranh giới bảo mật chính giữa hai container.
 
 ## Mạng public và mạng nội bộ
 
 Các Service ứng dụng mặc định dùng ClusterIP. PostgreSQL, Redis và graph-worker phục vụ giao tiếp nội bộ; không cần route public cho người dùng thông thường.
 
-Browser sử dụng tên miền public cho đăng nhập, callback, iframe và giao diện ứng dụng. Các backend thường sử dụng Service DNS để gọi API, lấy JWKS hoặc kết nối datastore.
+Trình duyệt dùng tên miền public cho đăng nhập, callback, iframe và giao diện ứng dụng. Các backend thường dùng Service DNS để gọi API, lấy JWKS hoặc kết nối datastore.
 
-Riêng Superset và Kapas cần truy cập được tên miền public Keycloak từ bên trong pod. Cấu hình hostAliases trong bộ cài hỗ trợ đường này, nhưng không thay thế DNS trên máy người dùng.
+Có hai cách đưa dịch vụ ra ngoài:
 
-Console và Job bootstrap ghim kết nối SSO query engine vào master coordinator qua headless DNS. Cách định tuyến này giữ request OAuth trên node đã phát state; thay bằng round-robin có thể gây lỗi phiên đăng nhập.
+- **Gateway có sẵn:** bật `features.apisixRoutes`, Job của release `apisix-routes` PUT upstream và route cho từng host public vào Admin API của APISIX.
+- **Không có gateway:** khai `edge.node` và `gatewayIP`, release `<console>-expose` chạy nginx bằng `hostNetwork` trên một node và chia route theo tên host.
 
-Ingress ứng dụng phần lớn bị tắt trong values hiện tại. APISIX được quản lý ngoài Helmfile, nên việc apply thành công chưa tạo đường truy cập public cho nền tảng.
+Cả hai cách đều dùng FQDN `*.svc.cluster.local` làm upstream, vì resolver của gateway không dùng search domain của pod.
+
+Hanas Console tự sinh toàn bộ proxy nginx từ danh sách `MODULES` và các biến URL lúc container khởi động. Mỗi request phân giải lại DNS, nên Service chưa tồn tại chỉ làm tiền tố đó trả `502`, không làm nginx dừng. Vì vậy bạn không cần route riêng cho Ontology, dbt, Hanas Catalog, Ingestion hay Compute khi dùng Console hiện tại.
+
+Riêng Superset và Kapas cần truy cập được tên miền public Keycloak từ bên trong pod. Bộ cài thêm hostAliases theo `gatewayIP` cho đường này, nhưng không thay thế DNS trên máy người dùng.
+
+Console và Job bootstrap ghim kết nối SSO của Federated Query vào master coordinator qua headless DNS. Cách định tuyến này giữ request OAuth trên node đã phát state; thay bằng round-robin có thể gây lỗi phiên đăng nhập.
 
 ## Thứ tự triển khai
 
 ```mermaid
 flowchart LR
   K["Keycloak"] --> S["Seed realm và client"]
-  S --> Q["Query engine"]
-  M["Object storage sẵn sàng"] --> Q
-  Q --> B["Bootstrap danh tính và PAT"]
-  B --> BI["Superset nếu bật"]
+  S --> Q["Federated Query"]
+  M["MinIO hoặc S3 sẵn sàng"] --> Q
+  M --> P["Iceberg catalog khi bật"]
+  P --> B["Bootstrap danh tính, PAT và source"]
+  Q --> B
+  B --> PAT["Job cấp PAT"]
+  PAT --> BI["Superset nếu bật"]
   B --> O["Ontology"]
   BI --> O
-  B --> D["dbt nếu bật"]
+  B --> D["dbt runner nếu bật"]
   D --> H["Hanas Catalog nếu bật"]
   B --> H
   O --> C["Hanas Console"]
@@ -90,10 +148,10 @@ flowchart LR
   H --> C
   O --> A["Kapas nếu bật"]
   B --> I["Ingestion nếu bật"]
-  D --> SP["Spark Operator nếu bật"]
+  D --> SP["Spark Operator nếu bật Compute"]
 ```
 
-Helmfile dùng quan hệ phụ thuộc để sắp xếp apply, kết hợp cấu hình chờ của từng release. Superset sử dụng cơ chế migration và gate riêng với chế độ không chờ Ready ở cấp release.
+Helmfile dùng quan hệ `needs` để sắp xếp apply, kết hợp cấu hình chờ của từng release. Helmfile khai báo Console chờ Ontology, Hanas Catalog và dbt runner để Service tương ứng có trước khi Console khởi động. Superset dùng cơ chế migration và gate riêng với chế độ không chờ Ready ở cấp release.
 
 :::caution Giới hạn hiện tại
 
@@ -103,19 +161,19 @@ Hoàn tất apply không chứng minh Superset web, worker và Celery beat đã 
 
 ## Dữ liệu bền vững và ranh giới phục hồi
 
-Mỗi ứng dụng có PostgreSQL riêng, vì vậy không có một database duy nhất chứa toàn bộ trạng thái nền tảng. Ontology và Kapas sử dụng pgvector; khi phục hồi cần duy trì extension phù hợp.
+Mỗi ứng dụng có PostgreSQL riêng, vì vậy không có một database duy nhất chứa toàn bộ trạng thái nền tảng. Ontology và Kapas dùng pgvector; khi phục hồi cần duy trì extension phù hợp.
 
-Query engine cần object storage và metadata trên PVC. dbt lưu storage, workspace và dữ liệu Git SSH trên PVC; Ingestion giữ trạng thái engine trong workdir bền vững.
+Federated Query dùng object storage cùng metadata trên PVC. dbt lưu storage, workspace và dữ liệu Git SSH trên PVC. Ingestion giữ trạng thái trong workdir bền vững. PostgreSQL của Iceberg catalog giữ con trỏ tới metadata bảng trên object storage.
 
-Kapas dùng PVC cho dữ liệu, secret và backup, cùng một replica trong cấu hình hiện tại. Redis của Ontology và Superset không bật persistence, trong khi Redis của Kapas và dbt có PVC riêng.
+PostgreSQL đi kèm dbt runner có CronJob sao lưu trên PVC riêng. Xem lịch, retention và phạm vi tại [Sao lưu và khôi phục](backup-recovery.md).
 
 ## Thành phần ngoài phạm vi bộ cài
 
-StorageClass, APISIX, DNS, TLS và hệ thống backup cần được triển khai riêng. Một số tích hợp Kapas còn phụ thuộc dịch vụ tri thức, skill, TTS/STT; Ontology cần embedding provider theo cấu hình.
+StorageClass, APISIX, DNS, TLS và hệ thống backup cần được triển khai riêng. Một số tích hợp Kapas còn phụ thuộc dịch vụ tri thức, skill, TTS/STT; Ontology cần embedding provider 1024 chiều theo cấu hình.
 
 :::note Điều kiện
 
-Compute yêu cầu bật dbt runner, có Spark Operator, image Spark và quyền tạo tài nguyên Kubernetes tương ứng. Các dịch vụ AI ngoài cụm phải được cấu hình bằng endpoint của môi trường triển khai.
+Compute cần dbt runner, Spark Operator, image Spark, image Compute và quyền tạo tài nguyên Kubernetes tương ứng. Các dịch vụ AI ngoài cụm phải được cấu hình bằng endpoint của môi trường triển khai.
 
 :::
 

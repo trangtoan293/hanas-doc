@@ -2,91 +2,83 @@
 title: Lịch chạy, checkpoint và chạy lại
 sidebar_label: Lịch chạy và chạy lại
 sidebar_position: 4
-description: Đặt lịch cho luồng nạp, hiểu checkpoint và watermark, chạy lại, tải lại dữ liệu, theo dõi run và xử lý lỗi trong Ingestion.
+description: Đặt lịch cho luồng nạp, đọc watermark theo bảng, theo dõi log và chọn cách khôi phục sau lỗi.
 ---
 
-Trang này hướng dẫn vận hành luồng nạp sau khi đã tạo: đặt lịch, chạy tay, tải lại dữ liệu, theo dõi từng run và xử lý khi run thất bại. Khái niệm nền xem [Nạp dữ liệu vào lakehouse](./ingestion.md).
+Trang này hướng dẫn vận hành luồng nạp trên **Hanas Data Platform** từ **Ingestion Flows** trong **Hanas Console**. Bạn có thể đặt lịch, xem tiến độ theo bảng và chọn cách chạy lại dựa trên lỗi.
 
 ## Lịch chạy
 
-Khi tạo hoặc sửa luồng nạp, chọn một trong các mức sau.
+Khi tạo luồng hoặc sửa **Run schedule** trong **Configuration**, chọn lịch phù hợp với tốc độ cập nhật của nguồn.
 
-| Lịch | Ghi chú |
+| Lịch | Cách đặt |
 |---|---|
-| Manual | Chỉ chạy khi bạn chọn **Run now**. |
-| Mỗi 5 phút, mỗi 15 phút | Phù hợp luồng CDC hoặc Kafka. |
-| Hằng giờ | Chọn phút trong giờ. |
-| Hằng ngày | Chọn giờ và phút. |
-| Custom | Biểu thức cron 5 hoặc 6 trường. |
+| **Manual only** | Mặc định cho luồng mới. Luồng không tự chạy theo lịch. Dùng **Run now**, hoặc giữ chọn **Start the first run now** khi tạo để nạp một lần. |
+| **Every 5 minutes**, **Every 15 minutes** | Chạy ở các mốc cố định trong giờ. |
+| **Every hour** | Chọn phút chạy trong mỗi giờ. |
+| **Daily** | Chọn giờ và phút chạy mỗi ngày. |
+| **Custom cron (advanced)** | Nhập biểu thức cron 5 trường hoặc 6 trường. Với 6 trường, trường đầu tiên là giây. |
 
-Lịch tính theo múi giờ cấu hình của dịch vụ; mặc định là `Asia/Ho_Chi_Minh`. Tại mỗi thời điểm, một luồng nạp chỉ có tối đa một run đang hoạt động.
+Lịch dùng múi giờ của dịch vụ Ingestion, mặc định `Asia/Ho_Chi_Minh`. Ví dụ, `15 8 * * *` đặt lịch lúc 08:15 mỗi ngày theo múi giờ đó. Nếu run trước còn chờ, đang chạy hoặc đang huỷ khi đến lượt lịch, dịch vụ bỏ qua lượt đó và tính mốc kế tiếp.
 
-Dịch vụ chia run thành hai lane. Lane **stream** dành cho luồng có bảng đọc nhật ký thay đổi (CDC, Kafka, Debezium, T24); lane **batch** dành cho full refresh và incremental. Một lần nạp đầy đủ lớn không chặn run CDC hoặc Kafka. Các run đọc toàn bộ bảng, như lần nạp đầu, tải lại hoặc bảng mới thêm, vẫn chạy ở lane batch.
+:::note Điều kiện
 
-:::caution Giới hạn hiện tại
-
-CDC và Kafka không chạy liên tục. Mỗi run đọc đến cuối nhật ký tại lúc bắt đầu, commit rồi kết thúc. Với luồng stream, đặt lịch 1 đến 5 phút. Mỗi run của OLake có chi phí khởi động cố định khoảng 20 giây, nên lịch quá dày làm tăng tải.
+Cần **Can edit** để đổi lịch và **Can run** để chạy tay, tạm dừng hoặc bật lại lịch. **Schedule with a Pipeline** cần mô-đun Pipelines, engine điều phối hỗ trợ task Ingestion và quyền truy cập **Pipelines**.
 
 :::
+
+**Schedule with a Pipeline** mở **Pipelines**, nơi bạn có thể xếp bước Ingestion trước dbt và bước kiểm tra trên cùng lịch. Liên kết giữ nguyên lịch riêng của luồng. Task Ingestion chạy dưới danh tính chủ Pipeline. Chủ Pipeline cần sở hữu luồng hoặc được cấp **Can run** trực tiếp theo người dùng. Quyền qua nhóm và role quản trị của chủ Pipeline không được truyền vào lần chạy này.
 
 ## Checkpoint và watermark
 
-- **Checkpoint**: trạng thái của engine được lưu sau mỗi run thành công. Run kế tiếp đọc từ checkpoint, nên không đọc lại dữ liệu đã nạp. Hệ thống giữ 10 phiên bản checkpoint gần nhất cho mỗi luồng.
-- **Watermark**: mốc dữ liệu đã nạp của từng bảng, hiển thị trong giao diện chi tiết luồng.
-- Run thất bại không ghi checkpoint. Run sau tiếp tục từ checkpoint cuối cùng thành công.
-- Nếu pod chạy run bị dừng đột ngột, run được đánh dấu thất bại và run kế tiếp tiếp tục từ checkpoint, không cần can thiệp.
+- **Checkpoint** lưu trạng thái đọc của engine, chẳng hạn cursor hoặc vị trí trong nhật ký thay đổi. Dịch vụ giữ 10 phiên bản gần nhất cho mỗi luồng. Run tiếp theo dùng checkpoint thành công gần nhất khi chế độ nạp cần đọc tiếp.
+- **Complete up to** trong **Tables** hiển thị watermark riêng của từng stream. Giá trị lấy từ thời điểm bắt đầu run thành công gần nhất đã xử lý stream, không lấy từ giá trị cursor lớn nhất hay timestamp trong dữ liệu.
+- Run thất bại không ghi checkpoint mới. Các dữ liệu đã commit ở đích vẫn có thể tồn tại. Khi lỗi xảy ra giữa run, kiểm tra bảng đích trước khi chạy lại.
+- **Clear destination** thành công đặt lại vị trí đọc và xoá watermark của các bảng bị ảnh hưởng.
 
-## Chạy lại và backfill
-
-Trong trang chi tiết luồng nạp:
+## Chạy lại và nạp lại
 
 | Thao tác | Tác dụng |
 |---|---|
-| **Run now** | Chạy ngay một run, ngoài lịch. Không khả dụng khi luồng đang tạm dừng. |
-| **Pause** và **Resume** | Dừng hoặc bật lại lịch. Pause luồng CDC cần xác nhận vì nhật ký nguồn tiếp tục phát sinh. |
-| **Cancel** (trên run) | Huỷ run đang chạy. |
-| **Reload all** (resnapshot) | Xoá bảng đích, quên vị trí đọc và đọc lại toàn bộ từ nguồn. Dùng để backfill hoặc sửa dữ liệu sai. |
-| **Clear** (một hoặc nhiều bảng) | Chỉ xoá bảng đích và vị trí đọc, không đọc nguồn; lần chạy kế tiếp đọc lại từ đầu. Clear thất bại không tự thử lại. |
-| Thêm bảng | Bảng mới được nạp đầy đủ; các bảng khác tiếp tục từ checkpoint. |
+| **Run now** | Đưa một run vào hàng chờ. Nút bị tắt khi đang tạm dừng hoặc còn run hoạt động. |
+| **Pause** | Dừng lịch và huỷ run đang chờ. Run đã bắt đầu không nhận yêu cầu huỷ từ thao tác này. |
+| **Turn schedule back on** | Bật lại lịch của luồng đã tạm dừng hoặc ở trạng thái lỗi, đồng thời đặt bộ đếm lỗi liên tiếp về 0. |
+| **Cancel** | Huỷ run đang chờ hoặc gửi yêu cầu dừng đến run đang chạy. Dữ liệu đã commit được giữ. Nếu log cho thấy engine đang lỗi, run có thể giữ trạng thái thất bại và nguyên nhân. |
+| **Reload all** | Nạp lại với trạng thái đọc ban đầu. OLake dọn bảng đích trước khi đọc lại theo chế độ đã cấu hình. |
+| **Clear destination** | Với OLake, xoá dữ liệu bảng đã chọn và đặt lại vị trí đọc. Thao tác này không nạp dòng mới. Run nạp sau xử lý các bảng đó từ trạng thái ban đầu. |
+| **Add tables** | Bổ sung bảng để lần chạy sau xử lý theo cấu hình mới. Các bảng còn lại tiếp tục từ checkpoint khi chế độ nạp hỗ trợ. |
 
 :::caution Giới hạn hiện tại
 
-**Reload all** không khả dụng với Debezium và T24 vì vị trí đọc nằm trong chính bảng đích; muốn dựng lại, xoá luồng cùng bảng đích rồi tạo lại. Với Kafka, dữ liệu chỉ đọc lại được từ bản tin cũ nhất mà topic còn giữ.
+**Reload all** bị tắt trong Console đối với Debezium và T24. Với Kafka, **Clear destination** áp dụng cho toàn bộ bảng của luồng vì các topic dùng chung consumer group. Khi nạp lại, Kafka chỉ còn các bản tin trong thời hạn lưu giữ.
 
 :::
 
-Đổi chế độ đồng bộ, cột theo dõi, khoá hoặc cấu hình bảng của một bảng đã nạp sẽ đặt cờ đọc lại: run kế tiếp xoá bảng đó rồi đọc lại từ đầu. Hãy kiểm tra danh sách bảng bị ảnh hưởng trước khi xác nhận.
+Với OLake, một số chỉnh sửa, như đổi cursor, khoá hoặc phân vùng, đánh dấu bảng cần dọn và nạp lại. Kiểm tra danh sách bảng bị ảnh hưởng trước khi lưu.
 
-## Theo dõi run
+## Theo dõi hàng chờ, log và audit
 
-Mở luồng nạp, vào tab **Runs**:
+Dịch vụ phân run vào hai lane với số worker riêng. **Table copy** dùng lane batch. **Change log (CDC)** dùng lane stream sau khi các bảng đã có watermark. Lần đầu, run có bảng mới hoặc bảng cần nạp lại, **Reload all** và **Clear destination** đi qua lane batch. CDC và Kafka đọc theo từng run. Khi tạm dừng, theo dõi WAL, binlog hoặc retention của topic để phát hiện nguy cơ mất phần thay đổi chưa đọc.
 
-- Bảng run cho biết trạng thái, thời điểm và kết quả. Mở một run để xem log theo thời gian thực.
-- **View log** hiển thị số hàng đã ghi cho từng bảng và 200 dòng cuối của log engine.
-- **Download full log** tải toàn bộ log của run. Log đầy đủ được giữ 30 ngày; run cũ hơn chỉ còn các dòng cuối. Secret được che trong mọi log.
-- Trong lúc run chạy, giao diện cập nhật thống kê (số hàng, tốc độ, thời gian ước tính, bộ nhớ, CPU) khoảng 5 giây một lần với engine hỗ trợ.
-- Lịch sử run được giữ 14 ngày; run thành công không ghi gì được giữ 1 ngày.
+Trong **Runs**, xem nguồn kích hoạt, trạng thái, thời lượng và số dòng đã ghi. Với run của luồng đọc nhật ký, nhãn **Changes only** và **Full load** phản ánh lane của run. Mở **View log** để xem số dòng theo bảng và thống kê khi engine cung cấp. Bạn có thể tìm trong log, lọc **Errors** hoặc **Warnings**, và chọn **Go to first error**. Tab **Activity** ghi thao tác trên luồng cùng người thực hiện nếu có thông tin.
 
-Quản trị viên có thể đặt webhook (Slack hoặc Teams) để nhận cảnh báo khi một run thất bại hết lượt thử. Cảnh báo `IngestionStreamLagging` kích hoạt khi bảng thuộc luồng stream chậm 30 phút.
+**Download full log** tải log còn lưu. Mặc định, lịch sử run được dọn sau 14 ngày, hoặc sau 1 ngày đối với run thành công không ghi dòng. Run gần nhất và run được checkpoint tham chiếu có thể được giữ lâu hơn. Log đầy đủ có kỳ dọn riêng 30 ngày và có thể bị xoá sớm cùng lịch sử run. Nếu chỉ còn log đuôi, bản tải xuống chứa tối đa 200 dòng cuối.
 
-## Xử lý lỗi
+## Xử lý sự cố
 
-Run thất bại được thử lại tự động tối đa 3 lần, cách nhau 1 phút và tăng gấp đôi. Sau 5 run thất bại liên tiếp, luồng chuyển sang trạng thái **error**: lịch dừng và giao diện hiển thị các bước khôi phục. Sửa nguyên nhân, rồi chọn **Run now** để thử một lần hoặc **Resume** để bật lại lịch.
+Mở **View log** của run thất bại. Nếu có **Root cause**, đối chiếu phần tóm tắt với các dòng log ngay trước lỗi. Sau khi sửa nguyên nhân, dùng **Run now** để thử một lần. Dùng **Turn schedule back on** nếu lịch đã dừng vì lỗi.
 
-| Thông báo lỗi chứa | Nguyên nhân | Cách xử lý |
-|---|---|---|
-| `Connection refused`, `timeout`, `UnknownHost` | Dịch vụ không tới được nguồn hoặc catalog | Kiểm tra mạng, quy tắc egress của team, tên host. |
-| `password authentication failed`, `Access denied` | Sai thông tin xác thực | Sửa connection và **Test**. |
-| `wider than`, `refused`, `DOUBLE` | OLake không giữ chính xác kiểu số | Nạp bảng bằng dlt hoặc Debezium. |
-| `replication slot`, `binlog`, `CDC is not enabled` | Thiếu điều kiện CDC | Chạy câu lệnh mà preflight hiển thị. |
-| `Worker stopped responding` | Pod chạy run bị dừng | Không cần sửa; run kế tiếp tiếp tục từ checkpoint. Kiểm tra bộ nhớ và restart của pod. |
-| `consumer_group_id mismatch` | Kafka: checkpoint và bảng đã lệch consumer group | Chọn **Reload all**. |
-| `Decimal value would cause data loss` | dlt: giá trị có nhiều chữ số lẻ hơn kiểu đích | Khai báo precision và scale ở nguồn. |
-
-Với luồng CDC, đừng để luồng dừng quá lâu: nguồn giữ lại nhật ký (WAL, binlog) cho tới khi được đọc. Xoá hoặc tải lại luồng không còn dùng.
+| Dấu hiệu | Cách xử lý |
+|---|---|
+| Run hiện thời điểm thử lại | Với lỗi đủ điều kiện, dịch vụ mặc định thử tối đa 3 lần tính cả lần đầu. Khoảng chờ bắt đầu từ 1 phút và tăng gấp đôi. Lỗi cấu hình được nhận diện là không thể khắc phục bằng retry, thao tác clear thất bại và yêu cầu huỷ không được thử lại. |
+| Luồng báo lỗi liên tiếp | Sau 5 lần thất bại liên tiếp được worker xử lý, dịch vụ dừng lịch. Kiểm tra lỗi trước khi thử lại hoặc bật lịch. |
+| Không có worker cho lane | Nhờ quản trị viên kiểm tra `WORKER_THREADS` hoặc `WORKER_STREAM_THREADS` tương ứng. Nếu run chờ quá 5 phút vì lane thiếu worker, dịch vụ gửi cảnh báo khi đã cấu hình webhook. |
+| Worker ngừng phản hồi | Kiểm tra pod và log dịch vụ. Run mất heartbeat được đánh dấu lỗi sau khi hết lease và bộ quét phát hiện. Lần chạy tiếp theo có thể dùng checkpoint đã lưu. |
+| Lỗi quyền, kết nối hoặc CDC | Kiểm tra mạng, thông tin kết nối và điều kiện phía nguồn. Chủ kết nối có thể cập nhật cấu hình trong **Configuration**. |
+| Kafka báo `consumer_group_id mismatch` | Kiểm tra retention trước khi dùng **Reload all**, vì thao tác nạp lại sẽ dọn bảng đích. |
 
 ## Tiếp theo
 
 - [Nạp dữ liệu vào lakehouse (Ingestion)](./ingestion.md)
+- [Pipeline](../transform/pipelines.md)
 - [Xử lý sự cố](../operate/troubleshooting.md)
-- [Cấu hình](../operate/configuration.md) để đổi múi giờ, số lần thử lại và thời gian lưu log

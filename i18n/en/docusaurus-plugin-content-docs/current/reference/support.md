@@ -5,17 +5,17 @@ sidebar_position: 4
 description: Support channels, severity levels, the request handling process, and the maintenance and patching process for Hanas Data Platform.
 ---
 
-This page describes how you submit a support request for Hanas Data Platform, how requests are classified and handled, and the maintenance and patching process. Commitments on response time, recovery, and availability follow the service contract.
+This page covers support requests, diagnostic collection, and maintenance for Hanas Data Platform.
 
 :::note Scope of commitments
 
-This document does not state SLA figures. Response time, recovery time, support hours, and uptime targets apply according to your organization's service contract and its attached appendices.
+Your service contract defines response and recovery times, support hours, and uptime targets.
 
 :::
 
 ## Support channels
 
-Specific contact channel details are fixed at system handover. Store the following information in your internal operations handbook.
+Record the details confirmed at handover in your operations handbook.
 
 | Item | Content |
 |---|---|
@@ -25,35 +25,49 @@ Specific contact channel details are fixed at system handover. Store the followi
 | Hanas support point of contact | Per the service contract |
 | Maintenance window | Agreed between both parties |
 
-Every request needs a ticket with the impact level, the owner, and a timestamp. Do not send passwords, tokens, private keys, or sensitive data by email or ticket; use a temporary account or an approved access-granting process.
+Record the impact, owner, and timestamp in the ticket. Use the approved access process if support needs access.
 
 ## Information to provide
 
-A request with complete information shortens handling time.
+Include the following information in the ticket.
 
 | Information | What to include |
 |---|---|
 | Contact person | Full name, organization, email or phone number |
-| Environment | Dev, test, staging, or production; cluster and namespace |
+| Environment | Deployment name, cluster, namespace, and enabled modules |
 | Time | When it started, how often, and the most recent occurrence |
 | Impact | The services, datasets, pipelines, or user groups affected |
 | Symptoms | Error messages, job IDs, pipeline or dbt run IDs |
 | Already tried | The actions taken and their results |
 | Version | Image tag or digest, see [Components and versions](components-and-versions.md) |
-| Evidence | Logs, screenshots, with secrets and sensitive data masked |
+| Evidence | Diagnostics bundle, logs, screenshots, with secrets and sensitive data masked |
 
-For slow or failing queries, the job ID and profile in [Job history](../query/jobs.md) are the most useful information. You should also self-check first with [Troubleshooting](../operate/troubleshooting.md).
+For slow or failed queries, attach the job ID and profile. See [Job history](../query/jobs.md) and [Troubleshooting](../operate/troubleshooting.md).
+
+Run the following command from the installer directory. Replace `my-deployment` with your deployment name. For the default environment, run the script without setting `HANAS_DEPLOYMENT`.
+
+```bash
+HANAS_DEPLOYMENT=my-deployment tools/collect-diagnostics.sh
+```
+
+The script creates a `.tar.gz` archive with tool versions, node status, release information, and data from the collected namespaces. Open `SUMMARY.md` in the archive to find workloads that are not ready, failed Jobs, and warning events.
+
+:::caution Current limitation
+
+The script redacts the secret values and patterns it recognizes. Review `SUMMARY.md`, logs, and diagnostic files before sharing. Remove identifiers, internal URLs, and any remaining sensitive values.
+
+:::
 
 ## Severity levels
 
 | Level | Criteria | Example |
 |---|---|---|
-| Level 1, critical | The production system is completely down or a large part is down; wide impact or a security incident. | The platform cannot be accessed; suspected data leak. |
-| Level 2, high | A production function is failing with a limited workaround. | A main pipeline fails repeatedly; queries cannot serve a large user group. |
-| Level 3, normal | Partial degradation that does not block critical business operations. | One dataset runs slowly; one connector fails but can be backfilled. |
+| Level 1, critical | The production system is completely down or a large part is down. wide impact or a security incident. | Loss of platform access or a suspected data leak. |
+| Level 2, high | A production function is failing with a limited workaround. | A main pipeline fails repeatedly. queries cannot serve a large user group. |
+| Level 3, normal | Partial degradation that does not block critical business operations. | One dataset runs slowly. one connector fails but can be backfilled. |
 | Level 4, request | Questions, configuration requests, or non-urgent changes. | Asking for guidance, suggesting optimizations. |
 
-Target times for each level follow the service contract. Security incidents are reported immediately to the management contact, and containment starts without waiting for complete logs.
+The contract defines target times by severity. Report security incidents to the management contact immediately.
 
 ## Request handling process
 
@@ -70,15 +84,15 @@ flowchart TD
 ```
 
 1. The support side checks that the information is complete, identifies the service and severity, and acknowledges the ticket.
-2. Initial analysis: service status, recent alerts, recent changes, and the scope of impact.
+2. Check service status, alerts, recent changes, and the scope of impact.
 3. Escalate when a specialist is needed, the issue recurs, data loss or a security breach is suspected, or an infrastructure change is required.
 4. Every production change has a change record, a rollback plan, an approver, and a post-change verification step.
 5. A temporary measure (workaround) must state the risk, the time limit for its use, and the action for the root fix.
-6. Before closing, the handler records the cause, the scope of impact, the duration of the disruption, and recommendations for prevention. You confirm the result before the ticket is closed.
+6. Record the cause, impact, disruption time, and preventive actions. Confirm the result before closing the ticket.
 
 ## Maintenance process
 
-Proactive maintenance keeps the platform available, secure, and recoverable. Each maintenance session has a change record, an executor, an approver, and verification evidence.
+Record the change, operator, approver, and verification results for each maintenance session.
 
 | Reference cycle | Main content |
 |---|---|
@@ -88,16 +102,22 @@ Proactive maintenance keeps the platform available, secure, and recoverable. Eac
 | Quarterly | Scoped recovery drill, capacity and RBAC review. |
 | On request | Optimization, version upgrades, source expansion, alert handling. |
 
-This cycle is a reference only. The official frequency is adjusted according to the service contract, the data growth rate, and your organization's operations calendar.
+Adjust the reference schedule for the contract, data growth, and operations calendar.
 
-The steps of a maintenance session:
+:::note Requirements
 
-1. Plan: scope, risks, execution window, success criteria.
-2. Prepare: check the backup and restore point, access permissions, the current configuration, and the rollback plan.
+When the installer deploys PostgreSQL for dbt runner, a CronJob creates a nightly dump on a separate PVC by default. See [Backup and recovery](../operate/backup-recovery.md) for checking the dump and keeping a copy outside the cluster.
+
+:::
+
+### Maintenance steps
+
+1. Define the scope, risks, maintenance window, and success criteria.
+2. Check the backup, restore point, access, configuration, and rollback plan.
 3. Notify stakeholders of the schedule and the scope of impact.
-4. Execute according to a checklist, recording timestamps and results; do not record secret values.
-5. Verify: service status, sign-in, sample queries, schedule runs, and permissions; see [Health checks and monitoring](../operate/health-checks.md).
-6. Close: update the change record, the report, and any outstanding items.
+4. Follow the checklist and record timestamps and results. Keep secret values in the approved store.
+5. Verify service status, sign-in, queries, schedules, and permissions. See [Health checks and monitoring](../operate/health-checks.md).
+6. Update the change record, report, and remaining tasks.
 
 :::caution Current limitations
 
@@ -107,10 +127,10 @@ Do not delete production objects, snapshots, or tables without a backup, approva
 
 ## Patching and version update process
 
-A version update or patch is done by changing the images in the installation bundle and then applying them with helmfile.
+When patching or upgrading an image, record the deployment name and the intended tag or digest. Use helmfile to inspect and apply the approved configuration.
 
 1. Read the change notes and, if any, warnings about migrations or new environment variables from the development team.
-2. Back up datastores, PVCs, object storage, and the related encryption keys; see [Backup and recovery](../operate/backup-recovery.md).
+2. Back up datastores, PVCs, object storage, and related encryption keys. See [Backup and recovery](../operate/backup-recovery.md).
 3. Test in a separate environment with representative data, checking the sign-in, query, and schedule run flows.
 4. Update the image tag or digest, review `helmfile diff`, and have the responsible person approve it.
 5. Apply during the maintenance window, monitoring migrations and release status.
@@ -120,7 +140,7 @@ Some versions have one-way migrations, so rolling back an image may need to be c
 
 ## Maintenance report
 
-A periodic report should include: a summary of the period and scope, key indicators (run success rate, capacity, query latency, backup results), findings and risks, actions taken, recommendations with priority, and confirmation from representatives of both parties. Store the report in the ticket system or an approved document repository, not as a single copy on a personal computer.
+Record the reporting period, scope, operating metrics, backup results, incidents, and prioritized actions. Store the report and both parties’ confirmation in the ticket system or an approved repository.
 
 ## Next
 

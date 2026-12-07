@@ -11,29 +11,30 @@ Hanas Data Platform cần hạ tầng Kubernetes, storage bền vững và đư�
 
 | Hạng mục | Yêu cầu |
 |---|---|
-| Kubernetes | Từ 1.30 khi dùng Kapas trong bộ cài hiện tại; admission policies của Compute cũng cần API tương ứng. |
-| Helm và Helmfile | README công bố Helm từ 3.14, Helmfile từ 1.0; bộ cài ghi nhận kiểm với Helmfile 1.8.2. |
+| Kubernetes | Kapas và admission policy của Compute yêu cầu Kubernetes 1.30 trở lên. |
+| Helm và Helmfile | Helm từ 3.14, Helmfile từ 1.0; bộ cài ghi nhận kiểm với Helmfile 1.8.2. |
 | Công cụ | `kubectl`, kubeconfig, `curl`; Python 3 và PyYAML để chạy smoke test. |
-| Diff | Helm phải có plugin hỗ trợ lệnh diff dùng bởi Helmfile. |
+| Diff | Plugin helm-diff cho `helmfile apply`; máy không có plugin dùng `helmfile sync`. |
 | Storage | StorageClass cấp PVC động; cấu hình mẫu sử dụng Longhorn. |
-| Gateway | APISIX hoạt động, phân giải được Service DNS và truy cập được các upstream. |
-| DNS và TLS | Tên miền ứng dụng truy cập được từ browser và các pod cần gọi public issuer. |
+| Gateway | APISIX hoạt động, phân giải được Service DNS và nhận IP pod ở Admin API; hoặc dùng release `expose`. |
+| DNS và TLS | Tên miền ứng dụng truy cập được từ trình duyệt và từ trong pod cần gọi issuer public. |
 | Image | Node pull được image đã ghim, có credential registry nếu môi trường yêu cầu. |
 | Quyền triển khai | Tạo namespace, release, PVC, Job và RBAC; Compute còn cần quyền đối với tài nguyên cấp cluster. |
+| Registry nội bộ | Chỉ khi cài offline: một registry mà node kéo được, cùng `crane` cho máy đẩy image. |
 
 Bộ cài không tự triển khai Longhorn hoặc APISIX. Bạn cần kiểm tra kiến trúc CPU của image trước khi chọn node; không mặc định image hỗ trợ mọi kiến trúc.
 
 ## Tài nguyên trong cấu hình mẫu
 
-Bảng dưới kết hợp chart defaults với values của bộ cài, cho một instance mỗi hàng trừ khi có ghi chú. CPU được tính theo core hoặc millicore; RAM và PVC sử dụng đơn vị Kubernetes.
+Bảng dưới kết hợp chart defaults với values của bộ cài, cho một instance mỗi hàng trừ khi có ghi chú. CPU tính theo core hoặc millicore; RAM và PVC dùng đơn vị Kubernetes.
 
 Dấu `—` trong cột CPU limit nghĩa bộ cài không khai báo limit CPU tường minh. LimitRange hoặc ResourceQuota của cluster vẫn có thể bổ sung giới hạn thực tế.
 
 | Thành phần | CPU request / limit | RAM request / limit | PVC logic |
 |---|---|---|---|
-| Query engine master coordinator | `1 / 3` | `3Gi / 6Gi` | `8Gi` |
-| Query engine coordinator | `1 / 3` | `3Gi / 6Gi` | `8Gi` |
-| Query engine executor mặc định | `1 / 3` | `3Gi / 6Gi` | `8Gi` |
+| Federated Query master coordinator | `1 / 3` | `3Gi / 6Gi` | `8Gi` |
+| Federated Query coordinator | `1 / 3` | `3Gi / 6Gi` | `8Gi` |
+| Federated Query executor mặc định | `1 / 3` | `3Gi / 6Gi` | `8Gi` |
 | ZooKeeper | `250m / 1` | `512Mi / 768Mi` | `4Gi` |
 | Keycloak | `100m / —` | `512Mi / 1Gi` | Không |
 | PostgreSQL Keycloak | `50m / —` | `256Mi / 512Mi` | `4Gi` |
@@ -52,12 +53,13 @@ Dấu `—` trong cột CPU limit nghĩa bộ cài không khai báo limit CPU t�
 | Kapas web | `500m / 2` | `1Gi / 4Gi` | Data `4Gi`, secrets `1Gi`, backups `4Gi` |
 | PostgreSQL Kapas | `250m / 1` | `512Mi / 2Gi` | `4Gi` |
 | Redis Kapas | `100m / 500m` | `128Mi / 512Mi` | `2Gi` |
-| dbt runner | `250m / 2` | `1Gi / 2Gi` | Storage `4Gi`, workspace `4Gi` |
+| dbt runner | `250m / 2` | `1Gi / 2Gi` | Storage `4Gi`, workspace `4Gi`, backup `4Gi` |
+| Container Compute | `100m / 1` | `768Mi / 2Gi` | Dùng chung PVC của dbt runner |
 | PostgreSQL dbt | `100m / —` | `256Mi / 512Mi` | `2Gi` |
 | Redis dbt | `50m / —` | `64Mi / 256Mi` | `2Gi` |
 | Mỗi Job seed, bootstrap hoặc cấp PAT | `50m / —` | `64Mi / 256Mi` | Không |
 
-Các role query engine dùng preset chart với request `1 CPU/3072Mi`, limit `3 CPU/6144Mi`. Preset còn đặt ephemeral-storage request `50Mi`, limit `2Gi`; không được bỏ qua dung lượng tạm khi tính tài nguyên node.
+Các role Federated Query dùng preset `xlarge` của chart với request `1 CPU/3072Mi`, limit `3 CPU/6144Mi`. Preset còn đặt ephemeral-storage request `50Mi`, limit `2Gi`; không được bỏ qua dung lượng tạm khi tính tài nguyên node.
 
 Ontology migration Job không khai báo requests và limits tường minh trong template. InitContainer và Job khác có thể tạo nhu cầu tài nguyên ngoài các container thường trực ở bảng trên.
 
@@ -65,7 +67,7 @@ Ontology migration Job không khai báo requests và limits tường minh trong 
 
 :::note Điều kiện
 
-Các hàng sau chỉ phát sinh khi bật feature tương ứng. Spark driver và executor được tạo theo run, nên không có một sizing cố định cho mọi tác vụ Compute.
+Các hàng sau chỉ phát sinh khi bật mô-đun hoặc feature tương ứng. Spark driver và executor được tạo theo run, nên không có một sizing cố định cho mọi tác vụ Compute.
 
 :::
 
@@ -74,18 +76,25 @@ Các hàng sau chỉ phát sinh khi bật feature tương ứng. Spark driver v�
 | Hanas Catalog API | `100m / —` | `256Mi / 1Gi` | Không PVC riêng |
 | Hanas Catalog runner | `250m / —` | `512Mi / 4Gi` | `emptyDir` tối đa `10Gi` |
 | PostgreSQL Hanas Catalog | `100m / —` | `256Mi / 1Gi` | PVC `4Gi` |
-| Ingestion API và worker | `500m / —` | `2Gi / 8Gi` | PVC `20Gi`, vùng dumps tạm `4Gi` |
+| Ingestion service | `500m / —` | `2Gi / 8Gi` | PVC `20Gi`, vùng dumps tạm `4Gi` |
 | PostgreSQL Ingestion | `100m / —` | `256Mi / 1Gi` | PVC `4Gi` |
+| Iceberg catalog API | `100m / —` | `512Mi / 1Gi` | Không PVC riêng |
+| PostgreSQL Iceberg catalog | `50m / —` | `128Mi / 512Mi` | PVC `2Gi` |
+| Giao diện quản trị Iceberg catalog | `10m / —` | `32Mi / 128Mi` | Không |
 | Spark Operator controller | `100m / 1` | `512Mi / 1Gi` | Không PVC riêng |
 | Spark driver và executor | Theo run | Theo run | Theo cấu hình run |
 
 Compute khởi tạo quota requests `16 CPU`, `64Gi RAM`, tối đa `40` pod. LimitRange đặt trần mỗi container `4 CPU/18Gi`, defaultRequest `100m/256Mi`; quota không đồng nghĩa tài nguyên đã được dự trữ.
 
+Khi nâng release, chart đọc lại spec của ResourceQuota và LimitRange đã tồn tại. Để đổi hạn mức, dùng **Settings** > **System** > **Compute** hoặc cập nhật hai tài nguyên trong namespace Compute.
+
 ## Cách dùng số liệu để sizing
 
-Tổng số học container thường trực đang bật xấp xỉ `7 CPU`, `18.25Gi RAM requests` và `77Gi PVC logic`. Tổng này chưa tính Kubernetes, CNI, APISIX, Longhorn, Jobs, image layers, rollout và dự phòng lỗi.
+Cộng request theo số replica thực tế của từng release đã chọn. Tính thêm tài nguyên đỉnh của Job, init container, rollout, workload Spark và thành phần hạ tầng của cụm.
 
 Mỗi pod vẫn cần một node đủ tài nguyên khả dụng để đáp ứng request riêng. Dung lượng PVC logic cũng khác dung lượng vật lý khi storage có replication hoặc snapshot.
+
+Chạy `kubectl describe nodes` để so request đã cấp với capacity thực tế trước khi apply. Cụm chật CPU làm pod mới ở trạng thái `Pending` và Helm hết timeout, dù cấu hình đúng.
 
 :::caution Giới hạn hiện tại
 
@@ -99,14 +108,23 @@ Bảng sau là khuyến nghị lập kế hoạch, cần điều chỉnh bằng 
 
 | Quy mô sử dụng | Khuyến nghị |
 |---|---|
-| Kiểm tra chức năng | Bắt đầu từ values mẫu, chừa tài nguyên cho Jobs và chạy tuần tự các ca nghiệm thu. |
+| Kiểm tra chức năng | Bắt đầu từ values mẫu, chừa tài nguyên cho Job và chạy tuần tự các ca nghiệm thu. |
 | Nhóm sử dụng chung | Đo truy vấn, dbt concurrency và tăng trưởng metadata; điều chỉnh requests, limits và PVC theo từng thành phần. |
 | Nhiều workload đồng thời | Lập ngân sách riêng cho query executor, Ingestion và Spark; kiểm tra queue, quota và ảnh hưởng lên datastore. |
 | Môi trường cần phục hồi dịch vụ | Thiết kế storage, topology, backup ngoài cluster và diễn tập restore theo mục tiêu đã thống nhất. |
 
-MinIO mẫu chỉ có `10Gi` và chạy standalone. Khi sử dụng dữ liệu thực, tính thêm thời gian lưu trữ, tăng trưởng object, dữ liệu tạm và chính sách backup.
+MinIO mẫu chỉ có `10Gi` và chạy standalone. Khi dùng dữ liệu thực, tính thêm thời gian lưu trữ, tăng trưởng object, dữ liệu tạm và chính sách backup.
 
-Kapas và dbt đang sử dụng PVC RWO; tăng replica cần đánh giá shared state và cách truy cập volume. Với PostgreSQL ngoài cluster, xác nhận extension, quyền migration, TLS và khả năng khôi phục trước khi chuyển đổi.
+Kapas và dbt đang dùng PVC RWO; tăng replica cần đánh giá shared state và cách truy cập volume. Với PostgreSQL ngoài cluster, xác nhận extension, quyền migration, TLS và khả năng khôi phục trước khi chuyển đổi.
+
+## Giới hạn theo phiên bản Kubernetes
+
+| Thành phần | Yêu cầu | Hệ quả khi thiếu |
+|---|---|---|
+| Kapas | Kubernetes 1.30 trở lên | Metadata chart khai báo giới hạn phiên bản. |
+| Compute với admission policy | Kubernetes 1.30 trở lên | Chart yêu cầu API ValidatingAdmissionPolicy. Xem cấu hình `compute.admissionPolicies`. |
+| Spark Operator | CRD `sparkapplications.sparkoperator.k8s.io` | Compute không tạo được run. |
+| Giao diện quản trị Iceberg catalog | Image giao diện và truy cập SSO | Cấu hình khi bật giao diện cùng dịch vụ catalog. |
 
 ## Tiếp theo
 

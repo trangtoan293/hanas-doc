@@ -60,6 +60,8 @@ Một khách hàng có nhiều tài khoản là ví dụ quan hệ một–nhi�
 
 Khai báo cardinality không tự sửa các khóa trùng hoặc dữ liệu sai ở nguồn. Bạn cần kiểm tra join thực tế để tránh nhân bản record và làm lệch kết quả tổng hợp.
 
+Ở chế độ **All links** của sơ đồ record, mỗi link type có thể kiểm soát việc hiển thị và chiều duyệt.
+
 ## Interface
 
 **Interface** mô tả một tập shared properties mà nhiều object type cùng implement. Ứng dụng có thể đọc các thuộc tính chung qua một truy vấn xuyên các loại đó.
@@ -74,9 +76,11 @@ Truy vấn interface hiện là danh sách có giới hạn, dùng flat filters 
 
 ## Metric và action
 
-**Metric** là định nghĩa chỉ số có tên, mô tả, đơn vị và cấu hình thực thi. Một metric có thể dùng aggregate đơn giản, tỷ số hoặc biểu thức dẫn xuất từ các thành phần khác.
+**Metric** là định nghĩa chỉ số có tên, mô tả, đơn vị và cấu hình thực thi. Trong manifest, metric có hai loại: `simple` cho một phép tổng hợp trên cột nguồn, và `advanced` cho biểu thức SQL hoặc dạng so sánh theo kỳ. Các loại cũ `ratio` và `derived` được đọc thành `advanced`; biểu thức là nguồn sự thật duy nhất.
 
-Metric trong catalog có thể mang trạng thái `catalog_only`. Chỉ trạng thái `executable` cùng cấu hình phù hợp mới cho phép runtime tính giá trị; vị trí hiển thị được quản lý riêng bằng placement.
+Hệ thống suy ra additivity từ kế hoạch thực thi và time policy. Xem các giá trị và cách diễn giải tại [Metric](metrics.md).
+
+Metric trong catalog có thể mang trạng thái `catalog_only`. Chỉ metric `executable` cùng cấu hình phù hợp mới cho phép runtime tính giá trị; vị trí hiển thị được quản lý riêng bằng placement.
 
 **Action** mô tả một thao tác đề xuất trên đối tượng, gồm parameters, thay đổi dự kiến và chính sách xét duyệt. Luồng request phân biệt người gửi, người duyệt và bộ xử lý bên ngoài.
 
@@ -88,7 +92,11 @@ Action không cung cấp writeback trực tiếp đang hoạt động. Endpoint 
 
 ## Business group và workspace
 
-**Business group** tổ chức concept theo miền nghiệp vụ để thuận tiện duyệt và thiết kế. Group có tên hiển thị, thứ tự và được version cùng revision.
+**Business group** tổ chức concept theo miền nghiệp vụ để thuận tiện duyệt và thiết kế. Mỗi group thuộc một workspace, có tên hiển thị, danh sách thành viên và version riêng.
+
+Trong Project IDE, sơ đồ concept có nút chuyển cách xếp: theo loại bảng hoặc theo business group. Một concept nằm trong nhiều group sẽ đứng ở group đầu tiên và ghi số group còn lại; concept chưa thuộc group nào gom vào mục **Other**.
+
+Trên sơ đồ record, panel **360 Relationships** liệt kê các business group chứa object type đang xem. Chọn một group để thay các cổng quan hệ bằng thành viên của group và mở rộng chúng quanh record tâm.
 
 Business group không phải nhóm phân quyền. Nó cũng không tự tạo dataset binding, link hoặc metric cho các concept được xếp chung.
 

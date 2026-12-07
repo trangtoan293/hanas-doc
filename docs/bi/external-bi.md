@@ -2,10 +2,10 @@
 title: Kết nối công cụ BI bên ngoài
 sidebar_label: BI bên ngoài
 sidebar_position: 2
-description: Kết nối Power BI, Tableau và Excel tới query engine qua JDBC, ODBC hoặc Arrow Flight bằng token truy cập cá nhân.
+description: Kết nối Power BI, Tableau và Excel tới Federated Query qua JDBC, ODBC hoặc Arrow Flight bằng token truy cập cá nhân.
 ---
 
-Bạn có thể dùng công cụ BI sẵn có để đọc dữ liệu từ query engine của Hanas Data Platform. Trang này hướng dẫn nguyên tắc chung; chi tiết driver và chuỗi kết nối nằm ở [JDBC, ODBC và Arrow Flight](../develop/sql-clients.md).
+Bạn có thể dùng công cụ BI sẵn có để đọc dữ liệu từ Federated Query của Hanas Data Platform. Trang này hướng dẫn nguyên tắc chung; chi tiết driver và chuỗi kết nối nằm ở [JDBC, ODBC và Arrow Flight](../develop/sql-clients.md).
 
 ## Giao thức
 
@@ -25,7 +25,7 @@ Trong Hanas Console, **Settings** → **Integrations** → **BI Applications** c
 
 :::note Điều kiện
 
-Máy khách truy cập được địa chỉ query engine (thường qua gateway hoặc cổng client mở cho mạng của bạn). Bạn cần một token truy cập cá nhân (PAT) và quyền đọc trên dữ liệu cần dùng.
+Máy khách truy cập được địa chỉ Federated Query (thường qua gateway hoặc cổng client mở cho mạng của bạn). Bạn cần một token truy cập cá nhân (PAT) và quyền đọc trên dữ liệu cần dùng.
 
 :::
 
@@ -39,7 +39,7 @@ Máy khách truy cập được địa chỉ query engine (thường qua gateway
 
 Chuỗi kết nối và thuộc tính xác thực chính xác có trong [JDBC, ODBC và Arrow Flight](../develop/sql-clients.md).
 
-PAT của query engine và token JWT từ Keycloak là hai loại credential khác nhau; hãy dùng PAT cho công cụ BI.
+PAT của Federated Query và token JWT từ Keycloak là hai loại credential khác nhau; hãy dùng PAT cho công cụ BI.
 
 ## Khuyến nghị
 
@@ -52,7 +52,7 @@ PAT của query engine và token JWT từ Keycloak là hai loại credential kh�
 
 :::caution Giới hạn hiện tại
 
-Quyền dữ liệu áp dụng theo danh tính của token. Row access và masking của query engine có hiệu lực với truy vấn qua các giao thức này; tuy nhiên công cụ BI có thể lưu đệm dữ liệu cục bộ (chế độ import), nên cần quản lý quyền trên tệp báo cáo được xuất bản.
+Quyền dữ liệu áp dụng theo danh tính của token. Row access và masking của Federated Query có hiệu lực với truy vấn qua các giao thức này; tuy nhiên công cụ BI có thể lưu đệm dữ liệu cục bộ (chế độ import), nên cần quản lý quyền trên tệp báo cáo được xuất bản.
 
 :::
 

@@ -2,131 +2,95 @@
 title: 'Ontology Workspace: thiết kế và publish'
 sidebar_label: Ontology Workspace
 sidebar_position: 2
-description: Hướng dẫn soạn concept, kiểm tra mapping, xem tác động và phát hành ontology trong workspace.
+description: Soạn concept, kiểm tra mapping và phát hành ontology bằng Workbench hoặc Project IDE.
 ---
 
-Ontology Workspace trong Hanas Data Platform là nơi bạn thiết kế và phát hành mô hình nghiệp vụ. Trang này dành cho tác giả ontology và admin chịu trách nhiệm đưa định nghĩa vào runtime.
-
-Một workspace giữ tài liệu canonical, platform manifest và lịch sử revision của dự án. Bản đã lưu, revision đã phê duyệt và deployment đang phục vụ là những trạng thái khác nhau.
-
-## Điều kiện cần
-
-| Công việc | Quyền hoặc thành phần cần có |
-|---|---|
-| Đọc catalog và record | `ontology-viewer` và quyền dữ liệu tại query engine. |
-| Soạn concept, mapping và metric | `ontology-editor` hoặc `ontology-admin`. |
-| Tạo và quản lý workspace | `ontology-admin`. |
-| Publish, rollback và activation | `ontology-admin`. |
-| Xem trước dữ liệu | Dataset có thể truy cập bằng danh tính người thực hiện. |
+Ontology Workspace trong Hanas Data Platform là nơi tác giả thiết kế mô hình nghiệp vụ và admin phát hành mô hình vào runtime. **Workbench** cung cấp biểu mẫu, còn **Project IDE** cung cấp cây file YAML và trình soạn thảo cho cùng một workspace.
 
 :::note Điều kiện
 
-Các công cụ Copilot cần dịch vụ AI và cấu hình tích hợp tương ứng. Bạn có thể soạn mô hình và mapping thủ công mà không dùng đề xuất AI.
+Bản triển khai cần bật mô-đun Ontology. Role `ontology-editor` hoặc `ontology-admin` cho phép soạn draft và mở IDE. Tạo project, publish, rollback và kích hoạt deployment cần `ontology-admin`. Để xem trước record, bạn cần quyền đọc dataset tại Federated Query.
 
 :::
 
-## Các giai đoạn authoring
+## Soạn draft trong Workbench
 
-Luồng Workbench gồm **Concepts**, **Mapping**, **Metrics** và **Release**. Metric là bước tùy chọn; một object type có thể được phát hành khi không khai báo metric.
+1. Mở **Ontology** > **Explore** trong Hanas Console.
+2. Tìm project trong **Explore projects**. Nếu Console mở thẳng một project đã phát hành, chọn **All projects**.
+3. Chọn **Open Build** trên thẻ project. Admin có thể chọn **Create project** để bắt đầu project mới.
+4. Khởi tạo draft trống, dùng template ngành, import tài liệu YAML hoặc JSON, hoặc xem đề xuất của trợ lý nếu đã cấu hình AI.
+5. Trong **Objects & business relationships**, khai báo concept, identity và relationship. Đánh dấu concept cần cung cấp record.
+6. Trong **Connect data**, chọn dataset, ánh xạ cột, đặt primary key và cấu hình join. Xem thêm [Ánh xạ dữ liệu](mapping.md).
+7. Trong **Metrics**, khai báo chỉ số nếu mô hình cần số liệu tổng hợp.
 
-```mermaid
-flowchart LR
-  C["Concepts: mô hình nghiệp vụ"] --> M["Mapping: nguồn, khóa, thuộc tính, quan hệ"]
-  M --> V["Preview và validation"]
-  M --> T["Metrics: tùy chọn"]
-  T --> V
-  V --> R["Release: tác động và phê duyệt"]
-  R --> P["Publish và kích hoạt deployment"]
-  P --> E["Explore và API"]
-```
+Metadata dùng để trợ lý đề xuất concept chưa trở thành dataset binding. Hãy kiểm tra property, khóa và quan hệ trước khi đưa đề xuất vào draft. Dùng preview record để kiểm tra grain, join và ngày snapshot qua danh tính của bạn.
 
-### 1. Chọn project
+## Làm việc trong Project IDE
 
-Công việc ontology được tổ chức theo **project**. Menu **Ontology** có các mục **Explore**, **My requests**, **Workbench**, **Governance** và **Settings**.
+Chọn **Open IDE** trên thẻ project. Trong Workbench, nút **Open IDE** cũng xuất hiện ở trang tổng quan workspace khi bạn có quyền sửa và draft chưa chờ phê duyệt.
 
-1. Mở **Ontology** > **Explore** trong Hanas Console. Trang hiển thị **Explore projects**.
-2. Để tạo project mới, chọn **Create project**. Để làm việc với project có sẵn, tìm thẻ của project; thẻ cho biết trạng thái **PUBLISHED** (kèm số phiên bản, ví dụ vN) hoặc **NOT PUBLISHED**.
-3. Trên thẻ project, chọn **Open Build** để vào môi trường authoring (Workbench) của project đó. Chọn **Explore** để duyệt dữ liệu đã phát hành.
-
-Kiểm tra tên project trước khi sửa hoặc import tài liệu. Project xác định phạm vi nội dung, còn quyền truy cập vẫn được kiểm tra theo tenant và role.
-
-### 2. Khởi tạo draft
-
-Bạn có thể tạo draft từ template, import tài liệu YAML/JSON hoặc tạo draft thay đổi từ revision trước. Workspace chưa có nội dung có thể bắt đầu bằng draft rỗng.
-
-Chọn cách khởi tạo phù hợp với tài liệu hiện có, sau đó kiểm tra namespace và mô tả. Import chỉ tạo nội dung để author; nó chưa phát hành record cho người dùng.
-
-### 3. Thiết kế concept
-
-Trong **Concepts**, khai báo ý nghĩa nghiệp vụ, identity và relationships của các concept cần sử dụng. Phân biệt concept cần runtime với vocabulary chưa cần nối dữ liệu.
-
-Bạn có thể tổ chức concept theo business group để dễ duyệt mô hình. Với subtype, kiểm tra điều kiện phân loại và quan hệ tới concept gốc trước khi cấu hình runtime.
-
-Nếu dùng Copilot, chọn metadata datasets làm căn cứ rồi kiểm tra từng đề xuất. Nguồn được chọn cho agent tham khảo chưa trở thành dataset binding của object type.
-
-### 4. Ánh xạ dữ liệu
-
-Trong **Mapping**, hoàn thành lần lượt nguồn dữ liệu, property, khóa, relationship và trải nghiệm record. Chỉ bật capability mà dữ liệu và nhu cầu sử dụng thực sự đáp ứng.
-
-Một entity bắt buộc có runtime nhưng thiếu dataset hoặc primary key sẽ chặn phát hành. Xem [Ánh xạ ontology vào dữ liệu](mapping.md) để xử lý grain, composite key và chính sách ngày.
-
-### 5. Xem trước draft
-
-Dùng preview record để kiểm tra danh sách và một số record cụ thể theo mapping đang soạn. Kiểm tra thêm quan hệ và ngữ cảnh ngày nếu mô hình sử dụng snapshot.
-
-Preview dùng danh tính người thực hiện để đọc dữ liệu. Việc thấy record trong preview không chứng minh mọi người dùng sẽ có cùng quyền hoặc cùng kết quả.
-
-### 6. Kiểm tra release
-
-1. Mở **Release** của draft.
-2. Chạy validation để lấy danh sách issue.
-3. Xử lý các lỗi chặn theo mã và vị trí được báo.
-4. Xem tác động thay đổi so với bản đang phục vụ.
-5. Kiểm tra các tài nguyên phụ thuộc trước thay đổi có tính phá vỡ.
-
-Validation kiểm tra mô hình, mapping, schema nguồn và các điều kiện phát hành. Nếu agent vẫn đang chạy, bạn cần kết thúc run trước khi phát hành draft.
-
-### 7. Gửi phê duyệt hoặc publish
-
-Editor gửi draft sang trạng thái chờ phê duyệt. Khi đó draft chuyển sang chỉ đọc; người gửi có thể rút lại để sửa nếu cần.
-
-Admin kiểm tra preview và checksum hiện tại trước khi publish. Luồng publish chuẩn phê duyệt revision, chuẩn bị deployment và kích hoạt bản runtime mới.
-
-Nếu nội dung đã đổi sau preview, bạn cần tải lại và xem tác động mới. Không dùng checksum cũ để tiếp tục phát hành một bản đã bị người khác sửa.
-
-## Project IDE trong Console (Preview)
-
-Project IDE đã có giao diện trong Console, nhưng nhóm API của IDE vẫn ở mức thử nghiệm. Các mô tả dưới đây giúp nhận biết giao diện, không bảo đảm toàn bộ thao tác chạy được trong mọi triển khai.
-
-| Khu vực | Nội dung hiển thị |
+| Khu vực | Thao tác |
 |---|---|
-| Explorer | Cây file của dự án và thao tác file. |
-| Tab **Concept** | Góc nhìn cấu trúc concept và tiến trình liên quan. |
-| Tab **Mapping** | Góc nhìn ánh xạ từ concept sang dữ liệu. |
-| Editor | Góc nhìn trực quan hoặc YAML cho nội dung được hỗ trợ. |
-| **Problems** và **Thay đổi** | Diagnostics và phần thay đổi của nội dung. |
-| Agent pane | Điều khiển và theo dõi các tác vụ AI. |
+| Explorer | Mở `init.yaml` và các file trong `concepts/`, `relationships/`, `mappings/`, `metrics/`, `value_types/` hoặc `.agent/`. |
+| **Concept** | Theo dõi thanh bước và kiểm tra sơ đồ concept. |
+| **Mapping** | Chọn concept cần ánh xạ, rồi cấu hình bảng, cột và khóa. |
+| Editor | Sửa YAML hoặc dùng giao diện biểu mẫu nếu file hỗ trợ. |
+| **Problems** | Mở issue có vị trí trong file, rồi xem lỗi hoặc cảnh báo tại dòng tương ứng. |
 
-Thanh công cụ có **Lưu**, **Validate**, **Biên dịch**, **Xuất bản**, **Tải zip** và **Import**. Nút **Lưu** chỉ lưu nội dung; trạng thái phục vụ phải được xác nhận qua luồng release.
+Menu **Actions** có **Validate**, **Compile**, **Graph**, **Download zip**, **Import** và **Publish**. Nút lưu trên header lưu các file đã sửa. Dùng `Ctrl/Cmd+S` để lưu tab đang mở.
 
 :::caution Giới hạn hiện tại
 
-Import ZIP của Project IDE có giao diện xác nhận ghi đè toàn bộ file bản nháp và cấu hình khởi tạo. Không coi thao tác này tương đương staged import có reconciliation của Ontology Workspace.
+**Import** trong IDE thay toàn bộ file của draft và `init.yaml` bằng nội dung ZIP sau khi bạn xác nhận. Dùng luồng import theo giai đoạn trong Workbench nếu cần đối chiếu từng tài nguyên.
 
 :::
 
-## Xử lý sự cố
+### Theo dõi pipeline dựng concept
 
-| Hiện tượng | Cách xử lý |
-|---|---|
-| Draft không sửa được | Kiểm tra role và trạng thái chờ phê duyệt; rút submission nếu bạn có quyền. |
-| Lưu bị xung đột | Giữ nội dung đang soạn, tải revision mới rồi đối chiếu thay đổi. |
-| Preview không có record | Kiểm tra dataset, khóa, bộ lọc ngày và quyền của người gọi. |
-| Publish bị chặn | Đọc issue trong release preview; xử lý blocker và agent run còn hoạt động. |
-| Đã lưu nhưng Explore chưa đổi | Kiểm tra publish và deployment đang phục vụ của đúng workspace. |
+1. Chọn bảng trong `init.yaml`, rồi lưu file.
+2. Mở **Concept** và chọn **Ask the agent to help**.
+3. Theo dõi **Read tables**, rồi dùng **Review profile** để mở `.agent/profile.yaml` và xác nhận cấu trúc.
+4. Khi thanh bước hiển thị **Start agent**, nhập hướng dẫn dựng concept.
+5. Kiểm tra kết quả ở **Find table relationships**, **Build concepts** và **Mapping**. Chọn checkpoint trong **Build concepts** để xem thay đổi và làm nổi bật concept liên quan.
+
+**Stop now** dừng lượt đang chạy ở mọi pha. **Pause** dừng tại checkpoint trong pha dựng concept. Chọn **Continue** để tiếp tục hoặc **Retry** sau khi một bước thất bại. Nếu danh sách bảng đã đổi, dùng **New run** hoặc lựa chọn chạy lại theo `init.yaml` mới. Lượt mới giữ các concept đã có trong draft.
+
+### Sắp xếp sơ đồ và đọc lỗi
+
+Trong tab **Concept**, dùng **Arrange by** để chuyển giữa **Table kind** và **Business group**. Chế độ nhóm cần ít nhất một business group. Concept thuộc nhiều nhóm xuất hiện ở nhóm đầu tiên theo thứ tự hiển thị, kèm số nhóm còn lại. Concept chưa có nhóm nằm ở **Other**. Chọn concept để xem property và khóa. Khi xóa concept, đọc danh sách tài nguyên liên quan trước khi xác nhận.
+
+**Validate** kiểm tra draft, còn **Compile** đối chiếu với schema nguồn. Issue có vị trí được gạch chân trong editor và đếm theo file ở Explorer. Editor cũng phát hiện lỗi cú pháp YAML khi bạn ngừng gõ. Chọn issue trong **Problems** để đến file và dòng liên quan. Với thay đổi toàn cục như gỡ tài nguyên đang phục vụ, dùng **Version history** để đối chiếu draft với bản đang chạy.
+
+## Phát hành ontology
+
+1. Lưu draft và xử lý lỗi. Trong Workbench, mở **Check & publish**, chọn **Check draft** và xem **Changes on publish**. Trong IDE, chọn **Actions** > **Publish**.
+2. Kiểm tra các thay đổi so với bản đang phục vụ. Trong IDE, nếu lỗi chặn duy nhất là gỡ dataset, field hoặc relationship đang dùng, admin có thể xác nhận danh sách tài nguyên rồi publish.
+3. Nếu bạn là editor, chọn **Submit for approval** trong Workbench hoặc **Send for approval** trong IDE. Draft chờ duyệt ở chế độ chỉ đọc. Người gửi hoặc admin có thể rút yêu cầu.
+4. Nếu bạn là admin, publish draft hợp lệ rồi kiểm tra deployment đã active. Nếu checksum đã đổi, tải lại preview và đọc lại các thay đổi.
+
+## Ontology Assistant và hướng dẫn
+
+:::note Điều kiện
+
+Ontology Assistant cần mô-đun AI Agent, dịch vụ Kapas có model hoạt động và tích hợp với Ontology. Pipeline dựng concept cần cấu hình LLM riêng. Bạn vẫn có thể soạn draft thủ công.
+
+:::
+
+**Ontology Assistant** nằm trong panel AI bên phải IDE. Chat được lưu theo workspace. Bạn có thể yêu cầu agent đọc hoặc sửa file draft, kiểm tra mô hình và chạy SQL chỉ đọc để kiểm tra khóa hoặc join. Kiểm tra các file agent đã sửa trước khi phát hành.
+
+Dán tối đa bốn ảnh vào một tin nhắn. Console thu nhỏ ảnh lớn trước khi gửi. Dừng phản hồi chat không dừng job trên máy chủ. Dùng **Stop now** trên thanh pipeline hoặc **Stop** trong màn dựng metric để dừng job tương ứng.
+
+Nút **?** mở **User guide**. Chọn **Whole tour** hoặc một phần như **Concept**, **Mapping** và **Ontology Assistant**. Tour chỉ chạy khi được mở và dùng các thao tác xem. Mục **File schema** mở tài liệu schema YAML.
+
+## Cấu hình AI
+
+Admin mở **Ontology** > **Settings** > **AI settings**. Trong nhóm LLM của pipeline dựng concept, chọn **DeepSeek** để dùng endpoint của nhà cung cấp hoặc **OpenAI-compatible** để nhập **Base URL**. Nhập **Model** và **API key**, chọn **Save configuration** rồi **Test connection**.
+
+Các thiết lập lưu ở trang này ghi đè giá trị triển khai và được áp dụng qua cơ chế làm mới cấu hình của dịch vụ. Dùng **Restore env** để bỏ ghi đè của trường tương ứng.
 
 ## Tiếp theo
 
-- Hoàn thiện [Mapping dữ liệu](mapping.md) trước khi phát hành.
-- Thêm chỉ số tại [Metric](metrics.md).
-- Áp dụng [Quản trị ontology](governance.md) cho review và rollback.
+- [Ánh xạ dữ liệu](mapping.md) cho dataset, khóa và join.
+- [Metric](metrics.md) cho công thức và vị trí hiển thị.
+- [Dashboard trên dữ liệu ontology](dashboard.md) để dựng trang phân tích trên dữ liệu đã phát hành.
+- [Quản trị ontology](governance.md) cho phê duyệt, deployment và rollback.

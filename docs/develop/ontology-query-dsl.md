@@ -204,7 +204,7 @@ Lỗi trả về giữ `detail` và bổ sung `code`, `message`, `request_id`; h
 | 409 | Xung đột trạng thái. |
 | 422 | DSL sai: property không có capability, toán tử không hợp lệ, cây quá sâu hoặc quá lớn. |
 | 429 | Hết ngân sách request. |
-| 502, 503, 504 | Query engine hoặc dịch vụ lỗi hoặc quá thời gian; thử lại theo `Retry-After` nếu có. |
+| 502, 503, 504 | Federated Query hoặc dịch vụ lỗi hoặc quá thời gian; thử lại theo `Retry-After` nếu có. |
 
 Giá trị `code` và nội dung `message` trong ví dụ chỉ minh họa; dùng mã HTTP để xử lý.
 

@@ -7,13 +7,13 @@ description: A learning path for Hanas Data Platform and your first query from H
 
 Hanas Data Platform supports multiple roles working together on enterprise data. This section helps you understand the platform structure, choose tools, and complete your first workflow.
 
-If you already have an account and a sample data source, you can go straight to the quickstart. If you are preparing to deploy or integrate the platform, read the architecture and concepts first.
+Hanas Console shows work areas based on the installed modules, feature flags, and your access. If you have an account and sample source, start with the quickstart. If you are preparing a deployment or integration, read the architecture and key concepts first.
 
 ## Pages in this section
 
 | Page | Content | Suited for |
 |---|---|---|
-| [What is Hanas Data Platform](introduction.md) | Role, components, and deployment model of the platform | Everyone |
+| [What is Hanas Data Platform](introduction.md) | Role, components, modules, and deployment model of the platform | Everyone |
 | [Platform architecture](architecture.md) | Layers, data flows, and the identity used to run queries | Architects, engineers, administrators |
 | [Key concepts](concepts.md) | Distinguishes common concepts across products | Everyone |
 | [Get to know Hanas Console](console-tour.md) | Menus, work areas, and display conditions | Console users |
@@ -30,11 +30,11 @@ flowchart LR
     D -. "Optional" .-> F["Analytics or Kapas"]
 ```
 
-The quickstart uses sample data prepared by the deployment team and does not require every component to be set up. Perform the Analytics, Kapas, and Reflection steps only when you have the corresponding services and permissions.
+The quickstart uses sample data prepared by the deployment team. Reflections are a Federated Query feature and require the appropriate permissions. Analytics and Kapas also require their respective modules.
 
 ## Before you begin
 
-You need the Hanas Console address, an account, and the data scope you are authorized to use. To add a source or save a view, you also need permissions in the query engine and on the destination location.
+You need the Hanas Console address, an account, and the data scope you are authorized to use. To add a source or save a view, you also need permissions in Federated Query and on the destination location.
 
 :::tip
 

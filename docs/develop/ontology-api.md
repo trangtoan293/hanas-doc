@@ -16,7 +16,7 @@ Mọi request gửi header `Authorization: Bearer <JWT>` với token do Keycloak
 | Token | Header `Authorization: Bearer <JWT>`; token hết hạn trả 401. |
 | Role | `ontology-viewer`, `ontology-editor`, `ontology-admin`; thiếu quyền trả 403. |
 | Workspace | Tham số `?workspace=<slug>` cho endpoint runtime khi có nhiều workspace đã phát hành. |
-| Dữ liệu | Truy vấn chạy dưới danh nghĩa người gọi; row access và masking của query engine vẫn áp dụng. |
+| Dữ liệu | Truy vấn chạy dưới danh nghĩa người gọi; row access và masking của Federated Query vẫn áp dụng. |
 
 Khi có nhiều workspace đã phát hành mà request không chỉ rõ workspace, API có thể từ chối thay vì chọn ngầm.
 

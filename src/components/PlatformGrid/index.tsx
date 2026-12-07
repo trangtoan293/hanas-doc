@@ -15,7 +15,7 @@ interface Capability {
 // Same order as grid.cards in landingCopy.
 const capabilityMedia = [
   {technologies: ['Ontology', 'Kapas', 'Metric'], video: '/video/Enterprise AI Services.mp4', link: '/docs/kapas'},
-  {technologies: ['Query Engine', 'Ingestion', 'Connector'], video: '/video/data-pipeline.mp4', link: '/docs/connect'},
+  {technologies: ['Federated Query', 'Ingestion', 'Connector'], video: '/video/data-pipeline.mp4', link: '/docs/connect'},
   {technologies: ['Apache Iceberg', 'MinIO', 'Iceberg catalog'], video: '/video/data-sample.mp4', link: '/docs/query/iceberg-tables'},
   {technologies: ['dbt Studio', 'Pipeline', 'Spark'], video: '/video/processing-data.mp4', link: '/docs/transform'},
   {technologies: ['Keycloak', 'Hanas Catalog', 'Lineage'], video: '/video/Governance & Security.mp4', link: '/docs/govern'},

@@ -5,7 +5,7 @@ sidebar_position: 2
 description: Tổ chức workspace, space, folder và view thành semantic layer theo bronze, silver, gold, cùng cách phân quyền.
 ---
 
-Query engine tổ chức dữ liệu thành cây đối tượng: source và lakehouse chứa dữ liệu vật lý, còn workspace và space chứa view do bạn định nghĩa. Trang này giúp data engineer và analytics engineer dựng semantic layer rõ ràng và dễ phân quyền.
+Federated Query tổ chức dữ liệu thành cây đối tượng: source và lakehouse chứa dữ liệu vật lý, còn workspace và space chứa view do bạn định nghĩa. Trang này giúp data engineer và analytics engineer dựng semantic layer rõ ràng và dễ phân quyền.
 
 ## Khái niệm
 
@@ -14,7 +14,7 @@ Query engine tổ chức dữ liệu thành cây đối tượng: source và lak
 | Source, lakehouse | Nơi dữ liệu vật lý nằm; bảng Iceberg và dữ liệu từ nguồn kết nối. |
 | Workspace, space | Container logic chứa folder và view. Space thường gắn với một nhóm người dùng hoặc một lĩnh vực. |
 | Folder | Nhóm view bên trong space. |
-| Physical dataset | Dữ liệu đã được query engine nhận diện (bảng, tệp, thư mục đã định dạng). |
+| Physical dataset | Dữ liệu đã được Federated Query nhận diện (bảng, tệp, thư mục đã định dạng). |
 | View (virtual dataset) | Câu SQL đã lưu; không sao chép dữ liệu, mỗi lần truy vấn view chạy lại SQL gốc. |
 
 Physical dataset là dữ liệu có thật, còn view chỉ là định nghĩa. Vì vậy sửa view không làm đổi dữ liệu nguồn, và xóa view không xóa dữ liệu.

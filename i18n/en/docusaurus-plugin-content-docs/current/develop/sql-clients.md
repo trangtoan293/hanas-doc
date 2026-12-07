@@ -2,28 +2,28 @@
 title: JDBC, ODBC, and Arrow Flight
 sidebar_label: SQL client
 sidebar_position: 1
-description: Connect BI tools and applications to the query engine with JDBC, ODBC, or Arrow Flight, authenticating with a Personal Access Token.
+description: Connect BI tools and applications to Federated Query with JDBC, ODBC, or Arrow Flight, authenticating with a Personal Access Token.
 ---
 
-This page explains how to connect a SQL client to the Hanas Data Platform query engine. Use JDBC for Java applications and SQL tools, ODBC for BI tools, and Arrow Flight when you need to transfer large result sets to Python or Arrow libraries.
+This page explains how to connect a SQL client to the Hanas Data Platform Federated Query. Use JDBC for Java applications and SQL tools, ODBC for BI tools, and Arrow Flight when you need to transfer large result sets to Python or Arrow libraries.
 
 ## Concepts
 
-The query engine exposes three separate client endpoints, each on its own port.
+Federated Query exposes three separate client endpoints, each on its own port.
 
 | Protocol | Default port | Notes |
 |---|---:|---|
 | JDBC and ODBC | 31010 | Traditional client endpoint. |
 | Arrow Flight / Flight SQL | 32010 | Separate port, not shared with JDBC/ODBC. |
-| REST and web | 9047 | See [Query engine REST API](query-engine-api.md). |
+| REST and web | 9047 | See [Federated Query REST API](federated-query-api.md). |
 
-In a Kubernetes cluster, these ports are on the query engine Service. The address that clients outside the cluster use is published by your infrastructure (NodePort, LoadBalancer, or tunnel); see [Ports and endpoints](../reference/ports-and-endpoints.md).
+In a Kubernetes cluster, these ports are on Federated Query Service. The address that clients outside the cluster use is published by your infrastructure (NodePort, LoadBalancer, or tunnel); see [Ports and endpoints](../reference/ports-and-endpoints.md).
 
 ## Requirements
 
 - A Hanas account with permission to query the data you need to read.
 - A valid [Personal Access Token](index.md).
-- A network path from the client to the corresponding query engine port.
+- A network path from the client to the corresponding Federated Query port.
 
 :::note Requirements
 
@@ -31,27 +31,27 @@ By default configuration, ports 31010 and 32010 exist only on the internal Servi
 
 :::
 
-## Query engine JDBC driver
+## Federated Query JDBC driver
 
-The JDBC driver is a package released with the query engine; get the `.jar` file from your deployment contact to ensure it matches the server version.
+The JDBC driver is a package released with Federated Query; get the `.jar` file from your deployment contact to ensure it matches the server version.
 
 | Setting | Value |
 |---|---|
-| Driver class | `com.dremio.jdbc.Driver` |
-| URL | `jdbc:dremio:direct=<host>:31010` |
+| Driver class | `com.hanas.federatedquery.jdbc.Driver` |
+| URL | `jdbc:federatedquery:direct=<host>:31010` |
 | User | Hanas username |
 | Password | PAT (or password, if you use an internal account) |
 
 ```text
-jdbc:dremio:direct=<host>:31010
+jdbc:federatedquery:direct=<host>:31010
 ```
 
 Example connection from a Java application:
 
 ```java
-Class.forName("com.dremio.jdbc.Driver");
+Class.forName("com.hanas.federatedquery.jdbc.Driver");
 try (Connection c = DriverManager.getConnection(
-         "jdbc:dremio:direct=<host>:31010", "<username>", System.getenv("HANAS_PAT"));
+         "jdbc:federatedquery:direct=<host>:31010", "<username>", System.getenv("HANAS_PAT"));
      Statement s = c.createStatement();
      ResultSet r = s.executeQuery("SELECT 1 AS ok")) {
   while (r.next()) System.out.println(r.getInt("ok"));
@@ -90,11 +90,11 @@ table = client.do_get(info.endpoints[0].ticket, options).read_all()
 print(table.to_pandas().head())
 ```
 
-If the endpoint has TLS enabled, use `grpc+tls://` and pass the CA certificate through `tls_root_certs`. The authentication mode, TLS, and Flight sessions are set in the query engine configuration; see [Configuration reference](../operate/configuration.md).
+If the endpoint has TLS enabled, use `grpc+tls://` and pass the CA certificate through `tls_root_certs`. The authentication mode, TLS, and Flight sessions are set in Federated Query configuration; see [Configuration reference](../operate/configuration.md).
 
 ## Authenticate with a PAT
 
-A PAT is a query engine credential, different from a Keycloak token. How to use it for each protocol:
+A PAT is a Federated Query credential, different from a Keycloak token. How to use it for each protocol:
 
 | Protocol | How to supply the PAT |
 |---|---|
@@ -115,6 +115,6 @@ Data permissions (grants, row access, masking) apply according to the account th
 
 ## Next steps
 
-- [Submit SQL through the REST API](query-engine-api.md).
+- [Submit SQL through the REST API](federated-query-api.md).
 - [SQL reference](../query/sql-reference.md).
 - [Integration overview](index.md).

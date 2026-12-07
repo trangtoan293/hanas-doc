@@ -56,7 +56,7 @@ An administrator must enable the dbt development feature and deploy the dbt runn
 
 The dbt roles are `dbt-viewer`, `dbt-editor`, and `dbt-admin`. Viewers read projects, view history, and perform the read operations that are allowed; editors develop and run dbt. Admins also manage connections, targets, and project administration operations.
 
-Permission to run tools and permission to access data are configured separately. A person who can edit a model still needs read access to the sources and write access to the target zone. Query engine policies also have their own enforcement scope for the direct Spark read path.
+Permission to run tools and permission to access data are configured separately. A person who can edit a model still needs read access to the sources and write access to the target zone. Federated Query policies also have their own enforcement scope for the direct Spark read path.
 
 ## Recommended workflow
 

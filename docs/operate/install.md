@@ -2,185 +2,116 @@
 title: Cài đặt bằng helmfile
 sidebar_label: Cài đặt
 sidebar_position: 3
-description: Các bước cài Hanas Data Platform trên Kubernetes bằng helmfile, từ chuẩn bị môi trường, secret, feature flag đến route gateway và kiểm tra sau cài.
+description: "Các bước cài Hanas Data Platform trên Kubernetes bằng helmfile, chọn mô-đun, chuẩn bị secret, apply, tạo route gateway và kiểm tra sau cài."
 ---
 
-Trang này hướng dẫn cài Hanas Data Platform lần đầu bằng bộ cài hợp nhất. Bạn cần quyền quản trị cluster và đã đọc [Kiến trúc triển khai](deployment-architecture.md) cùng [Yêu cầu hệ thống và sizing](requirements.md).
-
-:::note Phạm vi
-
-Các lệnh dưới đây là runbook để bạn thực hiện trên môi trường của mình. Host, IP và namespace trong ví dụ chỉ mang tính minh hoạ; hãy thay bằng giá trị của đơn vị bạn.
-
-:::
+Trang này hướng dẫn quản trị viên cài Hanas Data Platform trên Kubernetes bằng bộ cài helmfile. Chuẩn bị cụm theo [Yêu cầu hệ thống](requirements.md) và chọn cách công bố dịch vụ theo [API gateway và tên miền](gateway.md).
 
 ## Điều kiện cần
 
-- Kubernetes, Helm, helmfile và plugin diff đáp ứng [yêu cầu hệ thống](requirements.md).
-- StorageClass cấp được PVC động (cấu hình mẫu dùng Longhorn).
-- APISIX đã chạy, truy cập được Service trong cluster. Bộ cài không tự cài APISIX hoặc Longhorn.
-- Tên miền (hoặc bản ghi hosts) cho Hanas Console, Keycloak và các ứng dụng bật theo feature, phân giải được từ trình duyệt.
-- Credential pull image nếu registry yêu cầu.
+- Máy vận hành có kubeconfig, quyền tạo các tài nguyên đã chọn, Helm, helmfile, Python 3 và kubectl. Cài plugin helm-diff nếu dùng `diff` hoặc `apply`.
+- Cụm có StorageClass cấp PVC động và các node kéo được image của bản triển khai.
+- Chuẩn bị tên miền, gateway và TLS theo site. Bộ cài có thể cấu hình APISIX sẵn có hoặc chạy nginx trên một node.
+- Chuẩn bị license Federated Query và những khoá dịch vụ ngoài cần cho cấu hình đã chọn. Xem [Tham chiếu cấu hình](configuration.md).
 
-## Các bước
+## Các bước cài
 
-### Bước 1. Kiểm tra môi trường
+### 1. Chọn cấu hình bản triển khai
 
-Làm việc từ thư mục gốc của bộ cài. Không áp chồng các đoạn cấu hình ghép tay từ bộ cũ lên bộ hợp nhất.
+Chạy lệnh từ thư mục gốc bộ cài. Kiểm tra context và StorageClass trước khi tạo hoặc thay đổi tài nguyên.
 
 ```bash
 kubectl config current-context
-kubectl version
-helm version
-helmfile --version
 kubectl get nodes
 kubectl get storageclass
+cp environments/deployments/example.yaml environments/deployments/acme.yaml
 ```
 
-Xác nhận đúng context và StorageClass dự định dùng đã tồn tại.
+Dùng chữ thường, chữ số và dấu gạch ngang cho tên bản triển khai, bắt đầu bằng chữ hoặc số. Chỉnh file vừa tạo:
 
-### Bước 2. Điền file cấu hình môi trường
-
-File cấu hình môi trường nằm ở `environments/local.yaml`, nhưng environment của helmfile tên là `default`. Vì vậy bạn chạy `helmfile` không kèm `-e`.
-
-Điền nhất quán các nhóm sau: `namespaces`, `releases`, `scheme`, `hosts`, `gatewayIP`, `realm`, `clients`, `storageClass`, `externalS3`. Ví dụ:
+- Chọn danh sách `modules` và các feature hạ tầng. Profile `lite` bật Hanas Catalog, Ontology, Kapas, Analytics và dbt Studio. Bạn có thể dùng cấu hình đó làm mẫu khi cần một gói không có Compute, Ingestion và Pipeline.
+- Điền `hosts`, `scheme`, `gatewayIP` và khối `apisix` hoặc `edge` theo cách truy cập đã chọn. Tạo bản ghi DNS hoặc cấu hình hosts trên máy kiểm tra.
+- Chọn `storageClass`. Nếu tự cài Federated Query và tắt MinIO, cấu hình object storage sẵn có. Khi dùng chung cụm, kiểm tra cả tên release, namespace, hostname, bucket và đường dẫn trước khi cài.
+- Nếu dùng lại dịch vụ, khai URL tương ứng trong `existing` và kiểm tra realm, client và quyền trước khi render.
 
 ```yaml
-scheme: http
-hosts:
-  console: console.hanas.example.com
-  keycloak: auth.hanas.example.com
-  superset: bi.hanas.example.com
-  kapas: kapas.hanas.example.com
-gatewayIP: "<GATEWAY_IP>"
-realm: data-platform
-storageClass: longhorn
+modules: [governance, ontology, agent, analytics, dbt]
+features:
+  minio: true
+  polaris: false
+  apisixRoutes: false
 ```
 
-Để trống các khoá `urls.*` nếu muốn bộ cài tự suy ra URL từ `hosts`; chỉ ghi đè khi endpoint thực tế khác. Xem thêm [Tham chiếu cấu hình](configuration.md).
+Với file ví dụ này, bạn vẫn cần tự khai đường vào hoặc dùng `edge`. Để dùng profile `lite`, hãy xem lại cấu hình development đi kèm, nhất là host, node gateway, image giao diện quản trị Iceberg catalog và sizing.
 
-:::caution Giới hạn hiện tại
+### 2. Chuẩn bị secret
 
-Chuyển `scheme` sang `https` không chỉ là đổi một giá trị. Bạn còn cần TLS và forwarded headers ở gateway, chính sách cookie, URL nội bộ và các kiểm tra production của ứng dụng. Cấu hình mẫu chạy HTTP.
+Đặt khoá ngoài trong `environments/shared-secrets.yaml` trước khi tạo secret. Script chấp nhận khoá dạng chấm hoặc YAML lồng nhau. Ví dụ với license:
+
+```yaml
+federatedQuery:
+  licenseKeyB64: "<LICENSE_BASE64>"
+```
+
+Có thể để helmfile tự sinh file khi render hoặc tạo trước bằng lệnh sau:
+
+```bash
+python3 environments/gen_secrets.py --out environments/deployments/acme-secrets.yaml
+```
+
+Mỗi lần render, helmfile gọi script với `--ensure`. Script bổ sung khối cấp một chưa có, điền placeholder `CHANGE-ME` nếu tìm được giá trị dùng chung, và báo khoá còn thiếu trong khối đã có. Giữ các giá trị đã cấp và lưu bản sao các khoá mã hoá theo [Sao lưu và khôi phục](backup-recovery.md).
+
+### 3. Kiểm tra và cài release
+
+```bash
+HANAS_DEPLOYMENT=acme helmfile -e deployment list
+HANAS_DEPLOYMENT=acme helmfile -e deployment template --skip-deps >/dev/null
+HANAS_DEPLOYMENT=acme HANAS_PRINT_CREDENTIALS=false helmfile -e deployment sync --skip-deps
+```
+
+Dùng kết quả `list` để kiểm tra danh sách release. Giữ output render trong môi trường vận hành vì manifest có thể chứa Secret. Nếu dùng `apply`, kiểm tra diff trước và bảo đảm máy đã cài helm-diff.
+
+:::note Điều kiện
+
+Compute tự cài cần image Spark và image Compute. Hanas Catalog và Ingestion tự cài cần image và secret riêng. Bộ cài kiểm tra cấu hình của các thành phần này khi render.
 
 :::
 
-### Bước 3. Chuẩn bị secret
+Theo dõi pod, Job và PVC trong các namespace của bản triển khai. Nếu Superset đang chờ Secret hoàn tất migration, kiểm tra Job init trước khi chẩn đoán lỗi credential. Khi một release lỗi trong lúc sync, hook chẩn đoán có thể in đường dẫn tới gói log.
 
-Chỉ copy file mẫu khi cài mới. Không ghi đè file secret của môi trường đang vận hành.
+### 4. Mở Console và kiểm tra
 
-```bash
-cp environments/secrets.example.yaml environments/secrets.yaml
-```
+Sau khi sync thành công release Console, hook in URL Console và thông tin đăng nhập theo cấu hình. Các dòng của Superset, Kapas và giao diện quản trị Iceberg catalog chỉ xuất hiện khi hook có URL tương ứng. Kiểm tra Job tạo route APISIX hoặc trạng thái nginx gateway sau khi toàn bộ lệnh hoàn tất.
 
-Điền giá trị bằng quy trình quản lý secret của đơn vị. File `secrets.yaml` bị loại khỏi Git, nhưng việc này không thay thế secret manager, backup hay phân quyền file. Danh sách tên khoá nằm ở [Tham chiếu cấu hình](configuration.md).
+Đặt `HANAS_PRINT_CREDENTIALS=false` để log chỉ ghi tên khoá mật khẩu. Nếu bỏ trống biến này, hook ẩn mật khẩu khi có `CI` và hiển thị ở phiên tương tác thông thường. Lấy credential từ file secret của bản triển khai hoặc từ quản trị viên realm có sẵn.
 
-Lưu các khoá mã hoá (`appEncryptionKey` của Hanas Catalog, Ingestion, dbt) ngay từ đầu và giữ nguyên qua mọi lần deploy. Mất khoá thì dữ liệu đã mã hoá không giải mã được; xem [Sao lưu và khôi phục](backup-recovery.md).
+1. Mở URL Console từ máy người dùng và đăng nhập.
+2. Xác nhận menu khớp gói mô-đun và quyền tài khoản.
+3. Chạy các kiểm tra trong [Kiểm tra sức khỏe và giám sát](health-checks.md). Với bản triển khai riêng, đối chiếu đường dẫn đầu vào trước khi dùng smoke test của bộ cài.
 
-### Bước 4. Chọn feature flag và image
+## Cài đặt offline
 
-Bật hoặc tắt thành phần tuỳ chọn trong khối `features` của file cấu hình:
-
-```yaml
-features:
-  superset: true
-  kapas: true
-  dbtRunner: true
-  minio: true
-  hanasCatalog: false
-  ingestion: false
-  compute: false
-```
-
-Trước khi bật một feature, điền đủ secret và điều kiện của nó. `compute` bắt buộc `dbtRunner` bật, đồng thời cần image Spark và quyền tạo tài nguyên cấp cluster. Danh sách image nằm trong `environments/images.yaml`; xem [Nâng cấp và rollback](upgrade.md).
-
-### Bước 5. Xem inventory và diff
+Trên máy có Internet, để `imageRegistry` trống, chọn đúng mô-đun và đóng gói bộ cài:
 
 ```bash
-helmfile list
-helmfile diff
+HANAS_DEPLOYMENT=acme tools/offline/bundle.sh /media/usb/hanas-acme
 ```
 
-Helmfile nạp cấu hình theo thứ tự `images.yaml`, `local.yaml`, `secrets.yaml`. Output diff có thể chứa dữ liệu nhạy cảm, nên chỉ lưu ở kênh vận hành phù hợp.
-
-### Bước 6. Apply và theo dõi bootstrap
+Trên máy nội bộ, mở thư mục bộ cài trong gói, đưa công cụ đi kèm vào `PATH` và nạp image:
 
 ```bash
-helmfile apply
+cd /media/usb/hanas-acme/hanas-helm
+export PATH="$(cd ../bin && pwd):$PATH"
+tools/offline/load.sh registry.example.com/hanas
 ```
 
-Helmfile tự sắp xếp theo thứ tự phụ thuộc: Keycloak, Job seed realm, query engine, Job bootstrap danh tính, rồi các ứng dụng còn lại. Theo dõi trạng thái mà không in Secret:
+Gói có Helm, helmfile, kubectl và crane cho Linux amd64. Máy nội bộ vẫn cần Python 3, kubeconfig và quyền truy cập registry. Đặt `imageRegistry: registry.example.com/hanas` trong file triển khai, cung cấp secret riêng rồi chạy lệnh sync ở trên.
 
-```bash
-kubectl -n keycloak-dp get pods,jobs
-kubectl -n dataplatform get pods,jobs
-kubectl -n superset-dp get pods,jobs
-kubectl -n ontology get pods,jobs
-kubectl -n dbt-studio get pods
-kubectl -n kapas get pods
-```
-
-Hai điểm cần biết khi quan sát:
-
-- Query engine bật OAuth ngay từ lần khởi động đầu. Job bootstrap dùng tài khoản SSO đã seed để tạo danh tính đầu tiên, sau đó tạo một local admin riêng và cấu hình Personal Access Token (PAT) cho Superset. Mặc định tên SSO admin và local admin khác nhau; không dùng cùng tên cho hai loại danh tính.
-- Để chỉ áp dụng một release, dùng bộ chọn theo tên. Chỉ làm vậy khi các release phụ thuộc đã sẵn sàng:
-
-```bash
-helmfile -l name=ontology diff
-helmfile -l name=ontology apply
-```
-
-Khi cài lần đầu, hãy dùng `helmfile apply` đầy đủ.
-
-### Bước 7. Tạo upstream và route trên APISIX
-
-APISIX nằm ngoài helmfile, vì vậy apply thành công chưa tạo đường truy cập public. Sau khi các Service tồn tại, tạo upstream và route qua Admin API của gateway. Chi tiết route, upstream và rewrite nằm ở [API gateway và tên miền](gateway.md). Ví dụ cho Hanas Console:
-
-```bash
-export APISIX_ADMIN='http://<APISIX_ADMIN_HOST>:9180/apisix/admin'
-# Cấp biến APISIX_KEY bằng cơ chế quản lý secret của đơn vị.
-
-curl -sS -X PUT "$APISIX_ADMIN/upstreams/console-ui" \
-  -H "X-API-KEY: $APISIX_KEY" -H 'Content-Type: application/json' \
-  -d '{"name":"console-ui","type":"roundrobin","scheme":"http","nodes":{"console-ui.dataplatform.svc.cluster.local:80":1}}'
-
-curl -sS -X PUT "$APISIX_ADMIN/routes/console-ui" \
-  -H "X-API-KEY: $APISIX_KEY" -H 'Content-Type: application/json' \
-  -d '{"name":"console-ui","hosts":["console.hanas.example.com"],"uris":["/*"],"upstream_id":"console-ui","plugins":{"proxy-rewrite":{"headers":{"set":{"X-Forwarded-Proto":"http"}}}}}'
-```
-
-Lặp lại cho Keycloak, Superset và Kapas.
-
-### Bước 8. Kiểm tra Keycloak client và role của dbt
-
-Với bộ hợp nhất, Job seed tạo sẵn client `dbt` làm nơi chứa role (role holder) cùng các role `dbt-viewer`, `dbt-editor`, `dbt-admin`, `compute-user`, `compute-admin`, rồi gom vào composite realm role `admin`. Bạn không cần import file JSON client cho cài mới.
-
-1. Đăng nhập Keycloak Admin Console, mở realm của nền tảng.
-2. Mở **Clients** và xác nhận client `dbt` tồn tại, không bật luồng đăng nhập.
-3. Gán role cho người dùng thông thường theo nhu cầu. Job seed chỉ cấp quyền cho app admin, không tự cấp cho mọi người dùng.
-
-Nếu Hanas Catalog cần gọi dbt theo lịch, tạo một client riêng có service account và role `dbt-viewer`, rồi điền client ID và secret tương ứng vào cấu hình Hanas Catalog. Không bật service account trên client role holder chỉ để thuận tiện. Xem [Xác thực và SSO](identity.md).
-
-### Bước 9. Kiểm tra sau cài
-
-```bash
-python3 tests/smoke.py
-# Khi chưa tạo xong route public:
-SKIP_PUBLIC=1 python3 tests/smoke.py
-```
-
-Chạy lệnh từ thư mục gốc của bộ cài, vì script đọc cấu hình bằng đường dẫn tương đối. Sau đó thực hiện các kiểm tra chức năng trong [Kiểm tra sức khỏe và giám sát](health-checks.md). Smoke test đạt chưa chứng minh mọi luồng SSO, truy vấn hay khôi phục hoạt động.
-
-## Lưu ý khi tắt feature
-
-Helmfile gỡ release khi feature bị tắt ở lần apply sau. Hãy xem `helmfile diff` và kiểm tra chính sách giữ PVC, reclaim policy của StorageClass cùng backup trước khi tắt.
-
-## Xử lý sự cố
-
-Các lỗi thường gặp khi cài (đăng nhập treo, pod không phân giải được Keycloak public, Superset không kết nối được database) có trong [Xử lý sự cố](troubleshooting.md).
+Node phải có quyền kéo image. Khi đổi tag, digest hoặc tập mô-đun, đóng gói và nạp lại tập image tương ứng. Nếu bật AI hoặc code người dùng cần package, cung cấp endpoint mô hình và mirror nội bộ phù hợp.
 
 ## Tiếp theo
 
-- [Tham chiếu cấu hình](configuration.md).
-- [API gateway và tên miền](gateway.md).
-- [Xác thực và SSO với Keycloak](identity.md).
-- [Kiểm tra sức khỏe và giám sát](health-checks.md).
+- [Tham chiếu cấu hình](configuration.md)
+- [API gateway và tên miền](gateway.md)
+- [Xác thực và SSO với Keycloak](identity.md)
+- [Xử lý sự cố](troubleshooting.md)

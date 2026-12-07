@@ -15,15 +15,15 @@
         "focus": [
           "oltp",
           "lake",
-          "query-engine"
+          "federated-query"
         ],
-        "note": "Query Engine đọc trực tiếp từ nguồn, dữ liệu không phải chuyển đi trước."
+        "note": "Federated Query đọc trực tiếp từ nguồn, dữ liệu không phải chuyển đi trước."
       },
       {
         "id": "bien-doi",
         "label": "Biến đổi có kiểm soát",
         "focus": [
-          "query-engine",
+          "federated-query",
           "dbt",
           "pipeline",
           "mart"
@@ -79,9 +79,9 @@
       "row": 2
     },
     {
-      "id": "query-engine",
+      "id": "federated-query",
       "type": "backend",
-      "label": "Query Engine",
+      "label": "Federated Query",
       "sublabel": "truy vấn liên nguồn",
       "stage": 1,
       "row": 1,
@@ -148,20 +148,20 @@
     {
       "id": "f-oltp",
       "from": "oltp",
-      "to": "query-engine",
+      "to": "federated-query",
       "label": "kết nối nguồn",
       "variant": "emphasis"
     },
     {
       "id": "f-lake",
       "from": "lake",
-      "to": "query-engine",
+      "to": "federated-query",
       "label": "đọc file bảng",
       "variant": "emphasis"
     },
     {
       "id": "f-dbt",
-      "from": "query-engine",
+      "from": "federated-query",
       "to": "dbt",
       "label": "SQL model"
     },
@@ -219,7 +219,7 @@
       "dot": "emerald",
       "title": "Không sao chép trước",
       "items": [
-        "Query Engine truy vấn trực tiếp tại nguồn",
+        "Federated Query truy vấn trực tiếp tại nguồn",
         "Chỉ lưu thêm khi cần lớp dữ liệu sạch"
       ]
     },

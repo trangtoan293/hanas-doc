@@ -5,7 +5,7 @@ sidebar_position: 2
 description: Organize workspaces, spaces, folders, and views into a semantic layer by bronze, silver, and gold, and manage their permissions.
 ---
 
-The query engine organizes data into an object tree: sources and the lakehouse hold physical data, while workspaces and spaces hold the views that you define. This page helps data engineers and analytics engineers build a clear semantic layer that is easy to manage permissions for.
+Federated Query organizes data into an object tree: sources and the lakehouse hold physical data, while workspaces and spaces hold the views that you define. This page helps data engineers and analytics engineers build a clear semantic layer that is easy to manage permissions for.
 
 ## Concepts
 
@@ -14,7 +14,7 @@ The query engine organizes data into an object tree: sources and the lakehouse h
 | Source, lakehouse | Where physical data lives; Iceberg tables and data from connected sources. |
 | Workspace, space | Logical containers that hold folders and views. A space is usually tied to a group of users or a domain. |
 | Folder | Groups views inside a space. |
-| Physical dataset | Data that the query engine has recognized (tables, files, formatted directories). |
+| Physical dataset | Data that Federated Query has recognized (tables, files, formatted directories). |
 | View (virtual dataset) | A saved SQL statement; it does not copy data, and each time you query the view it re-runs the underlying SQL. |
 
 A physical dataset is real data, while a view is only a definition. As a result, editing a view does not change the source data, and deleting a view does not delete data.

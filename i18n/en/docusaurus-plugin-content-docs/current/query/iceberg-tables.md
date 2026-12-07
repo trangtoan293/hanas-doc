@@ -5,7 +5,7 @@ sidebar_position: 3
 description: Create and alter Apache Iceberg tables with SQL, maintain files and snapshots, and query history with time travel.
 ---
 
-Apache Iceberg tables are the primary table format of the lakehouse in Hanas Data Platform. This page shows data engineers how to create tables, write data, maintain tables, and query history with the query engine's SQL. Object names in the examples are illustrative.
+Apache Iceberg tables are the primary table format of the lakehouse in Hanas Data Platform. This page shows data engineers how to create tables, write data, maintain tables, and query history with Federated Query's SQL. Object names in the examples are illustrative.
 
 :::note Requirements
 

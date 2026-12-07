@@ -2,10 +2,10 @@
 title: Connect External BI Tools
 sidebar_label: External BI
 sidebar_position: 2
-description: Connect Power BI, Tableau, and Excel to the query engine through JDBC, ODBC, or Arrow Flight using a personal access token.
+description: Connect Power BI, Tableau, and Excel to Federated Query through JDBC, ODBC, or Arrow Flight using a personal access token.
 ---
 
-You can use your existing BI tools to read data from the query engine of Hanas Data Platform. This page covers the general principles; driver details and connection strings are in [JDBC, ODBC, and Arrow Flight](../develop/sql-clients.md).
+You can use your existing BI tools to read data from Federated Query of Hanas Data Platform. This page covers the general principles; driver details and connection strings are in [JDBC, ODBC, and Arrow Flight](../develop/sql-clients.md).
 
 ## Protocols
 
@@ -25,7 +25,7 @@ In Hanas Console, **Settings** → **Integrations** → **BI Applications** offe
 
 :::note Requirements
 
-The client machine can reach the query engine address (usually through a gateway or a client port opened to your network). You need a personal access token (PAT) and read permission on the data you want to use.
+The client machine can reach Federated Query address (usually through a gateway or a client port opened to your network). You need a personal access token (PAT) and read permission on the data you want to use.
 
 :::
 
@@ -39,7 +39,7 @@ The client machine can reach the query engine address (usually through a gateway
 
 The exact connection strings and authentication properties are in [JDBC, ODBC, and Arrow Flight](../develop/sql-clients.md).
 
-A query engine PAT and a JWT from Keycloak are two different types of credentials; use a PAT for BI tools.
+A Federated Query PAT and a JWT from Keycloak are two different types of credentials; use a PAT for BI tools.
 
 ## Recommendations
 
@@ -52,7 +52,7 @@ A query engine PAT and a JWT from Keycloak are two different types of credential
 
 :::caution Current limitations
 
-Data permissions apply according to the identity of the token. Query engine row access and masking take effect for queries over these protocols; however, BI tools can cache data locally (import mode), so you need to manage permissions on the published report files.
+Data permissions apply according to the identity of the token. Federated Query row access and masking take effect for queries over these protocols; however, BI tools can cache data locally (import mode), so you need to manage permissions on the published report files.
 
 :::
 

@@ -2,88 +2,96 @@
 title: Pipelines for multi-step orchestration
 sidebar_label: Pipeline
 sidebar_position: 3
-description: Combine dbt, SQL, and Python Steps into a dependency graph, set schedules, backfill, and monitor each run in Hanas Console.
+description: Orchestrate Ingestion, dbt, SQL, and Spark Steps, set schedules, and monitor each run in Hanas Console.
 ---
 
-import Diagram from '@site/src/components/Diagram';
-
-Pipeline in Hanas Data Platform lets you combine multiple processing steps into an ordered graph, run it on a schedule or manually, and then monitor the result of each step. This page is for data engineers who need to orchestrate work beyond a single dbt command.
-
-<Diagram name="04-pipeline-run" alt="A Pipeline run" />
+Pipelines in Hanas Data Platform let data engineers run multiple processing steps in dependency order from Hanas Console. For example, you can ingest transactions, build dbt models, and check the results on a single schedule.
 
 ## Concepts
 
-| Concept | Meaning |
-|---|---|
-| Pipeline | The definition of a directed acyclic graph (DAG) of Steps and dependency relationships. |
-| Step | A unit of work: dbt, SQL on the query engine, Python, Branch, or a child Pipeline. |
-| Run | One execution of a Pipeline, with an overall status and the result of each Step. |
-| Step result | The status, time, log, and error of a Step in a Run. |
-| Logical date | The business time point that a Run represents, used when backfilling. |
-
-Each Step runs only when the preceding Steps satisfy its trigger rule. The rules are `all_success`, `all_done`, `none_failed`, `one_success`, and `one_failed`. This lets you create error-handling branches or cleanup steps that always run.
+A Pipeline is a directed acyclic graph (DAG). Each Step performs work, selects a branch, or returns a result. Each run records the version, execution identity, status, and Step results. The logical date identifies the data period the run represents and is useful when backfilling.
 
 ```mermaid
 flowchart LR
-    S["Start"] --> A["dbt: build staging"]
-    A --> B["SQL: reconciliation check"]
-    B --> C["Branch"]
-    C -->|"pass"| D["dbt: build mart"]
-    C -->|"fail"| E["Python: send alert"]
-    D --> F["End"]
-    E --> F
+    A["Start"] --> B["Ingestion"]
+    B --> C["dbt build"]
+    C --> D["SQL (Hanas)"]
+    D --> E["Returned result"]
 ```
 
 ## Requirements
 
 :::note Requirements
 
-The **Data Pipeline** menu appears only when an administrator enables the orchestration service. The new engine also needs Temporal and the service's PostgreSQL database. Permissions follow the viewer, operator, editor, and admin roles; by default these roles use the corresponding dbt roles.
+The Pipeline module and access to **Dev Tools** determine whether **Pipelines** appears. This guide uses the Temporal engine. Enable it in Console and deploy the orchestration service with Temporal and PostgreSQL. The current Helm bundle deploys the legacy engine through the dbt service. With only the legacy engine, **Pipelines** opens a canvas associated with a dbt or Compute project.
+
+To create a Pipeline, you need the editor role. The owner or a Pipeline administrator edits the definition, schedule, notifications, and execution identity. See [Sharing and notifications](../govern/sharing.md) for permissions to view, run, or take ownership.
 
 :::
 
-A Run executes under the identity of the Pipeline owner or a service account (managed with the **Service accounts** button on the Pipelines page). When a Step accesses the query engine or dbt, this identity needs the corresponding data permissions.
-
 ## Create and run a Pipeline
 
-1. Open the **Data Pipeline** menu. The **Pipelines** page has two tabs: **Pipelines** and **Runs**.
-2. Choose **Create pipeline** and give it a name that describes its purpose.
-3. On the canvas, add Steps from the palette and connect them in dependency order.
-4. Select each Step to enter its configuration: project and selector for dbt, statement for SQL, file for Python.
-5. Set the trigger rule, retry, and timeout for a Step when needed.
-6. Save the Pipeline. The system validates the graph before accepting it.
-7. Choose **Run now**, monitor the status on the canvas, and open the Run details to read each Step's log.
+1. In **Dev Tools** → **Pipelines**, choose **Create pipeline**.
+2. Name your Pipeline and choose **Create**.
+3. Open **Tasks** → **Task graph** and choose **Add task**. When you add a processing Step, Console connects it after the selected Step, or after **Start** if no Step is selected.
+4. Select each Step to configure it and check **Depends on**. Use **Advanced canvas** to arrange and connect Steps directly.
+5. Open **Checks** and resolve any configuration errors.
+6. Choose **Save** to save the draft.
+7. Choose **Publish** to make the draft available for regular runs.
+8. Choose **Run now**, then open the run in **Runs** to follow the results.
 
-The canvas can contain presentation notes; these elements do not execute any data work.
+**Run now**, schedules, and backfills use the published version. To try a saved draft, the owner or an administrator can choose **Run the draft** from the menu next to **Run now**. On Steps that offer **Test this task**, you can run the Step by itself with its current settings and sample **Start** inputs. The test has no results from preceding Steps and can write real data.
 
-## Schedules and backfill
+| Step | Main settings |
+|---|---|
+| **Ingestion** | Select a flow in **Ingestion flow**. The Step starts the flow and waits for its result. Later Steps can use `rows_written`. |
+| **dbt** | Select a project, command, target, and selector. New Steps select the committed version by default. See [Run and schedule dbt](dbt-runs.md) for code version options. |
+| **SQL (Hanas)** / **SQL loop** | Enter a SQL statement, or enter a query that returns a list and a statement to process each item. |
+| **Python** | Select a project and configure Python code or a file. |
+| **Spark** | Select a Compute project and run its pipeline or a `.py` file. Pass parameters and use outputs such as `total_rows` in later Steps. |
+| **Run pipeline** | Select the child Pipeline to run. |
+| **If/else condition** | Name the branches and configure conditions based on results from preceding Steps. |
 
-You can attach a cron schedule to a Pipeline, with its own time zone. Each scheduled Run carries a logical date. When you need to reprocess an earlier period, use backfill to preview the list of Runs that will be created, then confirm the run.
+:::note Requirements
 
-Rerunning a Run that already has results lets you reuse the Steps that succeeded and rerun only what is necessary. Check the idempotency of each Step before you rerun; a Pipeline does not roll back data that was already written.
+**dbt** and **Python** Steps require the dbt Studio module. **Ingestion** requires the Ingestion module and a flow owned by the Pipeline owner. To add **Spark**, you need the Compute module and permission to run Compute. To execute the Step, the Pipeline owner needs permission to run Compute and **Can edit** access to the project. Spark Steps use the production target by default. See [Compute](compute.md).
 
-## Monitor Runs
+:::
 
-The **Runs** tab lists Runs by Pipeline or across the workspace. The Run details show a graph with each Step's status, start and end times, and error messages. You can cancel a running Run; the executing Step receives a cancel signal.
+## Branches, retries, and reruns
 
-Notification settings let you send an email or webhook when a Run fails, depending on your deployment configuration. Notification history is stored for reference.
+Use **Run if** to decide how to evaluate dependencies. **All dependencies succeeded** is the default for new processing Steps. Use **None failed, at least one succeeded** to join condition branches, **All done (any outcome)** for cleanup, or **At least one failed** for error handling. A Step directly attached to an unselected condition branch is skipped. **If/else condition** takes the first matching branch. Place `ELSE` last to handle cases where no condition matches.
 
-## Temporal engine and legacy engine
+In **Retries & timeout**, enable **Retry on failure** for recoverable failures. **Max attempts (incl. the first)** includes the initial attempt. You can set the wait, backoff coefficient, and per-attempt timeout. The engine ends the Step on a timeout or permanent error. An **on failure** edge is evaluated only after the Step has finished with an error following the applicable attempts.
 
-Both engines can coexist in one deployment.
+In **Runs**, open a run to inspect Step statuses, outputs, and logs by attempt. **Re-run** creates a new run and reuses successful results when the Step configuration and its dependencies qualify for reuse. **Rerun from here** forces the selected Step and downstream Steps to run again. Check that data writes can safely be repeated before retrying or backfilling.
 
-| | New engine (Temporal) | Legacy engine |
-|---|---|---|
-| Scope | Standalone Pipelines; each Step carries its own project. | A Pipeline attached to one dbt project. |
-| Steps | dbt, SQL, Python, Branch, child Pipeline. | dbt, SQL, Branch, and Compute Steps. |
-| Schedules, backfill | Schedules, time zones, logical dates, backfill. | According to the legacy engine's capabilities. |
-| Status updates | The UI polls periodically. | Live logs. |
+## Schedules and notifications
 
-The default engine depends on the deployment configuration; the UI lets you choose the engine for each Pipeline.
+1. Open **Tasks** and turn on **Schedule & notifications** if the side panel is hidden.
+2. Under **Schedule & triggers**, choose **Add schedule** or **Edit**.
+3. Choose a frequency or enter a cron expression. Set a date range and an overlap policy if needed.
+4. Choose **Save**.
+5. Check the time zone and upcoming run times in the summary. The Console schedule editor saves schedules with the engine's default time zone.
+6. Under **Notifications**, choose **Add recipient** or **Edit** to set recipients and events. See [Sharing and notifications](../govern/sharing.md) for email, Teams, and webhook setup.
+
+**Backfill** previews scheduled dates in a time range before you confirm the runs. The Pipeline needs a cron schedule and a published version. If **Start** has a required input, give it a default so scheduled runs can start.
+
+**Schedule with a Pipeline** in the Ingestion, dbt Studio, and Compute scheduling screens opens the **Pipelines** list. Create and configure the Pipeline there. Opening the link keeps existing schedule settings. If the Pipeline takes over ingestion scheduling, set the flow to **Manual only** to avoid duplicate runs.
+
+## Execution identity and service accounts
+
+**Details** → **Runs as** defaults to **Pipeline owner**. Manual and scheduled runs use that identity, including when a collaborator starts the run. If the identity changes, a run in progress keeps the identity recorded at its start.
+
+:::note Requirements
+
+An administrator registers and tests a Keycloak client under **Pipelines** → **Service accounts**, then specifies which editors can use it. The orchestration service needs an encryption key to store the client secret. The Pipeline owner or an administrator selects an authorized account in **Runs as**. Give the account access to the dbt projects and data that its Steps need.
+
+:::
 
 :::caution Current limitations
 
-With the new engine: there are no realtime logs and the UI updates by polling periodically; there is no action to run a single Step on its own; the definition validator is not as complete as in the legacy engine; Spark/Compute Steps are not officially supported on this engine, so use the legacy engine if you need a Compute Step. A Step type with no executor reports an error when it runs.
+Ingestion and Spark Steps require **Runs as** to be **Pipeline owner**. The engine rejects execution as a service account for both Step types.
 
 :::
 
@@ -91,14 +99,15 @@ With the new engine: there are no realtime logs and the UI updates by polling pe
 
 | Symptom | Resolution |
 |---|---|
-| The Data Pipeline menu does not appear | Ask an administrator to check that the orchestration service is enabled. |
-| A Step is skipped | Check the trigger rule and the status of the preceding Steps. |
-| A SQL or dbt Step is rejected | Check the data permissions of the Pipeline owner or service account. |
-| A scheduled Run runs at the wrong time | Check the schedule's time zone; separate dbt schedules are evaluated in UTC. |
-| Status updates slowly | The new engine polls periodically; refresh the page or wait for the next cycle. |
+| **Pipelines** opens the legacy canvas | Check that the deployment has enabled the Temporal engine and configured Console to reach its service. |
+| An ingestion flow is paused or has an active run | Open the flow to resume it or check its own schedule and current run. |
+| **Spark** is unavailable or a Spark Step is rejected | Check the Compute role, project access, and **Runs as** identity. |
+| A scheduled run uses an earlier configuration | Check the published version in **Versions**. |
+| A Step is skipped | Check the selected condition branch and the Step's **Run if** rule. |
 
 ## Next steps
 
-- [Run and schedule dbt](dbt-runs.md).
-- [Compute: Spark and notebooks](compute.md).
-- [Modeling standards](modeling-standards.md).
+- [Sharing and notifications](../govern/sharing.md)
+- [Ingestion schedules](../connect/ingestion-schedules.md)
+- [Run and schedule dbt](dbt-runs.md)
+- [Compute](compute.md)

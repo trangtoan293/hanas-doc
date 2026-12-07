@@ -2,215 +2,392 @@
   "schema_version": 1,
   "diagram_type": "architecture",
   "meta": {
-    "title": "Kiến trúc tổng thể Hanas",
+    "title": "Kiến trúc tổng thể Hanas Data Platform",
     "quality_profile": "showcase",
     "viewBox": [
-      1240,
-      700
+      1380,
+      728
     ],
     "views": [
       {
-        "id": "truy-cap",
-        "label": "Truy cập & đăng nhập",
+        "id": "nap",
+        "label": "Nạp và biến đổi",
         "focus": [
-          "users",
-          "ui",
-          "keycloak"
-        ],
-        "note": "Một lần đăng nhập Keycloak SSO cho mọi phân hệ."
-      },
-      {
-        "id": "truy-van",
-        "label": "Truy vấn dữ liệu",
-        "focus": [
-          "ui",
-          "query-engine",
-          "sources",
-          "bi"
-        ],
-        "note": "Query Engine truy vấn trực tiếp nguồn, không cần sao chép dữ liệu."
-      },
-      {
-        "id": "dich-vu",
-        "label": "Dịch vụ Hanas",
-        "focus": [
-          "userapi",
-          "ai",
+          "src-db",
+          "src-stream",
+          "src-api",
+          "ing-stream",
+          "ing-batch",
           "dbt",
-          "catalog",
-          "ontology"
+          "compute",
+          "pipeline",
+          "store-iceberg",
+          "store-parquet",
+          "store-object"
         ],
-        "note": "Các dịch vụ chuyên biệt đều đi qua Query Engine để giữ đúng quyền."
+        "note": "Dữ liệu nguồn được nạp vào bảng Iceberg, rồi chuẩn hóa bằng dbt hoặc Spark."
+      },
+      {
+        "id": "khai-thac",
+        "label": "Khai thác dữ liệu",
+        "focus": [
+          "query",
+          "sql",
+          "bi",
+          "kapas",
+          "apps",
+          "store-iceberg",
+          "store-parquet",
+          "store-object"
+        ],
+        "note": "Mọi công cụ khai thác đi qua Federated Query để giữ đúng quyền."
+      },
+      {
+        "id": "quan-tri",
+        "label": "Quản trị",
+        "focus": [
+          "keycloak",
+          "catalog",
+          "ontology",
+          "query"
+        ],
+        "note": "Danh tính, metadata và mô hình nghiệp vụ dùng chung cho toàn nền tảng."
       }
     ]
   },
   "components": [
     {
-      "id": "users",
+      "id": "pipeline",
+      "type": "messagebus",
+      "label": "Pipeline",
+      "sublabel": "điều phối theo lịch và dependency",
+      "pos": [
+        300,
+        14
+      ],
+      "size": [
+        640,
+        56
+      ],
+      "tag": "điều phối"
+    },
+    {
+      "id": "src-db",
       "type": "external",
-      "label": "Người dùng",
-      "sublabel": "admin · kỹ sư · analyst",
+      "label": "Cơ sở dữ liệu",
+      "sublabel": "PostgreSQL · MySQL · Oracle",
       "pos": [
         40,
-        310
+        234
       ],
       "size": [
-        140,
+        180,
         64
       ]
     },
     {
-      "id": "ui",
-      "type": "frontend",
-      "label": "Hanas Console",
-      "sublabel": "giao diện hợp nhất",
+      "id": "src-stream",
+      "type": "external",
+      "label": "Luồng sự kiện",
+      "sublabel": "Kafka tương thích",
       "pos": [
-        250,
-        310
+        40,
+        134
       ],
       "size": [
-        160,
+        180,
         64
-      ],
-      "tag": "web"
-    },
-    {
-      "id": "keycloak",
-      "type": "security",
-      "label": "Keycloak SSO",
-      "sublabel": "user · role · ngôn ngữ",
-      "pos": [
-        250,
-        80
-      ],
-      "size": [
-        160,
-        64
-      ],
-      "tag": "OIDC"
-    },
-    {
-      "id": "userapi",
-      "type": "backend",
-      "label": "User API",
-      "sublabel": "quản lý người dùng",
-      "pos": [
-        520,
-        50
-      ],
-      "size": [
-        160,
-        60
       ]
     },
     {
-      "id": "ai",
-      "type": "backend",
-      "label": "AI Agents",
-      "sublabel": "Kapas · Copilot",
+      "id": "src-api",
+      "type": "external",
+      "label": "REST API · file",
+      "sublabel": "SaaS · CSV · Parquet",
       "pos": [
-        520,
-        160
+        40,
+        334
       ],
       "size": [
-        160,
-        60
+        180,
+        64
       ]
     },
     {
       "id": "dbt",
       "type": "backend",
       "label": "dbt Studio",
-      "sublabel": "biến đổi · pipeline",
+      "sublabel": "model · test · Git",
       "pos": [
-        520,
-        420
+        560,
+        134
       ],
       "size": [
-        160,
-        60
+        190,
+        64
       ]
+    },
+    {
+      "id": "compute",
+      "type": "backend",
+      "label": "Compute Engine",
+      "sublabel": "Spark trên Kubernetes",
+      "pos": [
+        560,
+        334
+      ],
+      "size": [
+        190,
+        64
+      ],
+      "brand": {
+        "url": "https://spark.apache.org/",
+        "sha256": "ec9b652fe51ef1e34f13f805505e54aace3287ebc839cdb0439bc7f4e88b1155"
+      }
+    },
+    {
+      "id": "query",
+      "type": "backend",
+      "label": "Federated Query",
+      "sublabel": "truy vấn liên nguồn",
+      "pos": [
+        840,
+        124
+      ],
+      "size": [
+        200,
+        319
+      ],
+      "tag": "lõi"
+    },
+    {
+      "id": "sql",
+      "type": "frontend",
+      "label": "SQL Studio",
+      "sublabel": "SQL · job · view",
+      "pos": [
+        1120,
+        124
+      ],
+      "size": [
+        200,
+        64
+      ]
+    },
+    {
+      "id": "bi",
+      "type": "frontend",
+      "label": "Apache Superset",
+      "sublabel": "dataset · dashboard",
+      "pos": [
+        1120,
+        209
+      ],
+      "size": [
+        200,
+        64
+      ]
+    },
+    {
+      "id": "kapas",
+      "type": "frontend",
+      "label": "Kapas",
+      "sublabel": "AI hỏi đáp dữ liệu",
+      "pos": [
+        1120,
+        294
+      ],
+      "size": [
+        200,
+        64
+      ]
+    },
+    {
+      "id": "apps",
+      "type": "external",
+      "label": "Ứng dụng ngoài",
+      "sublabel": "JDBC · ODBC · Flight",
+      "pos": [
+        1120,
+        379
+      ],
+      "size": [
+        200,
+        64
+      ]
+    },
+    {
+      "id": "keycloak",
+      "type": "security",
+      "label": "Keycloak SSO",
+      "sublabel": "user · group · role",
+      "pos": [
+        300,
+        656
+      ],
+      "size": [
+        190,
+        50
+      ],
+      "brand": {
+        "url": "https://www.keycloak.org/",
+        "sha256": "d58aff95807d16949ffb1d085712ce161b3f1af9b0c922d0c7fd7ecc2f6ab4fa"
+      }
     },
     {
       "id": "catalog",
       "type": "backend",
       "label": "Hanas Catalog",
-      "sublabel": "danh mục · lineage",
+      "sublabel": "glossary · lineage",
       "pos": [
-        520,
-        520
+        840,
+        656
       ],
       "size": [
-        160,
-        60
+        190,
+        50
       ]
     },
     {
       "id": "ontology",
       "type": "backend",
       "label": "Ontology",
-      "sublabel": "đối tượng · chỉ số",
+      "sublabel": "object type · metric",
       "pos": [
-        520,
-        620
+        1080,
+        656
       ],
       "size": [
-        160,
-        60
+        190,
+        50
       ]
     },
     {
-      "id": "query-engine",
+      "id": "ing-stream",
       "type": "backend",
-      "label": "Query Engine",
-      "sublabel": "truy vấn liên nguồn",
+      "label": "Stream",
+      "sublabel": "OLake · CDC · Kafka",
       "pos": [
-        800,
-        305
+        300,
+        134
       ],
       "size": [
-        170,
-        74
-      ],
-      "tag": "lõi"
-    },
-    {
-      "id": "sources",
-      "type": "external",
-      "label": "Nguồn dữ liệu",
-      "sublabel": "DB · S3 · lakehouse",
-      "pos": [
-        1060,
-        310
-      ],
-      "size": [
-        150,
-        64
+        190,
+        164
       ]
     },
     {
-      "id": "bi",
-      "type": "external",
-      "label": "BI & ứng dụng",
-      "sublabel": "JDBC · ODBC · Flight",
+      "id": "ing-batch",
+      "type": "backend",
+      "label": "Batch",
+      "sublabel": "OLake · dlt · NiFi",
       "pos": [
-        1060,
-        500
+        300,
+        318
       ],
       "size": [
-        150,
-        64
+        190,
+        80
+      ]
+    },
+    {
+      "id": "store-object",
+      "type": "database",
+      "label": "Object storage",
+      "sublabel": "tương thích S3",
+      "pos": [
+        535,
+        550
+      ],
+      "size": [
+        215,
+        50
+      ]
+    },
+    {
+      "id": "store-parquet",
+      "type": "database",
+      "label": "Parquet files",
+      "sublabel": "data file dạng cột",
+      "pos": [
+        300,
+        550
+      ],
+      "size": [
+        215,
+        50
+      ]
+    },
+    {
+      "id": "store-iceberg",
+      "type": "database",
+      "label": "Apache Iceberg",
+      "sublabel": "table format · catalog",
+      "pos": [
+        300,
+        490
+      ],
+      "size": [
+        450,
+        50
       ]
     }
   ],
   "boundaries": [
     {
-      "kind": "security-group",
-      "label": "Hanas services",
+      "kind": "region",
+      "label": "Nguồn dữ liệu",
       "wraps": [
-        "userapi",
-        "ai",
+        "src-db",
+        "src-stream",
+        "src-api"
+      ],
+      "pad": 20
+    },
+    {
+      "kind": "region",
+      "label": "Nạp dữ liệu",
+      "wraps": [
+        "ing-stream",
+        "ing-batch"
+      ],
+      "pad": 20
+    },
+    {
+      "kind": "region",
+      "label": "Biến đổi",
+      "wraps": [
         "dbt",
+        "compute"
+      ],
+      "pad": 20
+    },
+    {
+      "kind": "region",
+      "label": "Khai thác dữ liệu",
+      "wraps": [
+        "sql",
+        "bi",
+        "kapas",
+        "apps"
+      ],
+      "pad": 20
+    },
+    {
+      "kind": "region",
+      "label": "Data Store",
+      "wraps": [
+        "store-object",
+        "store-parquet",
+        "store-iceberg"
+      ],
+      "pad": 14
+    },
+    {
+      "kind": "security-group",
+      "label": "Quản trị · danh tính · ngữ nghĩa",
+      "wraps": [
+        "keycloak",
         "catalog",
         "ontology"
       ],
@@ -219,106 +396,135 @@
   ],
   "connections": [
     {
-      "from": "users",
-      "to": "ui",
-      "label": "HTTPS",
+      "id": "pipe-dbt",
+      "from": "pipeline",
+      "to": "dbt",
+      "label": "kích hoạt",
+      "variant": "dashed",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "dbt-query",
+      "from": "dbt",
+      "to": "query",
+      "label": "chạy model"
+    },
+    {
+      "id": "compute-lake",
+      "from": "compute",
+      "to": "store-iceberg",
+      "label": "đọc/ghi",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "query-lake",
+      "from": "query",
+      "to": "store-iceberg",
+      "label": "đọc bảng",
+      "variant": "emphasis",
+      "fromSide": "bottom",
+      "toSide": "right"
+    },
+    {
+      "id": "sql-query",
+      "from": "sql",
+      "to": "query",
       "variant": "emphasis"
     },
     {
-      "from": "ui",
-      "to": "keycloak",
-      "label": "SSO",
-      "variant": "security"
+      "id": "bi-query",
+      "from": "bi",
+      "to": "query"
     },
     {
-      "from": "ui",
-      "to": "query-engine",
-      "label": "SQL · REST",
-      "variant": "emphasis",
-      "labelAt": [
-        605,
-        330
-      ]
+      "id": "kapas-query",
+      "from": "kapas",
+      "to": "query"
     },
     {
-      "from": "ui",
-      "to": "userapi"
+      "id": "apps-query",
+      "from": "apps",
+      "to": "query"
     },
     {
-      "from": "ui",
-      "to": "ai"
-    },
-    {
-      "from": "ui",
-      "to": "dbt"
-    },
-    {
-      "from": "ui",
-      "to": "catalog"
-    },
-    {
-      "from": "ui",
-      "to": "ontology"
-    },
-    {
-      "from": "dbt",
-      "to": "query-engine",
-      "label": "chạy model",
-      "fromSide": "right",
-      "toSide": "left"
-    },
-    {
+      "id": "catalog-query",
       "from": "catalog",
-      "to": "query-engine",
+      "to": "query",
       "label": "quét metadata",
-      "fromSide": "right",
+      "fromSide": "top",
       "toSide": "bottom"
     },
     {
-      "from": "ai",
-      "to": "query-engine",
-      "label": "hỏi dữ liệu"
+      "id": "onto-query",
+      "from": "ontology",
+      "to": "query",
+      "label": "ánh xạ dataset",
+      "fromSide": "top",
+      "toSide": "bottom"
     },
     {
-      "from": "query-engine",
-      "to": "sources",
-      "label": "đọc tại chỗ",
-      "variant": "emphasis"
+      "id": "stream-src-ing",
+      "from": "src-stream",
+      "to": "ing-stream"
     },
     {
-      "from": "bi",
-      "to": "query-engine",
-      "label": "kết nối BI",
-      "fromSide": "left",
-      "toSide": "right"
+      "id": "db-cdc",
+      "from": "src-db",
+      "to": "ing-stream",
+      "label": "CDC"
+    },
+    {
+      "id": "api-batch",
+      "from": "src-api",
+      "to": "ing-batch"
+    },
+    {
+      "id": "batch-lake",
+      "from": "ing-batch",
+      "to": "store-iceberg",
+      "label": "ghi Iceberg",
+      "variant": "emphasis",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "stream-lake",
+      "from": "ing-stream",
+      "to": "store-iceberg",
+      "label": "ghi Iceberg",
+      "variant": "emphasis",
+      "fromSide": "right",
+      "toSide": "top"
     }
   ],
   "cards": [
     {
       "dot": "cyan",
-      "title": "Một cửa cho mọi vai trò",
+      "title": "Nạp và biến đổi",
       "items": [
-        "Một giao diện, một lần đăng nhập",
-        "Menu hiển thị theo quyền Keycloak",
-        "Hỗ trợ tiếng Việt và tiếng Anh"
+        "Stream: CDC từ cơ sở dữ liệu và Kafka",
+        "Batch: full load, REST API, file theo lịch",
+        "dbt Studio và Spark chuẩn hóa dữ liệu"
       ]
     },
     {
       "dot": "emerald",
-      "title": "Query Engine là lõi truy vấn",
+      "title": "Federated Query là lõi",
       "items": [
-        "Truy vấn liên nguồn không sao chép",
-        "Mọi dịch vụ đi qua Query Engine để giữ quyền",
-        "BI kết nối qua JDBC/ODBC/Arrow Flight"
+        "Truy vấn liên nguồn, không cần sao chép",
+        "SQL Studio, Superset, Kapas cùng đi qua một cửa",
+        "BI ngoài kết nối qua JDBC, ODBC, Arrow Flight"
       ]
     },
     {
       "dot": "violet",
-      "title": "Dịch vụ chuyên biệt",
+      "title": "Quản trị tập trung",
       "items": [
-        "dbt Studio: biến đổi và pipeline",
-        "Catalog: tìm kiếm, lineage, glossary",
-        "Ontology + AI: ngữ nghĩa và hỏi đáp"
+        "Keycloak SSO cho mọi mô-đun",
+        "Hanas Catalog: glossary, lineage",
+        "Ontology ánh xạ dataset vào nghiệp vụ"
       ]
     }
   ]

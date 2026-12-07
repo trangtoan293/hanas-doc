@@ -5,7 +5,7 @@ sidebar_position: 4
 description: Use Raw and Aggregation Reflections to speed up repeated queries, configure refresh, and monitor status.
 ---
 
-A Reflection is an optimized copy of data that the query engine uses automatically when planning queries. Users still query the original table or view; the engine picks a suitable Reflection if one exists. This page is for data engineers and administrators who need to improve the performance of repeated queries.
+A Reflection is an optimized copy of data that Federated Query uses automatically when planning queries. Users still query the original table or view; the engine picks a suitable Reflection if one exists. This page is for data engineers and administrators who need to improve the performance of repeated queries.
 
 ## Concepts
 

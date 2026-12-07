@@ -1,15 +1,15 @@
 ---
-title: REST API của query engine
-sidebar_label: REST API query engine
+title: REST API của Federated Query
+sidebar_label: REST API Federated Query
 sidebar_position: 2
-description: Các nhóm endpoint REST v3 của query engine và ví dụ cURL gửi SQL, theo dõi job và lấy kết quả.
+description: Các nhóm endpoint REST v3 của Federated Query và ví dụ cURL gửi SQL, theo dõi job và lấy kết quả.
 ---
 
-REST API của query engine cho phép bạn gửi SQL, theo dõi job, quản lý catalog và Reflection bằng HTTP. Trang này dành cho lập trình viên cần tự động hoá các thao tác mà bạn thường làm trong Hanas Console.
+REST API của Federated Query cho phép bạn gửi SQL, theo dõi job, quản lý catalog và Reflection bằng HTTP. Trang này dành cho lập trình viên cần tự động hoá các thao tác mà bạn thường làm trong Hanas Console.
 
 ## Khái niệm
 
-API nằm dưới đường dẫn gốc `/api/v3`, trên cổng web của query engine (mặc định 9047) hoặc qua tên miền gateway của đơn vị bạn. Mọi request gửi JSON và cần header `Authorization: Bearer <PAT>`; xem [Tạo Personal Access Token](index.md).
+API nằm dưới đường dẫn gốc `/api/v3`, trên cổng web của Federated Query (mặc định 9047) hoặc qua tên miền gateway của đơn vị bạn. Mọi request gửi JSON và cần header `Authorization: Bearer <PAT>`; xem [Tạo Personal Access Token](index.md).
 
 Hanas Console còn dùng một số API nội bộ ngoài v3 cho đăng nhập và cài đặt hệ thống. Các API đó không thuộc hợp đồng tích hợp; hãy chỉ dựa vào nhóm endpoint v3 bên dưới.
 
@@ -22,7 +22,7 @@ Hanas Console còn dùng một số API nội bộ ngoài v3 cho đăng nhập v
 | Catalog | `GET /catalog`, `GET /catalog/{id}`, `GET /catalog/by-path/{path}`, `POST /catalog`, `PUT /catalog/{id}`, `DELETE /catalog/{id}` | Liệt kê, đọc, tạo, cập nhật và xoá source, space, folder, view. |
 | Catalog (mở rộng) | `POST /catalog/{id}` (promote dataset), `POST /catalog/{id}/refresh`, `GET /catalog/search`, `POST /catalog/by-ids`, `POST /catalog/by-paths` | Promote file hoặc folder thành dataset, làm mới metadata, tìm kiếm và tra cứu hàng loạt. |
 | Reflection | `GET /reflection/{id}`, `POST /reflection`, `PUT /reflection/{id}`, `DELETE /reflection/{id}` | Quản lý [Reflection](../query/acceleration.md). |
-| User | `POST /user`, `GET /user/{id}`, `PUT /user/{id}`, `GET /user/by-name/{name}` | Quản lý người dùng ở query engine. |
+| User | `POST /user`, `GET /user/{id}`, `PUT /user/{id}`, `GET /user/by-name/{name}` | Quản lý người dùng ở Federated Query. |
 | Source | `/source`, `/source/type` | Danh sách loại nguồn và cấu hình nguồn mà Console dùng. |
 | Role | `/role` và thao tác thành viên | Quản lý role. |
 | Object ACL | `GET/PUT /catalog/{id}/grants` | Đọc và ghi quyền trên đối tượng. |
@@ -31,7 +31,7 @@ Hanas Console còn dùng một số API nội bộ ngoài v3 cho đăng nhập v
 
 :::note Điều kiện
 
-Các nhóm Source, Role, Object ACL, Workload và PAT được Hanas Console gọi, nhưng mức hỗ trợ cụ thể phụ thuộc bản query engine đang chạy. Hãy thử trên môi trường của bạn trước khi dựa vào chúng trong tự động hoá sản xuất. Nhóm SQL, Job, Catalog, Reflection và User là nhóm cốt lõi.
+Các nhóm Source, Role, Object ACL, Workload và PAT được Hanas Console gọi, nhưng mức hỗ trợ cụ thể phụ thuộc bản Federated Query đang chạy. Hãy thử trên môi trường của bạn trước khi dựa vào chúng trong tự động hoá sản xuất. Nhóm SQL, Job, Catalog, Reflection và User là nhóm cốt lõi.
 
 :::
 
@@ -42,7 +42,7 @@ Các nhóm Source, Role, Object ACL, Workload và PAT được Hanas Console g�
 ```mermaid
 sequenceDiagram
   participant C as Client
-  participant Q as Query engine
+  participant Q as Federated Query
   C->>Q: POST /api/v3/sql
   Q-->>C: id của job
   loop Đến trạng thái kết thúc

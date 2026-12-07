@@ -7,17 +7,23 @@ description: Short definitions of the core concepts used throughout Hanas Data P
 
 This page defines concepts you encounter across many components of Hanas Data Platform. Each entry links to a detailed page. For an alphabetical lookup, see the [glossary](../reference/glossary.md).
 
+## Platform and scope
+
+A **module** is a group of features and a backend selected when the deployment is installed. Console uses the module list to show the menus, shortcuts, and pages for the deployment. See [Platform architecture](architecture.md).
+
+A **feature flag** is a global switch an administrator sets, such as **AI Features** or **Develop**. A flag controls availability within the scope of the deployed modules.
+
 ## Data and queries
 
-A **source** is a connection from the query engine to an external data system, such as a relational database or object storage. After you add a source, you browse and query the data without copying it. See [Direct-query data sources](../connect/data-sources.md).
+A **source** is a connection from Federated Query to an external data system, such as a relational database or object storage. After you add a source, you browse and query the data without copying it. See [Direct-query data sources](../connect/data-sources.md).
 
-A **physical dataset** is a table or file in a source that the query engine has recognized, with a schema and an access format. A physical dataset is the original data, not saved SQL. See [Direct-query data sources](../connect/data-sources.md).
+A **physical dataset** is a table or file in a source that Federated Query has recognized, with a schema and an access format. A physical dataset is the original data, not saved SQL. See [Direct-query data sources](../connect/data-sources.md).
 
 A **view** (virtual dataset) is a SQL statement that is saved and named for reuse; the result is computed when queried. See [Workspaces, folders, and views](../query/spaces-and-views.md).
 
 A **workspace** (space) and a **folder** are logical containers for organizing views and datasets, and they are also the unit for granting permissions. See [Workspaces, folders, and views](../query/spaces-and-views.md).
 
-A **Reflection** is a data structure the query engine precomputes and stores to accelerate queries. The planner uses a Reflection only when it finds it suitable, so the benefit depends on the query and the refresh state. See [Accelerate queries with Reflections](../query/acceleration.md).
+A **Reflection** is a data structure Federated Query precomputes and stores to accelerate queries. The planner uses a Reflection only when it finds it suitable, so the benefit depends on the query and the refresh state. See [Accelerate queries with Reflections](../query/acceleration.md).
 
 A **job** is one execution of SQL, with a status, timing, and a profile for analysis. See [Job history and query profiles](../query/jobs.md).
 
@@ -29,11 +35,13 @@ An **Iceberg table** is a lakehouse table in Apache Iceberg format that supports
 
 An **ingestion flow** is a flow that loads data from one source into an Iceberg table. It consists of a connection, source tables, a destination, a schedule, and checkpoints. See [Load data into the lakehouse](../connect/ingestion.md) and [Schedules, checkpoints, and reruns](../connect/ingestion-schedules.md).
 
+A **load engine** executes one ingestion run: for example, OLake for compatible database or Kafka sources, and dlt for REST APIs. The engine is chosen by source type and sync goal.
+
 A **dbt project** is a set of SQL models, tests, and dbt configuration managed in dbt Studio, usually tied to a Git repository. See [dbt Studio](../transform/dbt-studio.md) and [Run, test, and schedule dbt](../transform/dbt-runs.md).
 
 A **Pipeline** is a workflow that orchestrates multiple steps by dependency, schedule, and run identity. See [Pipelines](../transform/pipelines.md).
 
-**Compute** is the execution environment for Spark, PySpark, and notebooks on Kubernetes. See [Compute](../transform/compute.md).
+**Compute Engine** is the execution environment for Spark, PySpark, notebooks, and declarative pipelines on Kubernetes. See [Compute](../transform/compute.md).
 
 ## Metadata governance
 
@@ -59,17 +67,19 @@ A **metric** is a named indicator definition with a formula and time rules, and 
 
 A **Kapas agent** is a preconfigured AI agent with its own tools and skills that helps find data, write SQL, or compute metrics. See [Agents, skills, and tools](../kapas/agents.md) and [Safety in Kapas](../kapas/safety.md).
 
+The **AI panel** is the chat frame on the right edge of Console. Open it with **AI Agent**. The panel selects the initial agent based on the current screen.
+
 **Analytics** is the area that embeds Apache Superset to create BI datasets, charts, and dashboards. See [Analytics with Superset](../bi/superset.md).
 
 ## Identity and access
 
-A **role** is a set of permissions assigned to a user or group; Keycloak roles control access to services, while grants on data objects are checked by the query engine. See [Manage users, groups, and roles](../operate/user-management.md) and [Data access control](../govern/access-control.md).
+A **role** is a set of permissions assigned to a user or group; Keycloak roles control access to services, while grants on data objects are checked by Federated Query. See [Manage users, groups, and roles](../operate/user-management.md) and [Data access control](../govern/access-control.md).
 
 A **PAT** (personal access token) is a personal token that SQL clients or scripts use to call APIs on your behalf. You create a PAT from the account menu, under **Access Tokens**. See [Integration overview](../develop/index.md).
 
 :::note Requirements
 
-Some concepts take effect only when the corresponding component is deployed, for example Ingestion, Hanas Catalog, Ontology, or Kapas. See the [platform architecture](architecture.md).
+Some concepts take effect only when the corresponding module is part of the deployment, for example Ingestion, Hanas Catalog, Ontology, or Kapas. See the [platform architecture](architecture.md).
 
 :::
 

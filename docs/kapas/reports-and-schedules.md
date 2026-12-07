@@ -38,7 +38,7 @@ Sau khi agent trả lời, Kapas đối chiếu những số có gắn tag với
 | `derived` | Số được tính ra từ kết quả. |
 | `unverified` | Không đối chiếu được. |
 
-Mở trích dẫn để xem câu SQL, schema, mã job của query engine và danh tính người chạy. Bạn có thể dùng mã job để xem lại ở [Lịch sử job](../query/jobs.md).
+Mở trích dẫn để xem câu SQL, schema, mã job của Federated Query và danh tính người chạy. Bạn có thể dùng mã job để xem lại ở [Lịch sử job](../query/jobs.md).
 
 :::caution Giới hạn hiện tại
 
@@ -48,7 +48,7 @@ Trích dẫn chỉ kiểm tra các số được gắn tag. Số không có tag 
 
 ## Lịch chạy (Cron job)
 
-Bạn đặt lịch để Kapas gửi một thông điệp hoặc gọi một agent lặp lại theo giờ.
+Lịch chạy được quản lý trong Kapas Console, không phải trong Hanas Console. Bạn đặt lịch để Kapas gửi một thông điệp hoặc gọi một agent lặp lại theo giờ.
 
 ### Các bước
 

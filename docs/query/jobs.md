@@ -2,10 +2,10 @@
 title: Lịch sử job và profile truy vấn
 sidebar_label: Jobs
 sidebar_position: 5
-description: Xem lịch sử job của query engine, lọc theo trạng thái và người dùng, đọc chi tiết SQL, thời gian, profile và hủy job.
+description: Xem lịch sử job của Federated Query, lọc theo trạng thái và người dùng, đọc chi tiết SQL, thời gian, profile và hủy job.
 ---
 
-Mỗi truy vấn chạy qua query engine tạo ra một job. Hanas Console không có menu Jobs riêng; bạn mở danh sách job từ các điểm vào dưới đây để kiểm tra trạng thái, tìm truy vấn chậm hoặc lỗi và đọc profile thực thi.
+Mỗi truy vấn chạy qua Federated Query tạo ra một job. Hanas Console không có menu Jobs riêng; bạn mở danh sách job từ các điểm vào dưới đây để kiểm tra trạng thái, tìm truy vấn chậm hoặc lỗi và đọc profile thực thi.
 
 | Điểm vào | Dùng khi |
 |---|---|

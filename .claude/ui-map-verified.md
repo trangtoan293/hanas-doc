@@ -34,4 +34,4 @@ UI language: English by default; account menu has **Language** (English / Vietna
 - Lakehouse Catalogs: Apache Polaris (Incubating), AWS Glue Data Catalog, Hive 2.x, Hive 3.x, Iceberg REST Catalog, Nessie, Snowflake Open Catalog, Unity Catalog
 - Object Storage: Amazon S3, Azure Storage, Google Cloud Storage, HDFS, NAS / Local Path
 - Databases: Amazon OpenSearch Service, Amazon Redshift, Druid, Elasticsearch, Google BigQuery, IBM Db2, Microsoft Azure Data Explorer, Microsoft Azure Synapse Analytics, Microsoft SQL Server, MongoDB, MySQL, Oracle, PostgreSQL, SAP HANA, Snowflake, Teradata, Vertica
-  (The list also contains an entry for another instance of the query engine itself; describe it as "another query engine instance" and never by vendor name.)
+  (The list also contains an entry for another instance of Federated Query itself; describe it as "another Federated Query instance" and never by vendor name.)

@@ -27,7 +27,7 @@ The host application's backend authenticates the user first and then calls Kapas
 
 :::caution Current limitations
 
-Kapas does not forward the query engine token for embedded requests. Send the end user's token in `meta.user_token` so downstream tools run with that person's permissions, and keep it consistent with the Bearer token. See [Safety in Kapas](../kapas/safety.md).
+Kapas does not forward Federated Query token for embedded requests. Send the end user's token in `meta.user_token` so downstream tools run with that person's permissions, and keep it consistent with the Bearer token. See [Safety in Kapas](../kapas/safety.md).
 
 :::
 
@@ -46,7 +46,7 @@ Kapas does not forward the query engine token for embedded requests. Send the en
 | Synchronous call, returns JSON | `POST /api/agent/sync` |
 | Liveness check | `GET /api/healthz` |
 
-OpenAPI documentation (`/docs`) is usually disabled in production; this does not mean the API does not exist. The `healthz` endpoint reflects only that Kapas has started; it does not confirm that the query engine or Superset is running.
+OpenAPI documentation (`/docs`) is usually disabled in production; this does not mean the API does not exist. The `healthz` endpoint reflects only that Kapas has started; it does not confirm that Federated Query or Superset is running.
 
 ### Create an agent
 

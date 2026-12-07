@@ -2,12 +2,12 @@
 title: Ánh xạ ontology vào dữ liệu
 sidebar_label: Ánh xạ dữ liệu
 sidebar_position: 3
-description: Ánh xạ object type, property và link type vào dataset, khóa và điều kiện join; dùng automap và Mapping Copilot để tăng tốc.
+description: Ánh xạ object type, property và link type vào dataset, khóa và điều kiện join; dùng automap, Mapping Studio và agent mapping để tăng tốc.
 ---
 
-Mapping nối mô hình nghiệp vụ với bảng hoặc view trong query engine. Trang này dành cho tác giả ontology cần biến một concept thành object type có thể truy vấn, kèm property và quan hệ.
+Trong Hanas Data Platform, mapping nối mô hình nghiệp vụ với bảng hoặc view trong Federated Query. Trang này dành cho tác giả ontology cần biến một concept thành object type có thể truy vấn, kèm property và quan hệ.
 
-Mapping nằm ở giai đoạn **Mapping** của [Ontology Workspace](workspace.md). Nó gồm bốn phần: nguồn dữ liệu, property và khóa, relationship, và trải nghiệm record.
+Mapping có hai lối vào cùng một bản nháp: màn **Connect data** của Workbench theo biểu mẫu, và tab **Mapping** của Project IDE theo sơ đồ bảng – concept.
 
 ## Khái niệm
 
@@ -19,12 +19,13 @@ Mapping nằm ở giai đoạn **Mapping** của [Ontology Workspace](workspace.
 | Link mapping | Một hoặc nhiều cặp cột `source_field` và `target_field` dùng để join hai object type. |
 | Grain và date policy | Cách dataset biểu diễn thời gian: không có ngày, snapshot theo ngày hoặc khoảng hiệu lực. |
 
-Dataset binding phải là đường dẫn hợp lệ trong query engine. Với khóa gồm nhiều cột, ontology lưu khóa composite và mã hóa giá trị khi cần dùng trong API, nên bạn không tự ghép chuỗi khóa trong ứng dụng.
+Dataset binding phải là đường dẫn hợp lệ trong Federated Query. Với khóa gồm nhiều cột, ontology lưu khóa composite và mã hóa giá trị khi cần dùng trong API, nên bạn không tự ghép chuỗi khóa trong ứng dụng.
 
 ## Điều kiện cần
 
+- Mô-đun Ontology đã bật.
 - Role `ontology-editor` hoặc `ontology-admin` trong workspace.
-- Dataset đã tồn tại trong query engine và bạn có quyền đọc để kiểm tra schema.
+- Dataset đã tồn tại trong Federated Query và bạn có quyền đọc để kiểm tra schema.
 - Concept đã được chọn là cần runtime. Concept chỉ làm từ vựng không cần mapping.
 
 :::note Điều kiện
@@ -33,14 +34,14 @@ Một entity cần runtime nhưng thiếu dataset hoặc primary key sẽ chặn
 
 :::
 
-## Các bước
+## Các bước trong Workbench
 
 ### 1. Chọn nguồn dữ liệu
 
-1. Từ thẻ project trong **Ontology** > **Explore**, chọn **Open Build** (hoặc mở **Ontology** > **Workbench**), rồi chuyển sang **Mapping**.
-2. Chọn concept cần ánh xạ.
-3. Chọn dataset từ danh sách source, schema, table hoặc view, hoặc dùng đề xuất nguồn của hệ thống.
-4. Kiểm tra schema và mẫu dữ liệu của dataset.
+1. Từ thẻ project trong **Ontology** > **Explore**, chọn **Open Build**, rồi chuyển sang **Connect data**.
+2. Chọn concept cần ánh xạ ở danh sách đối tượng bên trái.
+3. Chọn dataset từ danh sách catalog, source, schema, table hoặc view.
+4. Kiểm tra đường dẫn bảng và điều kiện lọc nguồn nếu có.
 
 Đề xuất nguồn chỉ là gợi ý dựa trên metadata. Hãy xác nhận grain: một dòng là một khách hàng, hay một khách hàng trong một ngày.
 
@@ -54,12 +55,14 @@ Một entity cần runtime nhưng thiếu dataset hoặc primary key sẽ chặn
 
 Capability quyết định operation nào được phép trong [Query DSL](../develop/ontology-query-dsl.md). Planner từ chối request dùng property chưa bật capability tương ứng.
 
+Kiểm tra `searchable` và `filterable` sau khi dùng công cụ tự động. Automap đặt các capability này ở trạng thái tắt cho cột mới. Chọn cột tìm kiếm dựa trên nhu cầu dùng truy vấn tiền tố.
+
 ### 3. Khai báo relationship
 
 1. Chọn quan hệ ngữ nghĩa giữa hai concept, ví dụ khách hàng sở hữu tài khoản.
 2. Chọn cặp cột join. Thêm nhiều cặp nếu khóa gồm nhiều cột, chẳng hạn mã khách hàng và mã đơn vị.
 3. Chọn cardinality và nhập nhãn thuận, nhãn ngược.
-4. Chọn chiều hiển thị trong graph nếu mô hình cho phép.
+4. Chọn chiều hiển thị trong sơ đồ record nếu mô hình cho phép.
 
 Hệ thống không đoán join tùy ý. Join mơ hồ hoặc không hợp lệ được báo trong mapping preview. Cardinality chỉ là khai báo; nó không sửa dữ liệu trùng khóa ở nguồn.
 
@@ -71,38 +74,56 @@ Với dataset snapshot, đặt cột thời gian và chọn `daily_snapshot` là
 |---|---|
 | `none` | Không lọc theo ngày. |
 | `snapshot` | Lọc theo ngày được chọn; có thể dùng ngày mới nhất khi không chọn. |
-| `effective_range` | Chọn record có khoảng hiệu lực chứa ngày được chọn. |
+| `effective_range` | Chọn record có khoảng hiệu lực chứa ngày được chọn, cần khai báo cột bắt đầu và cột kết thúc. |
 
 ### 5. Xem trước và kiểm tra
 
 1. Chạy **mapping preview** để xem chẩn đoán compile.
-2. Xem trước danh sách record, một record cụ thể và graph theo draft.
+2. Xem trước danh sách record, một record cụ thể và sơ đồ theo draft.
 3. Chạy **mapping analysis** để biết mức phủ và các đề xuất còn lại.
-4. Mở **Release** để validate toàn bộ draft.
+4. Mở **Check & publish** để validate toàn bộ draft.
 
-Preview đọc dữ liệu bằng danh tính của bạn. Một người dùng khác có thể thấy kết quả khác nếu có row access hoặc masking khác tại query engine.
+Preview đọc dữ liệu bằng danh tính của bạn. Một người dùng khác có thể thấy kết quả khác nếu có row access hoặc masking khác tại Federated Query.
 
-## Automap và Mapping Copilot
+## Tab Mapping trong Project IDE
 
-Hai công cụ này giúp tăng tốc mapping nhưng không thay thế validation.
+Tab **Mapping** chia công việc thành hai bước.
 
-- **Automap** tự đề xuất và gắn nguồn, cột, khóa và quan hệ dựa trên metadata của dataset. Bạn chạy trên một draft rồi xem lại kết quả.
-- **Mapping Copilot** xử lý các blocker còn lại sau automap. Mỗi đề xuất được lưu thành candidate riêng, chưa sửa draft. Bạn có thể validate candidate, profile khóa và join trong một ngân sách giới hạn, rồi áp dụng hoặc bỏ qua.
+### Bước ① Chọn concept cần map
+
+Bước này mang nhãn **Choose concepts to map** trên thanh bước.
+
+Bước này quyết định concept nào có bảng riêng; lựa chọn được lưu ngay vào bản nháp. Thẻ concept có viền liền xanh và dấu ✓ khi cần map, viền nét đứt khi là từ vựng; vòng tím là gợi ý bật, vòng cam là cần xem lại.
+
+Dùng **Scan for suggestions** để đếm mã trên dữ liệu thật, không dùng model. Rê chuột lên thẻ để đọc lý do, rồi dùng **Enable N suggestions** để nhận các gợi ý chắc chắn trong một lần.
+
+### Bước ② Ánh xạ thuộc tính
+
+Bước này mang nhãn **Map attributes** trên thanh bước.
+
+Bước này vẽ bảng nguồn bên trái và concept bên phải; một đường nối là một mapping. Nút **Map N concepts with no table yet** chạy agent cho các concept chưa có bảng. Chọn một concept để xem kết quả kiểm trên dữ liệu, bảng nguồn, property ↔ cột và khóa. Đường nối màu đỏ nghĩa là agent thấy khóa bị trùng; kiểm tra grain trước khi đổi khóa.
+
+Chọn **Advanced** để mở **Mapping Studio** của bảng đó. Bốn bước gồm **Data source**, **Properties**, **Data relationships** và **User experience**. Chuyển bước khi còn thay đổi chưa lưu thì Studio hỏi trước.
+
+## Automap và agent mapping
+
+- **Map with AI** đề xuất và ghi mapping vào draft. Automap ưu tiên giữ binding đã có và có thể điền thêm property hoặc khóa còn thiếu. Kiểm tra kết quả sau mỗi lượt.
+- Agent mapping xử lý các vấn đề mà nó có thao tác tương ứng. Agent đề xuất thay đổi, sau đó server kiểm tra và áp dụng các mục hợp lệ vào draft.
+
+Trong màn chọn phạm vi của automap, chọn catalog và schema cần đọc. Nếu chọn tất cả schema, phạm vi sẽ mở rộng trong catalog đã chọn.
 
 :::note Điều kiện
 
-Mapping Copilot cần dịch vụ AI và cấu hình tương ứng, xem [Ontology Workspace](workspace.md). Khi chưa cấu hình, bạn vẫn mapping thủ công hoặc dùng automap.
+Automap có thể dùng heuristic khi model không khả dụng. Các luồng agent cần dịch vụ AI và cấu hình tương ứng, xem [Ontology Workspace](workspace.md). Bạn có thể dùng **Scan for suggestions** hoặc ánh xạ thủ công khi chưa bật AI.
 
 :::
-
-Khi áp dụng một candidate, hệ thống ghi lựa chọn vào draft trong một transaction. Hãy chạy lại validation sau đó.
 
 ## Giới hạn
 
 :::caution Giới hạn hiện tại
 
 - Kiểu `array_string` được hiển thị nhưng không hỗ trợ search, filter, sort hoặc aggregate.
-- Cờ `hidden` chỉ điều khiển trình bày. Để chặn cột, dùng masking và grant tại query engine.
+- Cờ `hidden` chỉ điều khiển trình bày. Để chặn cột, dùng masking và grant tại Federated Query.
 - Concept, business group hoặc shared property type không tự tạo dataset binding, link hay metric.
 
 :::
@@ -115,6 +136,8 @@ Khi áp dụng một candidate, hệ thống ghi lựa chọn vào draft trong m
 | Số record bị nhân lên sau khi bật link | Kiểm tra cặp cột join có duy nhất ở phía đích không; thêm cột vào khóa join. |
 | Preview không có record | Kiểm tra quyền đọc, bộ lọc ngày và đường dẫn dataset. |
 | Property không dùng được để lọc | Bật `filterable` rồi validate lại draft. |
+| Agent báo khóa bị trùng | Đổi sang khóa composite hoặc chọn cột khác; panel mapping ghi cột nào trùng. |
+| Chuyển bước trong Mapping Studio bị hỏi | Bước hiện tại còn thay đổi chưa lưu; lưu hoặc bỏ thay đổi trước khi chuyển. |
 
 ## Tiếp theo
 

@@ -2,22 +2,23 @@
 title: Reference
 sidebar_label: Reference
 sidebar_position: 0
-description: Look up terms, ports and endpoints, components and versions, and support channels for Hanas Data Platform.
+description: Quick lookup for terminology, ports and endpoints, components and versions, and support channels for Hanas Data Platform.
 ---
 
-The Reference section collects quick-lookup information, not step-by-step guides. Use it when you need to confirm a term, a connection port, a component version, or how to contact support.
+Use the Reference section when you configure connections, check versions, or submit a support request for Hanas Data Platform.
 
 ## Pages in this section
 
-| Page | Content |
+| Page | Contents |
 |---|---|
-| [Glossary](glossary.md) | Short definitions of terms in alphabetical order, with links to related pages |
-| [Ports and endpoints](ports-and-endpoints.md) | Ports and endpoints of Hanas services |
-| [Components and versions](components-and-versions.md) | List of components and the versions shipped with the release |
-| [Support and maintenance](support.md) | Support channels and maintenance information |
+| [Glossary](glossary.md) | Alphabetical definitions and links to detailed explanations. |
+| [Ports and endpoints](ports-and-endpoints.md) | Kubernetes Service ports, SQL client endpoints, API prefixes, and health check paths. |
+| [Components and versions](components-and-versions.md) | Components by module, versions, and images declared in the Helm installer. |
+| [Support and maintenance](support.md) | Information to provide when reporting an issue, diagnostic collection, and maintenance procedures. |
 
-## When to use this section
+## Related documentation
 
-- If you meet an unfamiliar term while reading the documentation: see [Glossary](glossary.md); core concepts are explained further in [Core concepts](../get-started/concepts.md).
-- If you need to understand the overall layers and services: see [Platform architecture](../get-started/architecture.md).
-- If you are preparing a deployment: use it together with the [Operations overview](../operate/index.md).
+- [Core concepts](../get-started/concepts.md).
+- [Platform architecture](../get-started/architecture.md).
+- [Operations overview](../operate/index.md).
+- [Install with helmfile](../operate/install.md).

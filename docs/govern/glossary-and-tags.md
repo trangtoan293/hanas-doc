@@ -5,76 +5,73 @@ sidebar_position: 3
 description: Xây dựng glossary, quản lý tag và chỉ định người sở hữu cho tài sản dữ liệu trong Hanas Catalog.
 ---
 
-Glossary, tag và ownership giúp mọi người dùng chung một ngôn ngữ về dữ liệu và biết ai chịu trách nhiệm. Trang này dành cho data steward và người sở hữu dữ liệu.
+Data steward và người sở hữu dữ liệu có thể dùng Hanas Catalog trong Hanas Data Platform để định nghĩa thuật ngữ, phân loại tài sản và xác định đầu mối chịu trách nhiệm. Các thông tin này giúp người dùng đánh giá dataset khi tìm kiếm hoặc đọc trang chi tiết.
 
 ## Khái niệm
 
 | Thành phần | Mục đích |
 |---|---|
-| Term | Một thuật ngữ nghiệp vụ có định nghĩa, ví dụ "Khách hàng cá nhân". |
-| Nhóm thuật ngữ (term group) | Thư mục để tổ chức term theo cây phân cấp. |
-| Related terms | Quan hệ giữa các term, giúp người đọc đi từ khái niệm này sang khái niệm liên quan. |
-| Tag | Nhãn nhẹ để phân loại, ví dụ mức nhạy cảm hoặc miền dữ liệu. Mỗi tag có màu. |
-| Owner | Người hoặc nhóm chịu trách nhiệm về tài sản. |
-
-Term mô tả nghĩa nghiệp vụ; tag dùng để lọc và phân loại nhanh. Nếu cùng một khái niệm vừa cần định nghĩa vừa cần lọc, dùng term và để tag cho phân loại kỹ thuật.
+| Term | Thuật ngữ có định nghĩa nghiệp vụ, ví dụ “Khách hàng cá nhân”. |
+| Nhóm thuật ngữ | Thư mục tổ chức term theo miền nghiệp vụ hoặc cấp phân loại. |
+| Related terms | Quan hệ giải thích ý nghĩa hoặc cấu trúc giữa các term. |
+| Tag | Nhãn có thể dùng để lọc tài sản theo miền, tầng dữ liệu hoặc mức nhạy cảm. |
+| Owner | Người hoặc group chịu trách nhiệm về tài sản. |
 
 ## Điều kiện cần
 
 :::note Điều kiện
 
-Mức viewer chỉ đọc. Gắn và gỡ tag, term, owner, sửa mô tả, tạo và sửa định nghĩa tag, quản lý glossary cần mức editor. Xem [Phân quyền dữ liệu](access-control.md).
+Bản triển khai cần bật mô-đun Data Governance. Viewer có thể đọc metadata. Bạn cần mức editor để quản lý glossary, tag và ownership trên các tài sản nằm trong quyền xem. Xem [Phân quyền dữ liệu](access-control.md).
 
 :::
 
 ## Xây dựng glossary
 
-1. Mở **Data Governance** trong Hanas Console, chọn **Glossary**.
-2. Tạo một nhóm thuật ngữ cho miền nghiệp vụ, ví dụ "Khách hàng" hoặc "Tài khoản".
-3. Trong nhóm, tạo term, nhập tên và định nghĩa.
-4. Dùng thao tác thêm **Related terms** để liên kết các term liên quan.
-5. Thêm tài liệu hoặc liên kết giải thích nếu cần.
-6. Gắn term vào các tài sản dữ liệu liên quan.
+1. Mở **Data Governance** trong Hanas Console và chọn **Glossary**.
+2. Chọn **Create Term Group** để tạo nhóm cho một miền nghiệp vụ, chẳng hạn “Khách hàng”.
+3. Chọn **Create Glossary Term** để tạo term và nhập tên, định nghĩa, cùng nhóm chứa term.
+4. Mở **Related Terms** để bổ sung quan hệ với các term liên quan.
+5. Mở **Related Assets** để xem dataset đang gắn term hoặc cập nhật danh sách tài sản.
 
-Bạn có thể đổi tên, di chuyển term giữa các nhóm hoặc xóa chúng.
+Dùng **Contains** khi một khái niệm bao gồm khái niệm khác và **Inherits** khi một khái niệm là một dạng cụ thể của khái niệm khác. Phía nhận hiển thị quan hệ tương ứng dưới tên **Contained by** hoặc **Inherited by**.
+
+Bạn có thể đổi tên, chuyển term sang nhóm khác hoặc xóa term. Nhóm cần rỗng trước khi xóa. Trong cùng nhóm cha, tên term phải khác tên các term còn lại, và tên nhóm con phải khác tên các nhóm con còn lại, kể cả khi chỉ khác hoa thường. Hộp thoại tạo mục giới hạn tên ở 100 ký tự.
 
 ## Quản lý tag
 
-1. Mở **Data Governance**, chọn **Tags**.
-2. Tạo tag mới: nhập tên, mô tả, chọn màu và người sở hữu tag.
-3. Sửa hoặc xóa tag khi cần.
+1. Mở **Data Governance** và chọn **Tags**.
+2. Chọn **Create Tag** để nhập tên, mô tả và chọn màu. Bạn có thể thêm owner cho định nghĩa tag.
+3. Chọn **Edit** ở dòng của tag để cập nhật tên, mô tả hoặc màu.
+4. Mở cột **Applied to** để xem số lượng tài sản gắn tag và đi tới kết quả đã lọc.
 
-:::caution Lưu ý khi xóa tag
+Hộp thoại giới hạn tên tag ở 100 ký tự. Với tag mới, chọn tên không chứa dấu phẩy hoặc dấu ngoặc đơn để tên có thể dùng làm định danh.
 
-Xóa định nghĩa tag sẽ gỡ tag khỏi mọi tài sản đang gắn, kể cả tài sản mà bạn không có quyền xem. Hãy kiểm tra phạm vi trước khi xóa.
+:::caution Giới hạn hiện tại
+
+Xóa định nghĩa tag gỡ tag khỏi các tài sản và cột đã gắn, kể cả tài sản ngoài quyền xem của bạn. Số lượng ở **Applied to** phản ánh phạm vi bạn có quyền xem.
 
 :::
 
 ## Gắn lên tài sản
 
-Bạn gắn tag, term và owner ở nhiều nơi:
+Dùng panel tóm tắt trên trang chi tiết để gắn tag, term hoặc owner ở cấp dataset. Để gắn tag hoặc term ở cấp cột, mở **Columns** và chọn cột cần cập nhật. Sau khi gắn, dùng **Tag**, **Glossary Term** hoặc **Owner** khi tìm kiếm các dataset liên quan.
 
-- Trang chi tiết dataset: cho cả dataset và từng cột.
-- Danh sách kết quả tìm kiếm: gắn nhanh tag hoặc term.
-- Trang chi tiết term hoặc tag: thêm nhiều tài sản cùng lúc.
+Các loại owner có sẵn gồm **Technical Owner**, **Business Owner**, **Data Steward** và **None**. Chọn loại phù hợp với trách nhiệm của người hoặc group mà bạn chỉ định.
 
-Sau khi gắn, bạn có thể lọc kết quả tìm kiếm theo tag, term hoặc owner. Xem [Catalog](catalog.md).
+Khi bảng đích và model dbt được liên kết, Console ưu tiên ghi tag và term cấp dataset vào bản ghi bảng ngoài dbt nếu xác định được bản ghi đó. Cách ghi này giúp giữ nhãn do người dùng bổ sung qua các lần thu thập source dbt.
 
 ## Ví dụ tổ chức
 
-Một nhóm dữ liệu ngân hàng bán lẻ có thể dùng:
-
-| Loại | Giá trị |
+| Loại | Ví dụ trong ngân hàng bán lẻ |
 |---|---|
-| Nhóm term | Khách hàng, Tài khoản, Giao dịch |
-| Term | Khách hàng cá nhân, Số dư khả dụng |
-| Tag | `pii`, `gold`, `deprecated` |
-| Owner | Nhóm dữ liệu khách hàng |
+| Nhóm term | “Khách hàng”, “Tài khoản”, “Giao dịch”. |
+| Term | “Khách hàng cá nhân”, “Số dư khả dụng”. |
+| Tag | `pii` cho cột chứa thông tin cá nhân, `gold` cho dataset ở tầng phục vụ phân tích. |
+| Owner | Group phụ trách dữ liệu khách hàng. |
 
 ## Giới hạn
 
-- Thuộc tính tùy chỉnh thêm từ giao diện chưa được xác nhận là lưu lên máy chủ; không dùng để lưu thông tin quan trọng.
-- Màn hình Domains không còn là trang riêng và được chuyển về tìm kiếm.
+Tag và term mô tả tài sản. Để quy định ai được xem dữ liệu, cấu hình quyền đối tượng hoặc policy ở Federated Query. Xem [Phân quyền dữ liệu](access-control.md).
 
 ## Tiếp theo
 

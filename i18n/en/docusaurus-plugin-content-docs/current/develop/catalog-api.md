@@ -12,7 +12,7 @@ The Hanas Catalog API is the REST API of the Hanas Catalog service. You use it t
 All endpoints are under `/api/v1`, and the service is served under the prefix `/catalog-api`. Through the gateway, the URL has the form `https://<host>/catalog-api/api/v1/...`; the service listens on port 8091 in the cluster.
 
 - Entities are identified by `urn`. JSON data uses camelCase; times are epoch milliseconds.
-- Reading catalog data is at the viewer level: any signed-in account can search, but results include only assets that the account is allowed to see in the query engine.
+- Reading catalog data is at the viewer level: any signed-in account can search, but results include only assets that the account is allowed to see in Federated Query.
 - Interactive OpenAPI documentation is at `/catalog-api/docs`; the health check is at `/catalog-api/health` (no token needed).
 
 ## Authentication and permissions
@@ -20,7 +20,7 @@ All endpoints are under `/api/v1`, and the service is served under the prefix `/
 | Requirement | Details |
 |---|---|
 | Keycloak access token | Header `Authorization: Bearer <access_token>` for every endpoint except health. |
-| Query engine session | A query engine session header (see the example below) when you read or modify query engine assets; a missing or expired session returns 401. |
+| Federated Query session | A Federated Query session header (see the example below) when you read or modify Federated Query assets; a missing or expired session returns 401. |
 | Role | Derived from the Keycloak roles `data-governance-*`: `viewer` (default, no role needed), `editor`, `admin`. |
 
 Metadata ingestion and secret endpoints require the `admin` level; endpoints that write descriptions, tags, glossary, owners, and lineage require the `editor` level or higher. See [Data access control](../govern/access-control.md) and [Authentication and SSO](../operate/identity.md).
@@ -39,7 +39,7 @@ You can confirm your current role with `GET /api/v1/me`, which returns `username
 ```bash
 curl -s -X POST "https://<host>/catalog-api/api/v1/catalog/search" \
   -H "Authorization: Bearer <access_token>" \
-  -H "X-Dremio-Token: <session_token>" \
+  -H "X-Federated-Query-Token: <session_token>" \
   -H "Content-Type: application/json" \
   -d '{"query": "transactions", "start": 0, "count": 10,
        "filters": [{"field": "_entityType", "values": ["DATASET"]}]}'

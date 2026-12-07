@@ -56,7 +56,7 @@ Quản trị viên cần bật chức năng phát triển và triển khai dbt r
 
 Các role dbt gồm `dbt-viewer`, `dbt-editor` và `dbt-admin`. Viewer đọc project, xem lịch sử và thực hiện những thao tác đọc được cho phép; editor phát triển và chạy dbt. Admin quản lý thêm connection, target và các thao tác quản trị project.
 
-Quyền chạy công cụ và quyền truy cập dữ liệu được cấu hình riêng. Một người có quyền sửa model vẫn cần quyền đọc nguồn và ghi vùng đích. Các chính sách trên query engine cũng có phạm vi thực thi riêng đối với đường đọc trực tiếp bằng Spark.
+Quyền chạy công cụ và quyền truy cập dữ liệu được cấu hình riêng. Một người có quyền sửa model vẫn cần quyền đọc nguồn và ghi vùng đích. Các chính sách trên Federated Query cũng có phạm vi thực thi riêng đối với đường đọc trực tiếp bằng Spark.
 
 ## Luồng làm việc khuyến nghị
 

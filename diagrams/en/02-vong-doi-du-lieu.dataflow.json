@@ -15,15 +15,15 @@
         "focus": [
           "oltp",
           "lake",
-          "query-engine"
+          "federated-query"
         ],
-        "note": "Query Engine reads straight from the source; data does not move first."
+        "note": "Federated Query reads straight from the source; data does not move first."
       },
       {
         "id": "bien-doi",
         "label": "Controlled transforms",
         "focus": [
-          "query-engine",
+          "federated-query",
           "dbt",
           "pipeline",
           "mart"
@@ -80,9 +80,9 @@
       "row": 2
     },
     {
-      "id": "query-engine",
+      "id": "federated-query",
       "type": "backend",
-      "label": "Query Engine",
+      "label": "Federated Query",
       "sublabel": "cross-source queries",
       "stage": 1,
       "row": 1,
@@ -149,20 +149,20 @@
     {
       "id": "f-oltp",
       "from": "oltp",
-      "to": "query-engine",
+      "to": "federated-query",
       "label": "connect source",
       "variant": "emphasis"
     },
     {
       "id": "f-lake",
       "from": "lake",
-      "to": "query-engine",
+      "to": "federated-query",
       "label": "read table files",
       "variant": "emphasis"
     },
     {
       "id": "f-dbt",
-      "from": "query-engine",
+      "from": "federated-query",
       "to": "dbt",
       "label": "SQL models"
     },
@@ -220,7 +220,7 @@
       "dot": "emerald",
       "title": "Copy nothing first",
       "items": [
-        "Query Engine reads sources in place",
+        "Federated Query reads sources in place",
         "Copy only into a clean data layer"
       ]
     },

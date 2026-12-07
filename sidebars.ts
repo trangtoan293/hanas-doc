@@ -8,7 +8,7 @@ const sidebars: SidebarsConfig = {
     'index',
     {type: 'category', label: 'Bắt đầu', key: 'get-started', link: {type: 'doc', id: 'get-started/index'}, items: dir('get-started')},
     {type: 'category', label: 'Kết nối dữ liệu', key: 'connect', link: {type: 'doc', id: 'connect/index'}, items: dir('connect')},
-    {type: 'category', label: 'Query Engine', key: 'query', link: {type: 'doc', id: 'query/index'}, items: dir('query')},
+    {type: 'category', label: 'Federated Query', key: 'query', link: {type: 'doc', id: 'query/index'}, items: dir('query')},
     {type: 'category', label: 'Biến đổi & Mô hình hóa', key: 'transform', link: {type: 'doc', id: 'transform/index'}, items: dir('transform')},
     {type: 'category', label: 'Catalog & Quản trị dữ liệu', key: 'govern', link: {type: 'doc', id: 'govern/index'}, items: dir('govern')},
     {type: 'category', label: 'Ontology', key: 'ontology', link: {type: 'doc', id: 'ontology/index'}, items: dir('ontology')},

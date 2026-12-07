@@ -2,10 +2,10 @@
 title: Agents, skills, and tools
 sidebar_label: Agents, skills, and tools
 sidebar_position: 2
-description: The Kapas system agents in Hanas, the tools each agent can use, and how skills support agents.
+description: The Kapas system agents, which agents are filtered out when a module is absent, the tools each agent can use, and how skills support agents.
 ---
 
-Kapas organizes work around **agents**. Each agent has its own instructions, a set of enabled tools and, where needed, attached skills. This page lists the system agents that serve the data platform and their main tool groups.
+In Hanas Data Platform, Kapas organizes work around **agents**. Each agent has its own instructions, a set of enabled tools and, where needed, attached skills. This page lists the system agents, how the AI panel picks an agent, and their main tool groups.
 
 ## Concepts
 
@@ -14,40 +14,42 @@ Kapas organizes work around **agents**. Each agent has its own instructions, a s
 | Agent | An assistant specialized in one task, created from a template. |
 | Tool | An action an agent can call, such as reading a schema, running a query, or creating a chart. |
 | Skill | A package of domain guidance that an agent loads when needed (for example, how to choose a chart). |
-| System agent | An agent provided by Hanas out of the box and visible to all users. |
+| System agent | An agent supplied with Hanas. Availability depends on configuration and grants. |
 
 You can see and use only the tools enabled in an agent's template. One agent does not automatically have all the permissions of another.
 
-## Nine system agents
+## Agents by screen
 
-| Agent | Used for | Channel |
+| Screen | Initial agent | Work |
 |---|---|---|
-| Hanas Analyst | Data Q&A, running metrics, read-only queries, citing figures | Console |
-| Analytics Studio Copilot | Create datasets, charts, and dashboards on Superset | Console, embedded |
-| Dashboard Copilot | Edit dashboards through a YAML spec, validate, then create a draft dashboard | Console, embedded |
-| SQL Copilot | Write, fix, explain, and check SQL in the SQL Editor | Console, embedded |
-| Catalog Steward | Find assets, lineage, and freshness; check and update metadata in Hanas Catalog | Console, embedded |
-| Ontology Assistant | Browse Ontology objects, relationships, and metrics | Console, embedded |
-| Project Copilot | Support dbt projects: models, lineage, dbt commands, board-style reports | Console, embedded |
-| Concept Copilot | Propose concepts and relationships in an Ontology draft | Console, embedded |
-| Mapping Copilot | Propose and check mappings, and handle server-managed blockers | Console, embedded |
+| **SQL Studio** | SQL Copilot | Write, explain, and check SQL using editor context. |
+| **dbt Studio**, **Compute Engine** | Project Copilot | Work with dbt or Compute projects using project context. |
+| **Analytics** | Dashboard Copilot | Validate a spec and apply it to a draft dashboard in Apache Superset. |
+| **Ontology Workspace** | Ontology Assistant | Edit workspace files, validate configuration, and run authorized steps. |
+| **Ontology** › **Dashboard** | Ontology Dashboard | Create and edit components for an [Ontology dashboard](../ontology/dashboard.md). |
+| Other screens | Hanas Analyst or the configured default agent | Ask for figures, find tables, and run read queries with your access. |
+
+With routing configured, Kapas can suggest an agent for the first turn of a new chat. The router selects among Hanas Analyst, SQL Copilot, Project Copilot, and Dashboard Copilot based on the question and screen. When it is unsure, the panel offers a list of agents for you to pick and lets you change agent on the first turn. Ontology Workspace and Ontology Dashboard keep their assigned agents.
+
+## Agents filtered by module
 
 :::note Requirements
 
-An agent works only when its target service is enabled: Superset for the two dashboard agents, Hanas Catalog for Catalog Steward, dbt Studio for Project Copilot, and Ontology for the three Ontology agents.
+The panel filters the agent list and routing suggestions using mapped template IDs. When no suggested agent is available, it uses the screen agent or the default. Each agent needs a connection to the service its tools call.
 
 :::
 
-Points to know:
+| Filtered agents | Required module |
+|---|---|
+| Project Copilot | dbt Studio or Compute Engine |
+| Dashboard Copilot, Analytics Studio Copilot | Analytics |
+| Ontology Assistant, Concept Copilot, Concept Mapping Copilot | Ontology |
 
-- Hanas Analyst does not create dashboards. Requests to build a dashboard are handed to Analytics Studio Copilot.
-- Dashboard Copilot creates only **unpublished** (draft) dashboards. When you import an existing dashboard, Kapas works on a copy and does not modify the original.
-- Concept Copilot and Mapping Copilot write proposals into an Ontology draft. These two agents have no tool to publish an Ontology; publishing is still done by an administrator, see [Ontology governance](../ontology/governance.md).
-- Project Copilot is embedded per dbt project.
+Agents created by your organization depend on their own configuration. For Catalog Steward, verify which metadata service the agent is configured to call.
 
 ## Main tool groups
 
-### Query engine
+### Federated Query
 
 | Tool | Function |
 |---|---|
@@ -56,7 +58,6 @@ Points to know:
 | Check SQL | Uses `EXPLAIN` to validate without returning data. |
 | Safe query (single or batch) | Runs read-only `SELECT`/`WITH`. See [Safety](safety.md). |
 | Read Reflection, user, and role information | Reads metadata only; still follows your permissions. |
-| Save accepted queries | Hanas Analyst saves the question and SQL pair you confirm for later reference. |
 
 ### Ontology and metrics
 
@@ -67,6 +68,7 @@ Points to know:
 | Get object, follow link | Read one object by primary key and follow declared relationships. |
 | Find and run metrics | Build SQL from a metric definition (simple, ratio, derived), then run a read-only query. |
 | Concept and Mapping tools | Read run context, write proposals, check, and handle blockers. |
+| Ontology editor tools | Read, write, edit, delete, and rename files in a workspace; run Validate, Compile, and individual pipeline steps. |
 
 ### BI, catalog, and dbt
 
@@ -74,27 +76,21 @@ Points to know:
 |---|---|
 | Superset | Find existing objects, read dataset context, create or edit datasets, charts, dashboards, and layouts; use dashboard templates. |
 | Dashboard spec | Open, read, edit, write, and undo the spec; validate and apply it as a draft dashboard, with a screenshot for the agent to self-review when available. |
-| Hanas Catalog | Find assets, view lineage, check metadata completeness and freshness; edit descriptions, tags, and owners; create glossary terms. |
+| Catalog | Find assets, view lineage, check metadata completeness and freshness; edit descriptions, tags, and owners; create glossary terms. |
 | dbt | Read and write project files, view models and lineage, run dbt commands, run read-only warehouse queries, and build and render boards. |
+| Compute | List projects, run a notebook cell, and read a run's results and errors. |
 
 Write tools (creating charts, editing metadata, writing dbt files) change real systems. Review the agent's proposal before you confirm; see [Safety](safety.md) for the limits of the approval mechanism.
 
+## Tool approval levels
+
+Use the control below the message box to view the chat's approval level. If the chat has no selected level, the panel shows the agent's default. See [Safety and access control](safety.md) before using an agent with write tools.
+
 ## Skills
 
-Skills attached to an agent provide domain guidance, such as how to choose a chart type by purpose and data shape, the 12-column layout, and how to answer questions about project data. Administrators view and enable skills for each agent in Kapas Console. A skill existing in the system does not mean every agent is using it.
+Skills attached to an agent provide domain guidance, such as how to choose a chart type by purpose and data shape, the 12-column layout, how to answer questions about project data, and how to read and edit ontology files. Administrators view and enable skills for each agent in Kapas Console. A skill existing in the system does not mean every agent is using it.
 
-## Optional agents
 
-In addition to the nine system agents, Kapas can be configured with a documentation Q&A agent (using Knowledge Platform, limited to the knowledge bases you are allowed to access, and selectable with `@`). This agent works only when Knowledge Platform is connected.
-
-## Limitations
-
-:::caution Current limitations
-
-- Embedded agents (Catalog Steward, Project Copilot, and others) are useful only when the host application attaches them to its UI. In Kapas Console, you can still chat directly with each agent.
-- No Hanas MCP server is enabled out of the box. Integration with data services uses built-in tools.
-
-:::
 
 ## Next
 

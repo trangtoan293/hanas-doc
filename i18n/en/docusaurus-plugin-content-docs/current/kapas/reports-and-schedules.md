@@ -38,7 +38,7 @@ After the agent answers, Kapas compares the tagged figures against the query res
 | `derived` | The figure is computed from the result. |
 | `unverified` | It could not be matched. |
 
-Open the citation to see the SQL statement, the schema, the query engine job ID, and the identity of the user who ran it. You can use the job ID to review it in [Job history](../query/jobs.md).
+Open the citation to see the SQL statement, the schema, Federated Query job ID, and the identity of the user who ran it. You can use the job ID to review it in [Job history](../query/jobs.md).
 
 :::caution Current limitations
 
@@ -48,7 +48,7 @@ Citations check only tagged figures. Untagged figures and business interpretatio
 
 ## Schedules (Cron jobs)
 
-You set up a schedule so Kapas sends a message or calls an agent repeatedly on a timetable.
+Schedules are managed in Kapas Console, not in Hanas Console. You set up a schedule so Kapas sends a message or calls an agent repeatedly on a timetable.
 
 ### Steps
 

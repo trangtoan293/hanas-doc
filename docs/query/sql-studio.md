@@ -5,7 +5,7 @@ sidebar_position: 1
 description: Soạn và chạy SQL trong Hanas Console bằng SQL Editor, dùng cây dữ liệu, script, context, Run, nhiều statement, AI Agent và lưu truy vấn thành view.
 ---
 
-SQL Editor là trình soạn thảo SQL trong Hanas Console, mở từ menu **Workspaces** (thẻ **SQL Editor** trên **Home** cũng dẫn tới đây). Bạn dùng nó để khám phá dữ liệu, thử truy vấn và lưu kết quả thành view cho người khác dùng lại. Mỗi lần chạy tạo một job của query engine, nên bạn xem lại được ở tab **History** của trình soạn thảo hoặc trong [Lịch sử job](jobs.md).
+SQL Editor là trình soạn thảo SQL trong Hanas Console, mở từ menu **Workspaces** (thẻ **SQL Editor** trên **Home** cũng dẫn tới đây). Bạn dùng nó để khám phá dữ liệu, thử truy vấn và lưu kết quả thành view cho người khác dùng lại. Mỗi lần chạy tạo một job của Federated Query, nên bạn xem lại được ở tab **History** của trình soạn thảo hoặc trong [Lịch sử job](jobs.md).
 
 ## Bố cục
 

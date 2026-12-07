@@ -2,35 +2,37 @@
 title: Ontology governance
 sidebar_label: Governance
 sidebar_position: 7
-description: The draft, review, publish, and deployment workflow, release gates, audit, roles, and ontology import/export.
+description: The draft, review, publish, and deployment flow, release gates, audit, roles, and ontology import/export.
 ---
 
-This page describes how to control ontology changes: who can do what, which gates a change passes through before it reaches users, and how to export or import definitions between workspaces. It is intended for ontology admins and approvers. In Hanas Console, these actions are under the **Ontology** > **Governance** menu.
+This page covers ontology change control in Hanas Data Platform, from draft permissions to publication and moving definitions between workspaces. It is for ontology admins and approvers. In Hanas Console these operations live under **Ontology** > **Governance**.
 
 ## Roles
 
 | Role | Permissions |
 |---|---|
-| `ontology-viewer` | Read the catalog, records, and queries; manage your own object sets. |
-| `ontology-editor` | Same as viewer, plus author concepts, relationships, mappings, presentation, and metrics; validate and submit drafts. |
-| `ontology-admin` | Same as editor, plus publish, roll back, manage deployments, manage workspaces and templates, and configure AI. |
-| `ontology-action-worker` | A machine account that processes action requests; admins also have this permission. |
+| `ontology-viewer` | Read the catalog, records, and queries; manage own saved filters and personal dashboard. |
+| `ontology-editor` | As viewer, plus author concepts, relationships, mappings, presentation, and metrics; open the Project IDE, validate, and submit drafts. |
+| `ontology-admin` | As editor, plus publish, roll back, deployments, workspace management, templates, and AI configuration. |
+| `ontology-action-worker` | Role for machine accounts that process action requests. Admins can also call worker operations. |
 
-Roles come from the user's identity; see [Manage users, groups, and roles](../operate/user-management.md). The tenant is determined from the token, not from the request content.
+Roles come from the user's identity; see [User, group, and role management](../operate/user-management.md). The tenant is taken from the token, not from the request body.
 
 :::caution Current limitations
 
-A workspace is a project scope, but there is no separate member list for each workspace yet. Access is based on role and tenant. The `hidden` flag and business groups are not permission mechanisms; use grants, row access, and masking in the query engine, see [Data access control](../govern/access-control.md).
+A workspace is a project scope, but there is no separate member list per workspace. Access is based on role and tenant. The `hidden` flag and business groups are not access control; use grants, row access, and masking in Federated Query, see [Data access control](../govern/access-control.md).
 
 :::
 
 ## Draft, review, publish
 
-1. **Draft**: an editor authors the canonical document and manifest. A draft does not change the serving runtime.
-2. **Review**: an editor reviews the impact and submits the draft to `pending_approval`. The draft is locked for editing. The submitter or an admin can withdraw it; an admin can reject it with a reason.
-3. **Publish**: an admin checks the checksum and the compiled preview, approves the revision, then creates and activates the deployment.
+1. **Draft**: an editor authors the canonical document and manifest, in Workbench or the Project IDE. A draft does not change the serving runtime.
+2. **Review**: the editor reviews impact and sends the draft to `pending_approval`. The draft is locked for editing. The submitter or an admin can withdraw it; an admin can reject it with a reason.
+3. **Publish**: an admin checks the checksum and compiles the preview, approves the revision, then creates and activates a deployment.
 
-An admin can publish a valid draft directly, so submitting is not required for admins.
+An admin can publish a valid draft directly, so submitting is not mandatory for an admin.
+
+Both publication flows use a preview to compile the draft against the source schema and compare it with the serving revision. Available actions depend on the screen and role.
 
 ## Revisions and deployments
 
@@ -38,31 +40,37 @@ A revision, an approved revision, a deployment, and the serving runtime are diff
 
 | Deployment step | Meaning |
 |---|---|
-| Prepare | Prepare the projection from the approved revision. |
-| Health check | Check the deployment status. |
-| Preview activate | View the impact of changing the runtime. |
-| Activate | Activate with a generation check to avoid overwrites caused by conflicts. |
+| Prepare | Build the projection from the approved revision. |
+| Health check | Check the deployment's state. |
+| Preview activate | Review the impact of switching the runtime. |
+| Activate | Activate with a generation check to avoid overwriting on conflict. |
 
-The result cache is refreshed when the runtime changes. **Rollback** creates a draft from an older revision and then goes through the same release gates; confirmation is required for operations that destroy dependent resources.
+Cached results are refreshed when the runtime changes. **Rollback** creates a draft from an older revision and goes through the same release gates; it asks for confirmation when the operation removes dependent resources. Version history is kept after a rollback.
 
-## Governance gate
+Archiving a workspace stops its serving deployment and takes the project out of **Explore**. Permanent deletion requires archiving first and releasing the active runtime pointer. Deletion also removes the workspace's revisions, deployments, import sessions, and action requests.
 
-Before release, the system runs the following checks.
+## Governance gates
 
-- Authorization: an editor cannot change the serving state, writeback or action rules, or interfaces, which are in the admin scope. The system compares the privileged parts of the manifest before and after.
-- Checksum: content that changed after the preview must be reviewed again.
+Before release the system runs these checks.
+
+- Permissions: an editor cannot change the serving state, writeback rules, or actions; interfaces are admin scope. The system compares the privileged part of the manifest before and after.
+- Checksum: content changed after preview must be reviewed again.
 - Compile and source schema: datasets, columns, and types must still be valid.
 - Mapping: entities that need a runtime must have a dataset and primary key.
-- Agent: there are no active AI runs.
-- Impact: review dependent resources before a breaking change.
+- Agent: no AI job is running.
+- Impact: dependent resources are reviewed before a breaking change.
 
-This gate relies on roles and release checks. It does not automatically sync data classification from external governance systems to grant runtime permissions.
+These gates rest on roles and release checks. They do not sync classifications from an external governance system to grant runtime access.
+
+### Confirming the removal of live resources
+
+In the Project IDE's **Publish** dialog, an admin reviews the live datasets, fields, and relationships the draft would remove. If removal is the only blocker, acknowledge the list to continue. Fix any other blockers in the draft and reopen the preview. Use **Version history** to compare and inspect earlier revisions.
 
 ## Audit
 
-The audit log records the tenant, actor, action, resource, and details. Important operations such as submit, reject, import, publish, activate, and action requests are all recorded. Admins read the audit log through the UI or API.
+The audit log records tenant, actor, action, resource, and details. Key operations — submit, reject, import, publish, activate, and action requests — are all recorded. An admin reads the audit log through the UI or the API.
 
-The audit log stores ontology changes, not a copy of business data, which remains in the query engine.
+The audit log keeps ontology changes, not a copy of business data, which stays in Federated Query.
 
 ## Import and export
 
@@ -70,36 +78,41 @@ You can export definitions as a ZIP package and import them into another workspa
 
 | Package | Content |
 |---|---|
-| `ossie` | Canonical concepts and relationships, without mappings. |
-| `mapping` | Mappings and manifest, with a reference to the ontology used. |
-| `bundle` | Both the ontology and mappings. |
+| Canonical model | Canonical concepts and relationships, without mappings. |
+| Mapping | Mappings and manifest, with references to the ontology used. |
+| Full bundle | Both ontology and mappings. |
 
-Export prefers the approved revision, then the serving revision, then the draft. The package does not contain records, action approvals, deployment state, or credentials; the system scans for and blocks keys that look like secrets, but this is a check by key name, not a guarantee against leaks in every description string.
+Export prefers the approved revision, then the serving revision, then the draft. A package holds no records, action approvals, deployment state, or credentials; the system scans and blocks secret-like keys, but that is a key-name check, not a guarantee against leakage in free-text descriptions.
 
-The staged import process:
+Import runs in stages:
 
-1. Upload the package to an import session; nothing changes in the runtime yet.
-2. The system reconciles resources by canonical identity, not by display label.
-3. For each resource, choose `CREATE_NEW`, `MATCH_EXISTING`, or `SKIP`; you can apply decisions in bulk.
-4. Resolve blockers, then apply the import to the draft. The write to the draft is atomic.
-5. Validate, review, and publish through the normal process.
+1. Upload the package into an import session; nothing changes in the runtime yet.
+2. The system matches resources by canonical identity, not display label.
+3. For each resource choose `CREATE_NEW`, `MATCH_EXISTING`, or `SKIP`; decisions can be applied in bulk.
+4. Resolve blockers, then apply the import to the draft. The write is atomic.
+5. Validate, review, and publish as usual.
 
-You can also import a canonical YAML or JSON document directly into a draft. The file must be UTF-8, up to 5 MiB. A ZIP package is up to 20 MiB compressed and 50 MiB uncompressed.
+You can also import a canonical YAML or JSON document straight into a draft. Files must be UTF-8 and at most 5 MiB. ZIP packages are at most 20 MiB compressed and 50 MiB uncompressed.
 
 :::caution Current limitations
 
-Excel import and export are not supported. Only YAML, JSON, and ZIP packages are available.
+Excel import and export are not supported. Only YAML, JSON, and ZIP packages. Import in the Project IDE overwrites the whole draft with no per-resource reconciliation step.
 
 :::
+
+## Shared templates
+
+Admins manage templates and versions under **Ontology** > **Settings** > **Shared templates**. See [Banking industry ontology templates](industry-templates.md) for importing seeds, publishing a version, and checking workspace usage.
 
 ## Troubleshooting
 
 | Symptom | Resolution |
 |---|---|
-| Cannot publish | Read the issues in the release preview; end any active agent run. |
-| Checksum mismatch | Reload the draft and review the preview again. |
-| Import is blocked | Resolve the decisions that are still `UNRESOLVED`, or conflicts. |
-| Rollback asks for confirmation | Review the dependent resources that are affected. |
+| Cannot publish | Read the issues in the release preview; stop running agent jobs. |
+| Checksum does not match | Reload the draft and review the preview again. |
+| Import is blocked | Resolve remaining `UNRESOLVED` decisions or conflicts. |
+| Rollback asks for confirmation | Review the affected dependent resources. |
+| Workspace is gone from Explore | Check whether it was archived and whether the deployment is still active. |
 
 ## Next steps
 

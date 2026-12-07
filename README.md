@@ -42,6 +42,6 @@ Sơ đồ kiến trúc được sinh bằng archify (skill nội bộ) từ file
 
 ## Quy ước viết
 
-Xem [.claude/agents/hanas-doc-writer.md](.claude/agents/hanas-doc-writer.md): quy tắc tên gọi (không dùng tên sản phẩm upstream, chỉ gọi "query engine", "Kapas", "Hanas Catalog"), văn phong, nhãn mức hoàn thiện tính năng (`Điều kiện`, `Giới hạn hiện tại`, `Preview`) và cấu trúc trang.
+Xem [.claude/agents/hanas-doc-writer.md](.claude/agents/hanas-doc-writer.md): quy tắc tên gọi (không dùng tên sản phẩm upstream, chỉ gọi "Federated Query", "Kapas", "Hanas Catalog"), văn phong, nhãn mức hoàn thiện tính năng (`Điều kiện`, `Giới hạn hiện tại`, `Preview`) và cấu trúc trang.
 
 Khi sửa một trang tiếng Việt, cập nhật trang tương ứng trong `i18n/en/...` trong cùng thay đổi.

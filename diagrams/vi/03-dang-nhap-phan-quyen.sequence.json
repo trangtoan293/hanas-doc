@@ -17,9 +17,9 @@
           "user",
           "ui",
           "keycloak",
-          "query-engine"
+          "federated-query"
         ],
-        "note": "Keycloak cấp danh tính; Query Engine nhận cùng người dùng đó."
+        "note": "Keycloak cấp danh tính; Federated Query nhận cùng người dùng đó."
       },
       {
         "id": "catalog-quyen",
@@ -27,9 +27,9 @@
         "focus": [
           "ui",
           "catalog",
-          "query-engine"
+          "federated-query"
         ],
-        "note": "Catalog hỏi query engine xem người dùng được thấy bảng nào."
+        "note": "Catalog hỏi Federated Query xem người dùng được thấy bảng nào."
       },
       {
         "id": "dbt-quyen",
@@ -38,7 +38,7 @@
           "ui",
           "dbt",
           "keycloak",
-          "query-engine"
+          "federated-query"
         ],
         "note": "Không dùng tài khoản dịch vụ chung; audit ghi đúng người."
       }
@@ -76,9 +76,9 @@
       "sublabel": "dbt runner"
     },
     {
-      "id": "query-engine",
+      "id": "federated-query",
       "type": "backend",
-      "label": "Query Engine",
+      "label": "Federated Query",
       "sublabel": "engine · ACL"
     }
   ],
@@ -123,9 +123,9 @@
     },
     {
       "from": "ui",
-      "to": "query-engine",
+      "to": "federated-query",
       "y": 258,
-      "label": "phiên query engine (SSO)",
+      "label": "phiên Federated Query (SSO)",
       "variant": "security"
     },
     {
@@ -137,13 +137,13 @@
     },
     {
       "from": "catalog",
-      "to": "query-engine",
+      "to": "federated-query",
       "y": 330,
       "label": "user được thấy gì?",
       "variant": "security"
     },
     {
-      "from": "query-engine",
+      "from": "federated-query",
       "to": "catalog",
       "y": 358,
       "label": "danh sách được phép",
@@ -167,12 +167,12 @@
       "from": "dbt",
       "to": "keycloak",
       "y": 458,
-      "label": "đổi sang token query engine",
+      "label": "đổi sang token Federated Query",
       "variant": "security"
     },
     {
       "from": "dbt",
-      "to": "query-engine",
+      "to": "federated-query",
       "y": 486,
       "label": "SQL dưới tên user",
       "variant": "emphasis"
@@ -205,7 +205,7 @@
       "type": "backend"
     },
     {
-      "participant": "query-engine",
+      "participant": "federated-query",
       "from": 324,
       "to": 366,
       "type": "backend"
@@ -223,7 +223,7 @@
       "type": "security"
     },
     {
-      "participant": "query-engine",
+      "participant": "federated-query",
       "from": 480,
       "to": 504,
       "type": "backend"
@@ -235,14 +235,14 @@
       "title": "Một danh tính",
       "items": [
         "Keycloak là nơi duy nhất quản lý user và role",
-        "Query Engine nhận đúng người dùng qua SSO"
+        "Federated Query nhận đúng người dùng qua SSO"
       ]
     },
     {
       "dot": "cyan",
       "title": "Quyền không bị sao chép",
       "items": [
-        "Catalog hỏi query engine, không tự giữ bản ACL riêng",
+        "Catalog hỏi Federated Query, không tự giữ bản ACL riêng",
         "Bảng không được phép thì không hiện"
       ]
     },

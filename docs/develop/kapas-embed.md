@@ -210,7 +210,7 @@ Cần thêm hai việc ở môi trường thật: nút Stop (gọi API dừng v�
 
 :::caution Giới hạn hiện tại
 
-- Với Embed API, backend của bạn chịu trách nhiệm gửi đúng token người dùng cuối. Kapas không tự đổi token query engine như trong Console. Xem [An toàn](../kapas/safety.md).
+- Với Embed API, backend của bạn chịu trách nhiệm gửi đúng token người dùng cuối. Kapas không tự đổi token Federated Query như trong Console. Xem [An toàn](../kapas/safety.md).
 - Tích hợp nhúng không có tự kết nối lại; backend và frontend phải tự xử lý như ở [Kapas API](kapas-api.md).
 - `meta.app` là ngữ cảnh, không phải quyền. Luôn kiểm tra quyền của người dùng với resource ở backend của bạn.
 - Hanas Analyst không có kênh `embed`; dùng agent khác hoặc Kapas Console.

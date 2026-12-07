@@ -2,10 +2,10 @@
 title: Job history and query profiles
 sidebar_label: Jobs
 sidebar_position: 5
-description: View the query engine's job history, filter by status and user, read SQL, timing, and profile details, and cancel jobs.
+description: View Federated Query's job history, filter by status and user, read SQL, timing, and profile details, and cancel jobs.
 ---
 
-Every query that runs through the query engine creates a job. Hanas Console has no standalone Jobs menu; you open the job list from the entry points below to check status, find slow or failed queries, and read execution profiles.
+Every query that runs through Federated Query creates a job. Hanas Console has no standalone Jobs menu; you open the job list from the entry points below to check status, find slow or failed queries, and read execution profiles.
 
 | Entry point | Use it when |
 |---|---|

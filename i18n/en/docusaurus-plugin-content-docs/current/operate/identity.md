@@ -2,107 +2,70 @@
 title: Authentication and SSO with Keycloak
 sidebar_label: Authentication and SSO
 sidebar_position: 6
-description: Realm, clients, roles, mappers, SSO across components, token exchange, and how to tell public URLs from internal URLs in Keycloak.
+description: Realm, clients, roles, mappers, token exchange, and how to tell public URLs from internal URLs in Keycloak.
 ---
 
-import Diagram from '@site/src/components/Diagram';
-
-Hanas Data Platform uses Keycloak as its shared identity provider. This page describes the realm, clients, roles, and how components use tokens, so you can configure and diagnose sign-in.
+Hanas Data Platform uses Keycloak to issue identities for Hanas Console and its services. This page is for administrators configuring realms, clients, application permissions, and sign-in through the gateway.
 
 ## Realm and administrator accounts
 
-The whole platform uses one application realm, named `data-platform` in the sample configuration. There are two different kinds of administration:
+The sample configuration uses the `data-platform` application realm. Keycloak administrators use the `master` realm to administer Keycloak. The application administrator uses the application realm to sign in to the Console and authorized modules.
 
-- Keycloak administration: sign in to the `master` realm. This is used for the Admin API and Admin Console.
-- Application administration: a user in the application realm, granted the `admin`, `ontology-admin`, and `ingest-admin` roles and realm management permissions by the seed Job.
+For a local Keycloak installation, the seed Job prepares the realm, clients, roles, and application administrator. If you leave this account's email empty, the installer derives it from the username and Console hostname domain. Set an explicit email if your identity setup requires a verified address. The seed Job can import Vietnamese and English translations into the realm. When enabled, it reapplies the bundled translation keys each time the Job runs.
 
-Keycloak runs in production mode, accepts `X-Forwarded-*` headers from the gateway, and uses the public hostname. The seed Job creates the realm before the query engine starts.
+## Clients and application permissions
 
-## Clients
+| Client or client group | Purpose |
+|---|---|
+| Console UI client, `odc` by default | Public browser client. |
+| Federated Query OAuth client, `hd` by default | Confidential client with a callback to the Console. |
+| `bootstrap` | Client used by the bootstrap Job. |
+| `superset` and the Kapas client | Application sign-in clients. The Kapas client ID is case sensitive. |
+| `ontology-web` and `ontology` | Browser client and token exchange client. |
+| `dbt` | Holds dbt and Compute roles. The seed configures token exchange when the corresponding client secret is present. |
+| `data-governance` | Holds Hanas Catalog roles. |
+| Iceberg catalog management UI client | Public PKCE client. The seed adds it when both the catalog and management UI are enabled. |
 
-| Client ID | Type | Role |
-|---|---|---|
-| `odc` | Public SPA, PKCE | Signs in to Hanas Console; has the `groups` mapper. |
-| `hd` | Confidential | OAuth for the query engine; the callback returns to the Console SSO sign-in page. |
-| `superset` | Confidential | Superset sign-in. |
-| `bootstrap` | Direct access grant | Used by the bootstrap Job during the first installation. |
-| `ontology-web` | Public SPA | Audience for tokens that tools use to call back into Ontology. |
-| `ontology` | Confidential | Token exchange for the Ontology integration. |
-| `dbt` | Role holder, sign-in disabled | Holds the client roles for dbt and Compute. |
-| `data-governance` | Role holder, sign-in disabled | Holds the Hanas Catalog roles. |
+:::note Conditions
 
-The Kapas client ID is case-sensitive and must match the seeded value exactly:
-
-```yaml
-clients:
-  kapas: KaPaS
-```
-
-Changing the case makes Keycloak treat it as a different client, and Kapas cannot sign in.
-
-:::note Requirements
-
-Some clients exist only when the corresponding feature is enabled or when the client name is set in the environment configuration. Role holder clients are not created if the corresponding key is left empty.
+Assign the roles for the enabled modules. Some applications use a separate role-holding client and login client. See the keys in the [configuration reference](configuration.md).
 
 :::
 
-## Roles and how they map to applications
-
-Realm roles: `admin`, `user`, `ontology-viewer`, `ontology-editor`, `ontology-admin`, `ingest-admin`, `ingest-viewer`. The seed Job groups client roles into the composite realm role `admin`.
-
-| Component | Roles to assign |
+| Component | Role or condition |
 |---|---|
-| Ontology | Realm roles `ontology-viewer`, `ontology-editor`, `ontology-admin`. The `admin` role alone does not guarantee ontology permissions. |
-| dbt | Client roles `dbt-viewer`, `dbt-editor`, `dbt-admin` on the `dbt` client. |
-| Compute | `compute-user`, `compute-admin` on the `dbt` client; running jobs also requires `dbt-editor` or higher. |
-| Hanas Catalog | `data-governance-viewer`, `data-governance-editor`, `data-governance-admin`. Users without a role are treated as viewers. |
-| Ingestion | `ingest-admin`, `ingest-viewer`; the team comes from the `groups` claim. |
-| Superset | `superset_admin` maps to the Admin role and `superset_user` to Gamma; roles are synchronized at every sign-in. |
+| Ontology | `ontology-viewer`, `ontology-editor`, `ontology-admin`. Use realm roles or roles on the configured application client. |
+| dbt | `dbt-viewer`, `dbt-editor`, `dbt-admin`. |
+| Compute | `compute-user` or `compute-admin`, plus the dbt permissions needed for project operations. |
+| Hanas Catalog | `data-governance-viewer`, `data-governance-editor`, `data-governance-admin`. Asset visibility also depends on data permissions. |
+| Ingestion | `ingest-viewer`, `ingest-admin`. Flow permissions also depend on ownership and sharing. |
+| Superset | `superset_admin` maps to Admin and `superset_user` maps to Gamma in the installer configuration. |
+| Iceberg catalog management UI | The `service_admin` role provides administration. The user needs a principal matching `preferred_username` and an appropriate catalog principal role. |
 
-The `groups` mapper adds the `groups` claim, with full paths (for example `/crm`), to the access token, ID token, and userinfo. The seed Job does not grant permissions to users that already exist.
+By default, the seed Job adds client roles to the composite `admin` realm role. Review its grants and the `keycloakSeed.compositeAdmin.skipClients` exclusions before assigning this role. When enabled, the `groups` mapper puts full group paths in tokens, supporting flows such as sharing an ingestion with a group.
 
-:::caution Current limitations
+## Sign-in and token exchange
 
-The `skipClients` setting is empty by default, so every client role is grouped into `admin`. This is convenient for the initial installation but is not a least-privilege design. Review it before using the platform in a multi-user environment.
+The browser signs in through Keycloak. With a locally installed Federated Query deployment, OAuth is routed through the coordinator that issued the state and returns to the Console. Other applications validate Keycloak tokens against their configured issuer, audience, and roles.
 
-:::
+Superset uses OAuth for sign-in and can exchange a token with Federated Query under the user's identity. The PAT Job prepares the actor PAT for a local Superset installation. When using Ontology and Kapas together, check exchange permissions and audiences for calls in both directions. In the Console, **Settings** > **Integrations** > **External Tokens** manages external token settings. Personal access tokens are under **Access Tokens** in the account menu.
 
-## SSO and token exchange
+For platform-managed dbt runner connections, the installer selects token exchange when the public issuer uses HTTPS. For an HTTP issuer, it selects per-user PATs. After signing in, users can open dbt Studio or a related module so that the Console provisions a PAT. Check Federated Query permissions if the connection still fails.
 
-<Diagram name="03-dang-nhap-phan-quyen" alt="One sign-in, permissions follow the user" />
+## Reuse an existing Keycloak
 
-1. The browser signs in to Keycloak through the `odc` client. The applications share the realm, but each backend still verifies tokens and permissions on its own.
-2. The query engine exchanges the OIDC code on the server side and issues its own session. Hanas Console also obtains a Keycloak token to call other services.
-3. Ontology accepts tokens with a configured audience; when a token lacks the `tenant` claim, Ontology derives it from the client that issued the token.
-4. When Ontology calls Kapas chat, or Kapas calls a tool back, the token is exchanged (RFC 8693) for the matching audience. Keycloak must allow these exchanges; having a client secret does not mean the client has exchange permission.
-5. Superset signs in through OAuth, then exchanges the token to the query engine, using the local admin PAT as the actor and the current user as the subject. The configuration describing this flow stops on error and does not fall back to the proxy account's permissions.
-6. Hanas Catalog checks permissions against the viewer's query engine session. Scheduled sources use a service PAT or a dedicated service account, which differs from the viewer's identity.
+Set the Keycloak root URL in `existing.keycloak` and the realm name in `realm`. By default, the deployment uses clients already configured in that realm. If you enable `keycloakSeed.existingRealm.enabled`, the Job uses separate administrator credentials to configure clients and roles. Grant the necessary permissions and review existing clients before enabling it.
 
-There is no end-to-end verification yet of token exchange permissions and claims in a real environment; check them as described in [Health checks and monitoring](health-checks.md).
+For an existing Federated Query deployment, configure the public PKCE client used by the Console's token exchange flow. The first audience must match the engine's External Token Provider. See the example in the [configuration reference](configuration.md).
 
-In the UI, tokens for external integrations are managed under **Settings** > **Integrations** > **External Tokens**. Your personal tokens are under the account menu, **Access Tokens**.
+## Verify URLs and credentials
 
-## Public URLs and internal URLs
+Use the public URL for issuers, redirect URIs, and browser-side steps. A backend can read JWKS over internal DNS while still validating the public issuer. In the installer configuration, Kapas needs to reach JWKS through the public hostname.
 
-Mixing up the two kinds of URL is a common cause of sign-in failures.
-
-| Flow | URL to use |
-|---|---|
-| Browser sign-in, iframes, redirect URIs, issuer in tokens | Public URL with the correct scheme and port. |
-| Query engine calling Keycloak | Internal URL; the authentication URL opened in the browser is the public URL. |
-| Ontology, dbt, and Ingestion verifying JWTs | Compare `iss` with the public issuer, and fetch JWKS through the internal URL. |
-| Kapas, Superset | Use the public issuer; pods must resolve the public domain name through the gateway. |
-| Hanas Catalog | Verifies the signature and expiry through internal JWKS and does not check `iss`, as described in the chart. |
-| Console to query engine | Pinned to the master coordinator through headless DNS, so the node that issued the OAuth state handles the callback. |
-
-Console provides the public URL to the SPA and the internal URL to the User API. If you put the internal Service DNS name into a public URL, the browser cannot resolve it and sign-in does not complete.
-
-## Troubleshooting
-
-For `Invalid state` errors, `401` errors in Ontology, and Kapas sign-in, see [Troubleshooting](troubleshooting.md).
+To change the application administrator password managed by the seed Job, update `keycloak.appAdminPassword` in the deployment secrets file and rerun the seed through the deployment procedure. The seed Job can reset the password to the value in this file. Manage the `master` realm password and Federated Query local administrator password through their own lifecycle, then verify sign-in and dependent Jobs.
 
 ## Next steps
 
-- [Manage users, groups, and roles](user-management.md).
-- [API gateway and domain names](gateway.md).
-- [Configuration reference](configuration.md).
+- [Manage users, groups, and roles](user-management.md)
+- [API gateway and domains](gateway.md)
+- [Troubleshooting](troubleshooting.md)

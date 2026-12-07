@@ -204,7 +204,7 @@ Returned errors keep `detail` and add `code`, `message`, and `request_id`; the `
 | 409 | State conflict. |
 | 422 | Invalid DSL: property lacks the capability, invalid operator, or tree too deep or too large. |
 | 429 | Request budget exhausted. |
-| 502, 503, 504 | Query engine or service error or timeout; retry according to `Retry-After` if present. |
+| 502, 503, 504 | Federated Query or service error or timeout; retry according to `Retry-After` if present. |
 
 The `code` values and `message` text in the examples are illustrative only; use the HTTP code to handle errors.
 

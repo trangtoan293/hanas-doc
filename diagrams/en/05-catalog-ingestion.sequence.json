@@ -80,7 +80,7 @@
       "id": "source",
       "type": "external",
       "label": "Source",
-      "sublabel": "Query Engine · Oracle · dbt"
+      "sublabel": "Federated Query · Oracle · dbt"
     }
   ],
   "segments": [
@@ -241,7 +241,7 @@
       "title": "Easy to scale",
       "items": [
         "Many runners work in parallel safely",
-        "Dedicated Query Engine connector with lineage views"
+        "Dedicated Federated Query connector with lineage views"
       ]
     }
   ]

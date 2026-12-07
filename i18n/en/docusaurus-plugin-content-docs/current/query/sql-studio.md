@@ -5,7 +5,7 @@ sidebar_position: 1
 description: Write and run SQL in Hanas Console with the SQL Editor, using the data tree, scripts, context, Run, multiple statements, the AI Agent panel, and saving queries as views.
 ---
 
-The SQL Editor is the SQL editor in Hanas Console, opened from the **Workspaces** menu (the **SQL Editor** card on **Home** also leads here). You use it to explore data, try queries, and save results as views for others to reuse. Each run creates a query engine job, so you can review it later in the editor's **History** tab or in [Job history](jobs.md).
+The SQL Editor is the SQL editor in Hanas Console, opened from the **Workspaces** menu (the **SQL Editor** card on **Home** also leads here). You use it to explore data, try queries, and save results as views for others to reuse. Each run creates a Federated Query job, so you can review it later in the editor's **History** tab or in [Job history](jobs.md).
 
 ## Layout
 

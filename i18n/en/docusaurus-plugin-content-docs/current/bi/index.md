@@ -2,10 +2,10 @@
 title: Dashboards and BI
 sidebar_label: Dashboards & BI
 sidebar_position: 0
-description: Build dashboards with Superset in Hanas Console or connect external BI tools to the query engine.
+description: Build dashboards with Superset in Hanas Console or connect external BI tools to Federated Query.
 ---
 
-Hanas Data Platform supports analysis in two ways: use Apache Superset embedded in Hanas Console, or connect your existing BI tools to the query engine. This section is for analysts, BI developers, and administrators preparing connections.
+Hanas Data Platform supports analysis in two ways: use Apache Superset embedded in Hanas Console, or connect your existing BI tools to Federated Query. This section is for analysts, BI developers, and administrators preparing connections.
 
 ## Pages in this section
 
@@ -24,12 +24,12 @@ Hanas Data Platform supports analysis in two ways: use Apache Superset embedded 
 
 ```mermaid
 flowchart LR
-    G["Gold: marts and views"] --> Q["Query engine"]
+    G["Gold: marts and views"] --> Q["Federated Query"]
     Q --> S["Superset in Console"]
     Q --> X["Power BI, Tableau, Excel"]
 ```
 
-Both approaches read through the query engine, so [workspaces and views](../query/spaces-and-views.md) and [Reflections](../query/acceleration.md) apply to both. Have BI read the gold layer or standardized views instead of bronze tables.
+Both approaches read through Federated Query, so [workspaces and views](../query/spaces-and-views.md) and [Reflections](../query/acceleration.md) apply to both. Have BI read the gold layer or standardized views instead of bronze tables.
 
 :::note Requirements
 

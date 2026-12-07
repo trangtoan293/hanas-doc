@@ -1,63 +1,56 @@
 ---
-title: dbt Studio — projects and IDE
+title: dbt Studio — projects and the IDE
 sidebar_label: dbt Studio
 sidebar_position: 1
-description: Create dbt projects, develop models in the IDE, check SQL, and manage changes with Git in Hanas Console.
+description: Create and share dbt projects, configure targets and table locations, and develop models in Hanas Console.
 ---
 
-dbt Studio in Hanas Data Platform helps you develop SQL models, test data, and manage projects directly in Hanas Console. This page guides analytics engineers and data engineers in preparing a project before running or scheduling dbt.
+dbt Studio in Hanas Data Platform helps analytics engineers develop SQL models, test data, and manage project code in Hanas Console.
 
 ## Concepts
 
-A project contains SQL models, YAML files, macros, packages, and configuration for dbt. A connection identifies the target system; a target identifies the set of configuration used for one execution environment.
-
-The IDE provides a file tree, an editor, Source Control, and the compile, preview, query, and explain tools. The project lineage is built from the dbt manifest and shows dependencies between models.
-
-| Component | Purpose |
-|---|---|
-| Model | A SQL statement that defines the output data and can reference other models. |
-| Source | A declaration of the source tables the project uses. |
-| Test | A data check based on declared conditions. |
-| Macro, package | Reuse logic and project components. |
-| Connection, target | Choose the connection destination and the run environment configuration. |
-| Git | Store history and exchange changes with the repository. |
+A project includes models, source declarations, tests, macros, and packages. A connection identifies the target system. Each target is a configuration in `profiles.yml` that dbt can use for a run. The manifest provides model-level dependencies for lineage in the IDE.
 
 ## Requirements
 
 :::note Requirements
 
-dbt Studio requires the development feature to be enabled and the dbt runner to be serving. You need `dbt-editor` or `dbt-admin` to create projects, edit files, use Git, and run dbt. `dbt-viewer` can only use the read operations that are allowed.
+The deployment needs the dbt module and dbt runner. You need a `dbt-viewer`, `dbt-editor`, or `dbt-admin` role and access to the project. Creating a project requires `dbt-editor` or higher. Running on **Compute Engine (Spark)** also requires the Compute module and `compute-user` or higher.
 
 :::
 
-A dbt administrator prepares connections and attaches connections and targets to the project. Query engine admin permission does not automatically grant `dbt-admin`.
+## Create and share a project
 
-:::caution Current limitations
+1. Open **dbt Studio** → **Projects** and select **New project**. Use **Restore from backup** if you have a backup package.
+2. Enter the **Project name** and choose `dbt init`, the Data Vault template, or **Clone from Git repository**. For private repositories, use a PAT for HTTPS or a private key for SSH.
+3. Set initial sharing. The form defaults to **Everyone with a dbt role: edit**. Choose **Only me** or **Everyone with a dbt role: view** to restrict access.
+4. Select **Create project**, then check the connection and target before running dbt.
 
-dbt projects share a common workspace: people with a dbt role see the projects, connection names, schedules, and runs in the workspace. Do not use creating a separate project as a permission boundary between teams.
+The `dbt init` option removes the example models and their tests. In an empty project, **Build All** can complete without building any models. For the Data Vault template, review the business keys and history rules before use.
 
-:::
+| Project level | Access |
+|---|---|
+| **Can view** | Read code, lineage, schedules, runs, and logs. Use read tools such as **Preview**, **Compile**, and **Explain query plan**. |
+| **Can run** | Also run dbt commands, generate docs, and cancel runs. |
+| **Can edit** | Also edit code, change the project through Git, set variables, manage schedules, and download a backup. |
+| **Can manage** | Also change sharing and move the project to the Trash from the project list. |
 
-## Prepare a project
+Each level includes the previous levels. The project owner and `dbt-admin` have management access. Use **Share** in the IDE to grant access to a person, a Keycloak group, or everyone with a dbt role. The `dbt-viewer` role caps access at view. Restoring from the Trash and permanently deleting a project through the Console are available to `dbt-admin`.
 
-1. Open **dbt Studio** in Hanas Console. The menu has three sub-items: **Projects**, **Explore**, and **Orchestrate**. The landing page shows Recent projects and Quick actions (Create project, Manage connections, Run history), plus the **Open IDE**, **New project**, and **User guide** buttons.
-2. Choose **New project**, or the **Import** or **Clone** action, whichever fits your existing code source.
-3. Enter a meaningful project name that matches the naming conventions of your development team.
-4. Choose a template if you are starting from a template, or provide the repository when cloning existing code.
-5. Ask a dbt administrator to attach the connection and target used for the project's development environment.
-6. Open the project to check the file structure, packages, and source declarations before you edit models.
+The overview counts **Models** from available manifests and reports projects without a manifest separately. **Failed runs (24 h)** opens the failed run list. Use **?** to replay the tour for the current screen.
 
-A project can be created from the Data Vault template. You still need to review the business keys, source schema, and history rules of the template before using it.
+## Work in the IDE
 
-## Develop your first model
+The top bar shows the project, Git branch, and target. The file tree and **Source Control** are on the left. The editor offers **Preview**, **Compile**, **Run**, and **Args** for a model. See the results in **Query**, **Compiled SQL**, or **Terminal**. If someone else holds the edit session, the IDE opens in read-only mode.
 
-The example below assumes a bronze table already exists and is declared as a source in the project. The names in the example are illustrative; replace them with your actual sources and tables.
+The right rail contains the dbt command menu, **Project settings**, and the docs button. The docs button changes from **Generate and view dbt docs** to **View dbt docs** after generation. You can share the docs page link with anyone who has view access to the project. The IDE's **Delete Project** button is available to `dbt-admin` and sits outside the command menu.
 
-Declare the source in a YAML file of the project:
+### Develop a model
+
+This example uses the `account` table from the `bronze_retail` source. Declare the source in the project's YAML before referencing it from SQL.
 
 ```yaml
 version: 2
-
 sources:
   - name: bronze_retail
     database: Lakehouse
@@ -66,57 +59,53 @@ sources:
       - name: account
 ```
 
-Create a model named `stg_retail_account.sql` in the project:
-
 ```sql
-select
-    account_id,
-    customer_id,
-    account_status
+-- models/staging/stg_retail_account.sql
+select account_id, customer_id, account_status
 from {{ source('bronze_retail', 'account') }}
 ```
 
-This model keeps the grain of one row per source record. If the source stores multiple versions or CDC, you need to add logic to select the version and handle deletes appropriately.
+1. Create the model and save the file before checking it.
+2. Select **Compile** to inspect the SQL after dbt resolves references and configuration.
+3. Select **Preview** to inspect sample data. Use **Explain query plan** in the menu next to **Preview** to inspect the plan.
+4. Select **Run** to build the model on the selected target. Watch the result in **Terminal**.
+5. Add descriptions and tests in YAML before scheduling the model.
 
-1. Select the model file in the file tree to open the project's SQL editor.
-2. Save your edits before you use the check or run operations on the model.
-3. Choose **Compile** to see the SQL generated after dbt processes the configuration and references.
-4. Choose **Preview** to see sample data and check column names, data types, and null values.
-5. Choose **Explain** when you need to see the query plan of the compiled SQL.
-6. Add descriptions and tests in YAML before you move the model to the official run step.
+## Connections, targets, and table locations
 
-Preview helps you find query errors and data structure problems; you still need to run tests and reconcile the results. Viewers can only submit read SQL in the `SELECT` or `WITH` group through the read tools that are allowed.
+The `dev` target uses the project connection. A `dbt-admin` manages connections, attaches the project connection, configures additional targets, and can regenerate `profiles.yml`. Federated Query administration does not grant the dbt admin role.
+
+:::note Requirements
+
+The platform Federated Query connection uses the caller's identity. In PAT mode, Hanas Console obtains a per-user PAT from your signed-in session when you open dbt Studio. In token exchange mode, the runner uses the Keycloak flow. Scheduled runs use the schedule creator's identity and the deployment's authentication requirements.
+
+:::
+
+A **Compute Engine (Spark)** target runs commands that need a warehouse in a Spark driver. **Compile**, **Preview**, and docs generation wait for a Spark session. The first operation may wait for resources. See [Compute](compute.md) for namespaces and execution behavior.
+
+### Where tables go
+
+Under **Project settings** → **General** → **Where tables go**, users with edit access select a Federated Query target, the Lakehouse source, and a **Folder**, then select **Save location**. The line above the editor shows the destination for the selected target.
+
+Table, incremental, seed, and snapshot outputs use a storage location such as `<source>.<folder>`. A model's schema, when set, is appended according to the adapter's rules. Views use the connection's space. A model's `database` setting does not change the table storage location.
+
+The location falls back from the target to the project if they use the same connection, then to the connection. The final default is shared `$scratch`, where identically named models may overwrite each other. New projects on a platform connection with a configured Lakehouse receive their own folder. When the project manages its own `profiles.yml`, that profile controls the destination. Studio-managed profiles carry the `# managed-by: dbt-studio` marker.
 
 ## Work with Git
 
-Source Control supports viewing diffs, stage, unstage, commit, branch, fetch, pull, and push. Branch merge, conflict resolution, and stash operations support development workflows from a shared repository.
+1. Open **Source Control**, review the diff, and stage the files for one change.
+2. Enter a message and select **Commit**.
+3. Sync the branch from the remote before selecting **Push** if the remote has newer commits. Resolve conflicts, stage the resolved files, and finish the merge.
 
-1. Open **Source Control** to check the changed files and diffs before adding them to a commit.
-2. Stage the files that belong to the same change so the commit history has a clear scope.
-3. Enter a message describing the business or technical change, then choose **Commit**.
-4. Sync the branch from the remote before you push if the repository already has new commits from other members.
-5. Resolve each conflict in the file, stage the resolved version, and complete the merge.
-6. Choose **Push** to send commits to the remote using your own Git credentials.
-
-Git credentials are managed per user. Initializing Git or adding or changing a remote requires dbt admin permission; regular development Git operations require editor or higher.
-
-When someone is editing the project, the edit session mechanism coordinates write access on the project. Talk to the person who is editing before you change the same model or switch a shared branch.
-
-## Limitations
-
-Lineage in the IDE is currently available at the model level from the manifest; runner column lineage is not provided. View column lineage in Hanas Catalog once the connector has collected enough schema and transformation information.
-
-Python running locally in the runner is a conditional feature and is off by default. For PySpark or notebooks on a cluster, use Compute and the corresponding permissions.
+Git PATs and SSH keys are stored per user and project. Only a `dbt-admin` can initialize Git or change the configured remote. Git operations that modify the project require edit access and an edit session.
 
 ## Troubleshooting
 
 | Symptom | What to check |
 |---|---|
-| The dbt menu does not appear | Check the development feature and the dbt role, then sign in again. |
-| The IDE is read-only | Check the viewer role and the project's edit session status. |
-| You cannot select a connection or target | Ask a dbt admin to check the configuration attached to the project. |
-| Compile fails on a source or ref | Check the declared names, dependencies, and installed packages. |
-| Git refuses to switch branches | Commit, stash, or resolve unsaved changes before checkout. |
+| The IDE is read-only | Check your role, project access, and the edit-session message. |
+| Compile cannot resolve a source or ref | Check the declared names and installed packages. |
+| Changing the table location has no effect | Check the target, whether Studio manages the profile, and the fully qualified table name after the next run. |
 
 ## Next steps
 

@@ -5,19 +5,20 @@ sidebar_position: 0
 description: Tra cứu thuật ngữ, cổng và endpoint, thành phần và phiên bản, kênh hỗ trợ của Hanas Data Platform.
 ---
 
-Mục Tham chiếu tập hợp thông tin tra cứu nhanh, không hướng dẫn từng bước. Bạn dùng mục này khi cần xác nhận một thuật ngữ, một cổng kết nối, phiên bản thành phần hoặc cách liên hệ hỗ trợ.
+Mục Tham chiếu tập hợp các thông tin bạn cần khi cấu hình kết nối, kiểm tra phiên bản hoặc gửi yêu cầu hỗ trợ cho Hanas Data Platform.
 
 ## Các trang trong mục này
 
 | Trang | Nội dung |
 |---|---|
-| [Thuật ngữ](glossary.md) | Định nghĩa ngắn các thuật ngữ theo thứ tự chữ cái, kèm liên kết tới trang liên quan |
-| [Cổng và endpoint](ports-and-endpoints.md) | Cổng và endpoint của các dịch vụ Hanas |
-| [Thành phần và phiên bản](components-and-versions.md) | Danh sách thành phần và phiên bản đi kèm bản phát hành |
-| [Hỗ trợ và bảo trì](support.md) | Kênh hỗ trợ và thông tin bảo trì |
+| [Thuật ngữ](glossary.md) | Định nghĩa theo thứ tự chữ cái và liên kết đến các trang giải thích chi tiết. |
+| [Cổng và endpoint](ports-and-endpoints.md) | Cổng Kubernetes Service, endpoint của SQL client, tiền tố API và đường dẫn kiểm tra sức khỏe. |
+| [Thành phần và phiên bản](components-and-versions.md) | Thành phần theo mô-đun, phiên bản và image được khai báo trong bộ cài Helm. |
+| [Hỗ trợ và bảo trì](support.md) | Thông tin cần gửi khi báo sự cố, cách thu thập chẩn đoán và quy trình bảo trì. |
 
-## Khi nào dùng mục này
+## Tài liệu liên quan
 
-- Gặp thuật ngữ chưa quen khi đọc tài liệu: xem [Thuật ngữ](glossary.md); khái niệm cốt lõi được giải thích thêm trong [Khái niệm chính](../get-started/concepts.md).
-- Cần hiểu tổng thể các lớp và dịch vụ: xem [Kiến trúc nền tảng](../get-started/architecture.md).
-- Chuẩn bị triển khai: kết hợp với [Tổng quan vận hành](../operate/index.md).
+- [Khái niệm chính](../get-started/concepts.md).
+- [Kiến trúc nền tảng](../get-started/architecture.md).
+- [Tổng quan vận hành](../operate/index.md).
+- [Cài đặt bằng helmfile](../operate/install.md).

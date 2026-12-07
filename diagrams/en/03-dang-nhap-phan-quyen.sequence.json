@@ -17,9 +17,9 @@
           "user",
           "ui",
           "keycloak",
-          "query-engine"
+          "federated-query"
         ],
-        "note": "Keycloak issues identity; Query Engine receives the same user."
+        "note": "Keycloak issues identity; Federated Query receives the same user."
       },
       {
         "id": "catalog-quyen",
@@ -27,9 +27,9 @@
         "focus": [
           "ui",
           "catalog",
-          "query-engine"
+          "federated-query"
         ],
-        "note": "Catalog asks Query Engine which tables the user may see."
+        "note": "Catalog asks Federated Query which tables the user may see."
       },
       {
         "id": "dbt-quyen",
@@ -38,7 +38,7 @@
           "ui",
           "dbt",
           "keycloak",
-          "query-engine"
+          "federated-query"
         ],
         "note": "No shared service account; audit records the right person."
       }
@@ -77,9 +77,9 @@
       "sublabel": "dbt runner"
     },
     {
-      "id": "query-engine",
+      "id": "federated-query",
       "type": "backend",
-      "label": "Query Engine",
+      "label": "Federated Query",
       "sublabel": "engine · ACL"
     }
   ],
@@ -124,9 +124,9 @@
     },
     {
       "from": "ui",
-      "to": "query-engine",
+      "to": "federated-query",
       "y": 258,
-      "label": "Query Engine session (SSO)",
+      "label": "Federated Query session (SSO)",
       "variant": "security"
     },
     {
@@ -138,13 +138,13 @@
     },
     {
       "from": "catalog",
-      "to": "query-engine",
+      "to": "federated-query",
       "y": 330,
       "label": "what can user see?",
       "variant": "security"
     },
     {
-      "from": "query-engine",
+      "from": "federated-query",
       "to": "catalog",
       "y": 358,
       "label": "allowed list",
@@ -168,12 +168,12 @@
       "from": "dbt",
       "to": "keycloak",
       "y": 458,
-      "label": "swap for Query Engine token",
+      "label": "swap for Federated Query token",
       "variant": "security"
     },
     {
       "from": "dbt",
-      "to": "query-engine",
+      "to": "federated-query",
       "y": 486,
       "label": "SQL as the user",
       "variant": "emphasis"
@@ -206,7 +206,7 @@
       "type": "backend"
     },
     {
-      "participant": "query-engine",
+      "participant": "federated-query",
       "from": 324,
       "to": 366,
       "type": "backend"
@@ -224,7 +224,7 @@
       "type": "security"
     },
     {
-      "participant": "query-engine",
+      "participant": "federated-query",
       "from": 480,
       "to": 504,
       "type": "backend"
@@ -236,14 +236,14 @@
       "title": "One identity",
       "items": [
         "Keycloak is the only place managing users and roles",
-        "Query Engine gets the exact user via SSO"
+        "Federated Query gets the exact user via SSO"
       ]
     },
     {
       "dot": "cyan",
       "title": "Permissions are not copied",
       "items": [
-        "Catalog asks Query Engine; it keeps no ACL copy",
+        "Catalog asks Federated Query; it keeps no ACL copy",
         "Tables not permitted stay hidden"
       ]
     },

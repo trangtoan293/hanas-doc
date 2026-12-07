@@ -1,17 +1,17 @@
 ---
-title: Query Engine
-sidebar_label: Query Engine
+title: Federated Query
+sidebar_label: Federated Query
 sidebar_position: 0
-description: Vai trò của query engine trong Hanas Data Platform và các trang hướng dẫn truy vấn, semantic layer, tăng tốc và vận hành.
+description: Vai trò của Federated Query trong Hanas Data Platform và các trang hướng dẫn truy vấn, semantic layer, tăng tốc và vận hành.
 ---
 
-Query engine là thành phần thực thi SQL của Hanas Data Platform. Mọi truy vấn từ Hanas Console, công cụ BI, JDBC, ODBC hay Arrow Flight đều đi qua query engine, trên cả dữ liệu trong lakehouse lẫn các nguồn kết nối trực tiếp.
+Federated Query là thành phần thực thi SQL của Hanas Data Platform. Mọi truy vấn từ Hanas Console, công cụ BI, JDBC, ODBC hay Arrow Flight đều đi qua Federated Query, trên cả dữ liệu trong lakehouse lẫn các nguồn kết nối trực tiếp.
 
 Mục này dành cho analyst, data engineer và quản trị viên cần viết SQL, tổ chức view, bảo trì bảng Iceberg và theo dõi hiệu năng.
 
 ## Vai trò trong nền tảng
 
-Query engine đảm nhận bốn việc chính:
+Federated Query đảm nhận bốn việc chính:
 
 - Cung cấp một lớp SQL thống nhất trên bảng Apache Iceberg và các nguồn dữ liệu đã kết nối.
 - Lưu view và cấu trúc workspace, folder làm semantic layer cho người dùng nghiệp vụ.
@@ -20,7 +20,7 @@ Query engine đảm nhận bốn việc chính:
 
 ```mermaid
 flowchart LR
-    A["Hanas Console, BI, JDBC, ODBC, Arrow Flight"] --> Q["Query engine"]
+    A["Hanas Console, BI, JDBC, ODBC, Arrow Flight"] --> Q["Federated Query"]
     Q --> L[("Bảng Iceberg trong lakehouse")]
     Q --> S[("Nguồn kết nối trực tiếp")]
     Q --> R[("Reflection")]
@@ -43,4 +43,4 @@ flowchart LR
 
 - [Nguồn dữ liệu truy vấn trực tiếp](../connect/data-sources.md).
 - [JDBC, ODBC và Arrow Flight](../develop/sql-clients.md).
-- [REST API của query engine](../develop/query-engine-api.md).
+- [REST API của Federated Query](../develop/federated-query-api.md).

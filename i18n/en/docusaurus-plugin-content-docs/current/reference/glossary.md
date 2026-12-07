@@ -2,10 +2,10 @@
 title: Glossary
 sidebar_label: Glossary
 sidebar_position: 1
-description: Glossary of Hanas Data Platform terms in alphabetical order, each with a short definition and a link to the related page.
+description: Alphabetical glossary of Hanas Data Platform terms, each with a short definition and a link to the related page.
 ---
 
-This table explains terms commonly found in the Hanas Data Platform documentation, in alphabetical order. For core concepts, see also [Core concepts](../get-started/concepts.md).
+This glossary explains terms used throughout Hanas Data Platform documentation, in alphabetical order. For core concepts, see also [Core concepts](../get-started/concepts.md).
 
 ## A
 
@@ -41,7 +41,7 @@ This table explains terms commonly found in the Hanas Data Platform documentatio
 
 ## D
 
-**Dashboard**: a collection of charts in Analytics. See [Analytics with Superset](../bi/superset.md).
+**Dashboard** is a display for data. In Analytics, a dashboard brings together Apache Superset charts. Ontology has a dashboard in Preview. See [Analytics with Superset](../bi/superset.md) and [Dashboard on ontology data](../ontology/dashboard.md).
 
 **Data Vault**: a modeling method that uses hubs, links, and satellites. See [Modeling standards](../transform/modeling-standards.md).
 
@@ -49,13 +49,15 @@ This table explains terms commonly found in the Hanas Data Platform documentatio
 
 **dbt project**: a collection of dbt models, tests, and configuration. See [dbt Studio](../transform/dbt-studio.md).
 
-**Dimension**: an attribute used to group data during aggregation. See [Metrics](../ontology/metrics.md).
+**Deployment** is the installation configuration for an environment. The installer uses `HANAS_DEPLOYMENT` to select a file in `environments/deployments/`. See [Install with helmfile](../operate/install.md).
+
+**Dimension** is an attribute used to group data for aggregation. See [Metrics](../ontology/metrics.md).
 
 ## E
 
-**Engine**: a group of resources that executes queries in the query engine. See [Engines, queues, and workload orchestration](../query/workload-management.md).
+**Engine**: a group of resources that executes queries in Federated Query. See [Engines, queues, and workload orchestration](../query/workload-management.md).
 
-**External BI**: a BI tool outside Console that connects to the query engine. See [Connect external BI tools](../bi/external-bi.md).
+**External BI**: a BI tool outside Console that connects to Federated Query. See [Connect external BI tools](../bi/external-bi.md).
 
 ## F
 
@@ -75,11 +77,11 @@ This table explains terms commonly found in the Hanas Data Platform documentatio
 
 **Hanas Console**: the platform's shared web UI. See [Hanas Console tour](../get-started/console-tour.md).
 
-**helmfile**: a tool that declares the deployment of multiple Helm releases to Kubernetes. See [Install with helmfile](../operate/install.md).
+**Helmfile**: a tool for declaring multiple Helm releases on Kubernetes. See [Install with helmfile](../operate/install.md).
 
 ## I
 
-**Iceberg catalog**: a lookup service for Iceberg tables; different from Hanas Catalog. See [Iceberg tables](../query/iceberg-tables.md).
+**Iceberg catalog** is a service that resolves Iceberg table names to the locations of their metadata files in object storage. See [Iceberg tables](../query/iceberg-tables.md).
 
 **Iceberg table**: a lakehouse table in Apache Iceberg format. See [Iceberg tables](../query/iceberg-tables.md).
 
@@ -87,13 +89,15 @@ This table explains terms commonly found in the Hanas Data Platform documentatio
 
 **Ingestion flow**: a load flow made up of a source, a destination, a schedule, and checkpoints. See [Load data into the lakehouse](../connect/ingestion.md).
 
+**Sharing** (Ingestion): granting view, run, edit, or manage on an ingestion flow to a user or group. See [Sharing](../govern/sharing.md).
+
 **Interface** (Ontology): a shared contract that multiple object types can implement. See [Ontology concepts](../ontology/concepts.md).
 
 ## J
 
 **JDBC, ODBC**: driver standards for applications and BI tools to query through SQL. See [JDBC, ODBC, and Arrow Flight](../develop/sql-clients.md).
 
-**Job**: one SQL execution in the query engine. See [Job history and query profiles](../query/jobs.md).
+**Job**: one SQL execution in Federated Query. See [Job history and query profiles](../query/jobs.md).
 
 ## K
 
@@ -113,13 +117,15 @@ This table explains terms commonly found in the Hanas Data Platform documentatio
 
 **Mapping**: the mapping of object types, properties, and relationships to datasets. See [Map the ontology to data](../ontology/mapping.md).
 
-**Masking**: hiding or transforming column values according to a policy attached to the column, applied when querying through the query engine. See [Data access control](../govern/access-control.md).
+**Masking**: hiding or transforming column values according to a policy attached to the column, applied when querying through Federated Query. See [Data access control](../govern/access-control.md).
 
 **Medallion**: a multi-layer architecture of Bronze, Silver, and Gold. See [Modeling standards](../transform/modeling-standards.md).
 
 **Metadata ingestion**: collecting metadata from sources into Hanas Catalog. See [Metadata ingestion](../govern/metadata-ingestion.md).
 
 **Metric**: an indicator with a name, a formula, and time rules in the Ontology. See [Metrics](../ontology/metrics.md).
+
+**Module** is a group of features selected in the deployment configuration. The module list controls service installation and the corresponding entries in Hanas Console. See the [Configuration reference](../operate/configuration.md).
 
 ## O
 
@@ -133,9 +139,9 @@ This table explains terms commonly found in the Hanas Data Platform documentatio
 
 ## P
 
-**PAT** (personal access token): a personal token for clients and scripts to call APIs. See [Integration overview](../develop/index.md).
+**PAT** (personal access token) is a personal token issued by Federated Query for client and script authentication. See [Integration overview](../develop/index.md).
 
-**Physical dataset**: a table or file in a source that the query engine has recognized. See [Directly queryable data sources](../connect/data-sources.md).
+**Physical dataset**: a table or file in a source that Federated Query has recognized. See [Directly queryable data sources](../connect/data-sources.md).
 
 **Pipeline**: a workflow that orchestrates multiple steps. See [Pipelines](../transform/pipelines.md).
 
@@ -149,7 +155,7 @@ This table explains terms commonly found in the Hanas Data Platform documentatio
 
 ## Q
 
-**Query engine**: the component that executes SQL and manages views, jobs, and Reflections. See [Query engine](../query/index.md).
+**Federated Query**: the component that executes SQL and manages views, jobs, and Reflections. See [Federated Query](../query/index.md).
 
 **Queue**: a queue that routes queries to an engine. See [Engines, queues, and workload orchestration](../query/workload-management.md).
 
@@ -159,23 +165,29 @@ This table explains terms commonly found in the Hanas Data Platform documentatio
 
 **Reflection**: a precomputed data structure that speeds up queries. See [Accelerate queries with Reflections](../query/acceleration.md).
 
-**Role**: a set of permissions assigned to a user or group. See [Manage users, groups, and roles](../operate/user-management.md).
+**Release** is a named installation of a chart managed by Helm. The installer’s `releases` block allows release names to be overridden. See the [Configuration reference](../operate/configuration.md).
 
-**Row access policy**: a policy that filters rows based on who is querying, applied when querying through the query engine. See [Data access control](../govern/access-control.md).
+**Role** is a set of permissions assigned to a user or group. See [Manage users, groups, and roles](../operate/user-management.md).
+
+**Row access policy**: a policy that filters rows based on who is querying, applied when querying through Federated Query. See [Data access control](../govern/access-control.md).
 
 ## S
 
+**ServiceAccount for Compute** is the Kubernetes identity `compute-runner` created by the chart by default. The Compute container uses it to call the in-cluster Kubernetes API without a kubeconfig. See [Deployment architecture](../operate/deployment-architecture.md).
+
 **Skill** (Kapas): a package of guidance and tools that helps an agent perform a type of task. See [Agents, skills, and tools](../kapas/agents.md).
+
+**Smoke test** is a quick post-installation check. The installer script checks releases and workloads, internal connectivity, authentication, and public routes. The script currently reads the default environment’s configuration and secrets. See [Health checks and monitoring](../operate/health-checks.md).
 
 **Snapshot**: the state of an Iceberg table at a point in time, used for time travel. See [Iceberg tables](../query/iceberg-tables.md).
 
-**Source**: a connection from the query engine to an external data system. See [Directly queryable data sources](../connect/data-sources.md).
+**Source**: a connection from Federated Query to an external data system. See [Directly queryable data sources](../connect/data-sources.md).
 
 **Spark**: the distributed processing engine used in Compute. See [Compute](../transform/compute.md).
 
-**SQL Editor**: the Console area to write and run SQL, opened from the **Workspaces** menu. See [SQL Editor](../query/sql-studio.md).
+**SQL Studio** is the area in Hanas Console where you write and run SQL. See [SQL Studio](../query/sql-studio.md).
 
-**SSE** (server-sent events): a mechanism for receiving streamed responses from the Kapas API. See [Kapas API and SSE](../develop/kapas-api.md).
+**SSE** (server-sent events) is a mechanism for sending events from a server. Kapas uses SSE to stream responses, and Compute uses it for run events. See [Kapas API and SSE](../develop/kapas-api.md) and [Compute](../transform/compute.md).
 
 **Superset**: the open-source BI tool used in Analytics. See [Analytics with Superset](../bi/superset.md).
 
@@ -193,4 +205,4 @@ This table explains terms commonly found in the Hanas Data Platform documentatio
 
 ## W
 
-**Workspace** (space): a logical container that holds folders and views, and also the unit for granting permissions. See [Workspaces, folders, and views](../query/spaces-and-views.md).
+**Workspace** (space) is a logical container for folders and views. Federated Query supports grants on workspaces and folders. See [Workspaces, folders, and views](../query/spaces-and-views.md) and [Data access control](../govern/access-control.md).

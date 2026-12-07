@@ -2,36 +2,49 @@
 title: Tải tệp lên
 sidebar_label: Tải tệp lên
 sidebar_position: 2
-description: Tải tệp CSV, JSON, Parquet hoặc Excel lên workspace từ cây DATA của SQL Editor và chọn định dạng trước khi lưu thành dataset.
+description: Tải tệp cục bộ lên home space từ SQL Studio, chọn định dạng, xem trước dữ liệu và lưu thành physical dataset.
 ---
 
-Trang này hướng dẫn bạn tải một tệp cục bộ lên workspace của mình để truy vấn ngay bằng SQL. Cách này phù hợp với dữ liệu tham chiếu nhỏ hoặc tệp dùng một lần; với dữ liệu thường xuyên cập nhật, hãy dùng [nguồn dữ liệu](./data-sources.md) hoặc [Ingestion](./ingestion.md).
+Bạn có thể tải một tệp cục bộ lên **Hanas Data Platform** để truy vấn bằng SQL. Quy trình này phù hợp với tệp tham chiếu hoặc tệp dùng trong một lần phân tích, như danh sách mã loại giao dịch.
 
-## Các bước
+## Điều kiện cần
 
-1. Mở [SQL Editor](../query/sql-studio.md) (menu **Workspaces**) và tìm **DATA** trong cây dữ liệu.
-2. Chọn workspace cá nhân (home) hoặc một folder bên trong, rồi chọn thao tác **Upload**.
-3. Chọn tệp bằng nút duyệt hoặc kéo thả vào hộp thoại. Đặt tên dataset nếu cần.
-4. Ở bước tiếp theo, chọn **Format** phù hợp và chỉnh tuỳ chọn. Bản xem trước cập nhật theo thiết lập của bạn.
-5. Nếu bản xem trước báo lỗi (ví dụ CSV sai dấu phân tách), đổi tuỳ chọn rồi xem lại.
-6. Lưu. Tệp trở thành physical dataset trong folder đã chọn; mở trong SQL Editor hoặc tạo view.
+:::note Điều kiện
 
-## Định dạng hỗ trợ
+Quản trị viên phải bật tính năng tải tệp của Federated Query. Bạn cần quyền ghi vào home space hoặc folder đích trong home space.
 
-| Định dạng | Tuỳ chọn chính |
+:::
+
+Chuẩn bị một tệp có định dạng mà Federated Query đọc được. Với tệp văn bản, xác định trước dấu phân tách cột và kiểm tra xem dòng đầu chứa tên cột hay dữ liệu.
+
+## Tải lên và xem trước
+
+1. Mở **SQL Studio** trong **Hanas Console**.
+2. Trong cây **DATA**, tìm home space có tên bắt đầu bằng `@`.
+3. Mở menu thao tác của home space hoặc folder đích.
+4. Chọn **Upload file**.
+5. Kéo tệp vào vùng tải lên hoặc chọn **browse** để mở trình chọn tệp.
+6. Kiểm tra trường **Name**. Console đề xuất tên tệp đã bỏ phần mở rộng. Dùng tên khác nếu folder đích đã có dataset cùng tên.
+7. Chọn **Next** để đưa tệp vào vùng lưu trữ tạm.
+8. Chọn **Format** phù hợp. Nếu bạn đổi tuỳ chọn, đợi bản xem trước tải lại rồi kiểm tra tên và số cột.
+9. Chọn **Save** để tạo physical dataset trong folder đã chọn.
+
+Sau khi lưu, tìm dataset trong cây **DATA**. Mở truy vấn cho dataset để kiểm tra dữ liệu đã lưu. Nếu cần dùng lại một tập cột hoặc điều kiện lọc, lưu truy vấn dưới dạng view trong [workspace](../query/spaces-and-views.md).
+
+## Chọn định dạng
+
+| Định dạng | Tuỳ chọn cần kiểm tra |
 |---|---|
-| Văn bản có phân tách (CSV, TSV) | Dấu phân tách cột (phẩy, tab, gạch đứng), dấu trích dẫn, dấu thoát, dấu phân tách dòng, ký tự chú thích, lấy dòng đầu làm tiêu đề, bỏ qua dòng đầu, cắt khoảng trắng tiêu đề |
-| JSON | Không có tuỳ chọn |
-| Parquet | Tuỳ chọn riêng của Parquet trong hộp thoại |
-| Excel, XLS | Tên sheet, lấy dòng đầu làm tiêu đề, mở rộng ô gộp |
+| **Text (delimited)** | **Column Delimiter**, **Quote**, **Escape**, **Line Delimiter** và **Comment**. Dùng **Extract Column Names** nếu dòng đầu chứa tên cột. Có thể bỏ dòng đầu hoặc cắt khoảng trắng trong tên cột. |
+| **JSON** | Hộp thoại không có tuỳ chọn bổ sung. |
+| **Parquet** | Hộp thoại có **Ignore Other File Formats**. Với tệp đơn, hãy kiểm tra đã chọn đúng định dạng Parquet. |
+| **Excel**, **XLS** | Chọn **Sheet Name** khi cần đọc một sheet cụ thể. Kiểm tra **Extract Column Names** và **Expand Merged Cells**. |
 
-Hộp thoại còn liệt kê các định dạng bảng Iceberg và Delta Lake. Đây là định dạng áp dụng cho dữ liệu dạng folder; với một tệp đơn lẻ, hãy chọn các định dạng ở trên.
-
-## Giới hạn
+Ví dụ, với tệp TSV có hàng tiêu đề, chọn **Text (delimited)**, đặt **Column Delimiter** là **Tab** và bật **Extract Column Names**. So sánh tên và số cột trong bản xem trước với tệp gốc. Nếu giá trị có dấu phân tách nằm trong dấu trích dẫn, kiểm tra các cột phía sau có còn thẳng hàng hay không.
 
 :::caution Giới hạn hiện tại
 
-Giao diện không đặt giới hạn dung lượng rõ ràng; giới hạn thực tế phụ thuộc cấu hình query engine và gateway của môi trường (kích thước request, vùng lưu trữ tạm). Với tệp lớn, đưa tệp vào object storage rồi thêm làm [nguồn dữ liệu](./data-sources.md). Tệp tải lên nằm trong workspace của bạn và theo quyền của workspace đó.
+**Upload file** từ cây **DATA** dành cho từng tệp trong home space. Với thư mục dữ liệu dạng Iceberg hoặc Delta Lake, hãy kết nối hệ thống lưu trữ qua [Connections](./data-sources.md). Với tệp lớn, khả năng tải lên phụ thuộc giới hạn request và vùng lưu trữ tạm của môi trường.
 
 :::
 
@@ -39,12 +52,15 @@ Giao diện không đặt giới hạn dung lượng rõ ràng; giới hạn th�
 
 | Hiện tượng | Cách xử lý |
 |---|---|
-| Xem trước lỗi parse | Kiểm tra dấu phân tách, dấu trích dẫn và dòng tiêu đề. |
-| Cột bị gộp thành một | Chọn lại dấu phân tách cột. |
-| Tải lên thất bại với tệp lớn | Dùng object storage và thêm làm nguồn. |
+| Không thấy **Upload file** | Mở menu của home space hoặc một folder bên trong. Menu của dataset hiện có cung cấp thao tác khác. |
+| Tải lên bị từ chối | Kiểm tra tên, phần mở rộng của tệp và xác nhận quản trị viên đã bật tính năng tải tệp. |
+| Mỗi dòng chỉ hiện một cột | Đổi **Column Delimiter** sang dấu phân tách thực tế của tệp. |
+| Tên cột xuất hiện trong dòng dữ liệu | Bật **Extract Column Names** nếu dòng đó là hàng tiêu đề, rồi xem lại kết quả. |
+| Lưu báo trùng tên | Quay lại bước chọn tệp và đặt **Name** khác. |
+| Tệp lớn không tải được | Đưa tệp vào object storage và truy cập qua **Connections**. |
 
 ## Tiếp theo
 
-- [SQL Editor](../query/sql-studio.md)
+- [SQL Studio](../query/sql-studio.md)
 - [Workspace, folder và view](../query/spaces-and-views.md)
 - [Nguồn dữ liệu truy vấn trực tiếp](./data-sources.md)

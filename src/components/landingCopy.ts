@@ -21,7 +21,7 @@ const vi = {
     primary: 'Đặt lịch demo',
     secondary: 'Xem tài liệu',
     board: {
-      aria: 'Kiến trúc Hanas Data Platform: nguồn dữ liệu đi vào lõi query engine và Iceberg lakehouse, qua các lớp xử lý, quản trị và Ontology, rồi đến AI agent Kapas, BI, ứng dụng và người dùng',
+      aria: 'Kiến trúc Hanas Data Platform: nguồn dữ liệu đi vào lõi Federated Query và Iceberg lakehouse, qua các lớp xử lý, quản trị và Ontology, rồi đến AI agent Kapas, BI, ứng dụng và người dùng',
       sourcesTitle: 'Nguồn dữ liệu',
       sources: [
         {name: 'Cơ sở dữ liệu', meta: 'JDBC', items: 'Oracle, SQL Server, PostgreSQL, MySQL'},
@@ -44,7 +44,7 @@ const vi = {
         {name: 'Pipeline', detail: 'Điều phối theo lịch'},
         {name: 'Compute', detail: 'PySpark và notebook'},
       ],
-      coreTitle: 'Query engine',
+      coreTitle: 'Federated Query',
       coreMeta: 'Một điểm truy vấn cho mọi nguồn',
       lakeTitle: 'Apache Iceberg lakehouse',
       zones: [
@@ -85,7 +85,7 @@ const vi = {
       {
         title: 'Đọc dữ\u00a0liệu ngay tại\u00a0nguồn',
         description: 'Truy vấn trực tiếp Oracle, SQL Server, PostgreSQL và object storage. Chỉ nạp vào Iceberg khi cần lưu bản sao.',
-        outcome: 'Query engine · Apache Iceberg · dbt',
+        outcome: 'Federated Query · Apache Iceberg · dbt',
       },
       {
         title: 'Biến bảng dữ\u00a0liệu thành khái\u00a0niệm nghiệp\u00a0vụ',
@@ -109,7 +109,7 @@ const vi = {
     receiving: 'Đang nhận dữ liệu',
   },
   gateway: {
-    name: 'Query engine',
+    name: 'Federated Query',
     mode: 'Đọc tại nguồn',
     status: 'Nhận',
     footer: '3 bản ghi đang hội tụ',
@@ -123,8 +123,8 @@ const vi = {
         {id: 'EVT-0905', value: 'MobileBanking · object storage'},
       ],
       [
-        {id: 'GD-2048', value: 'CoreBank → query engine'},
-        {id: 'KH-01842', value: 'CRM → query engine'},
+        {id: 'GD-2048', value: 'CoreBank → Federated Query'},
+        {id: 'KH-01842', value: 'CRM → Federated Query'},
         {id: 'EVT-0905', value: 'MobileBanking → Iceberg'},
       ],
     ],
@@ -151,7 +151,7 @@ const vi = {
     steps: [
       {label: 'Hiểu câu hỏi qua Ontology', detail: 'Giao dịch → Chi nhánh.khu_vuc'},
       {label: 'Lấy định nghĩa chỉ số', detail: 'metric: Doanh thu thuần · v3'},
-      {label: 'Chạy truy vấn qua query engine', detail: 'dưới danh tính của bạn'},
+      {label: 'Chạy truy vấn qua Federated Query', detail: 'dưới danh tính của bạn'},
     ],
     answer: {
       before: 'Doanh thu thuần miền Bắc tháng này đạt ',
@@ -217,7 +217,7 @@ const vi = {
         title: 'Truy vấn ngay trên hệ\u00a0thống đang\u00a0chạy',
         description: 'Kết nối Oracle, SQL Server hay PostgreSQL rồi truy vấn tại chỗ mà chưa cần chuyển dữ liệu đi đâu. Bảng nào cần giữ lịch sử hoặc dùng nhiều thì nạp vào Iceberg sau.',
         bullets: ['Ghép bảng từ nhiều hệ thống trong một câu SQL', 'Lần nạp lỗi chạy tiếp từ checkpoint cuối', 'Viết và test dbt model ngay trên trình duyệt'],
-        flow: ['Hệ thống đang chạy', 'Query engine', 'Bảng Iceberg khi cần lưu'],
+        flow: ['Hệ thống đang chạy', 'Federated Query', 'Bảng Iceberg khi cần lưu'],
       },
       {
         label: 'Quản trị & tin cậy',
@@ -262,7 +262,7 @@ const vi = {
       },
       {
         question: 'Dữ liệu được phân quyền thế nào?',
-        answer: 'Người dùng đăng nhập một lần qua Keycloak. Query engine kiểm tra quyền trên từng truy vấn theo danh tính của người gửi.',
+        answer: 'Người dùng đăng nhập một lần qua Keycloak. Federated Query kiểm tra quyền trên từng truy vấn theo danh tính của người gửi.',
       },
       {
         question: 'Có bị khoá vào một nhà cung cấp không?',
@@ -309,7 +309,7 @@ const en: LandingCopy = {
     primary: 'Book a demo',
     secondary: 'Read the docs',
     board: {
-      aria: 'Hanas Data Platform architecture: data sources flow into a query engine and Iceberg lakehouse core, through processing, governance and Ontology layers, out to the Kapas AI agent, BI, applications and business users',
+      aria: 'Hanas Data Platform architecture: data sources flow into the Federated Query and Iceberg lakehouse core, through processing, governance and Ontology layers, out to the Kapas AI agent, BI, applications and business users',
       sourcesTitle: 'Sources',
       sources: [
         {name: 'Databases', meta: 'JDBC', items: 'Oracle, SQL Server, PostgreSQL, MySQL'},
@@ -332,7 +332,7 @@ const en: LandingCopy = {
         {name: 'Pipeline', detail: 'Scheduled orchestration'},
         {name: 'Compute', detail: 'PySpark and notebooks'},
       ],
-      coreTitle: 'Query engine',
+      coreTitle: 'Federated Query',
       coreMeta: 'One query point for every source',
       lakeTitle: 'Apache Iceberg lakehouse',
       zones: [
@@ -373,7 +373,7 @@ const en: LandingCopy = {
       {
         title: 'Read data where it lives',
         description: 'Query Oracle, SQL Server, PostgreSQL and object storage directly. Load into Iceberg only when you need a copy.',
-        outcome: 'Query engine · Apache Iceberg · dbt',
+        outcome: 'Federated Query · Apache Iceberg · dbt',
       },
       {
         title: 'Turn tables into business concepts',
@@ -397,7 +397,7 @@ const en: LandingCopy = {
     receiving: 'Receiving data',
   },
   gateway: {
-    name: 'Query engine',
+    name: 'Federated Query',
     mode: 'Reads in place',
     status: 'Live',
     footer: '3 records converging',
@@ -411,8 +411,8 @@ const en: LandingCopy = {
         {id: 'EVT-0905', value: 'MobileBanking · object storage'},
       ],
       [
-        {id: 'GD-2048', value: 'CoreBank → query engine'},
-        {id: 'KH-01842', value: 'CRM → query engine'},
+        {id: 'GD-2048', value: 'CoreBank → Federated Query'},
+        {id: 'KH-01842', value: 'CRM → Federated Query'},
         {id: 'EVT-0905', value: 'MobileBanking → Iceberg'},
       ],
     ],
@@ -439,7 +439,7 @@ const en: LandingCopy = {
     steps: [
       {label: 'Read the question through the Ontology', detail: 'Transaction → Branch.region'},
       {label: 'Fetch the metric definition', detail: 'metric: Net revenue · v3'},
-      {label: 'Run the query in the query engine', detail: 'as you'},
+      {label: 'Run the query in Federated Query', detail: 'as you'},
     ],
     answer: {
       before: 'Net revenue in the North reached ',
@@ -505,7 +505,7 @@ const en: LandingCopy = {
         title: 'Query the systems you already run',
         description: 'Connect Oracle, SQL Server or PostgreSQL and start querying before you move anything. Load a table into Iceberg later if you need its history or use it often.',
         bullets: ['Join tables across systems in one SQL query', 'Failed loads resume from the last checkpoint', 'Write and test dbt models in the browser'],
-        flow: ['Systems you run', 'Query engine', 'Iceberg tables when needed'],
+        flow: ['Systems you run', 'Federated Query', 'Iceberg tables when needed'],
       },
       {
         label: 'Governance & trust',
@@ -550,7 +550,7 @@ const en: LandingCopy = {
       },
       {
         question: 'How are permissions enforced?',
-        answer: 'Users sign in once through Keycloak. Every query runs under the sender\'s identity and is checked in the query engine.',
+        answer: 'Users sign in once through Keycloak. Every query runs under the sender\'s identity and is checked in Federated Query.',
       },
       {
         question: 'Are we locked into one vendor?',

@@ -2,30 +2,33 @@
 title: Hỏi đáp dữ liệu bằng ngôn ngữ tự nhiên
 sidebar_label: Hỏi đáp dữ liệu
 sidebar_position: 1
-description: Cách hỏi số liệu, KPI và SQL với Kapas, luồng xử lý phía sau và cách đọc kết quả.
+description: Cách hỏi số liệu, KPI và SQL với Kapas trong panel AI, luồng xử lý phía sau, cách đọc kết quả và dán ảnh vào câu hỏi.
 ---
 
 Trang này hướng dẫn bạn đặt câu hỏi về dữ liệu với Hanas Analyst và SQL Copilot, hiểu Kapas xử lý câu hỏi như thế nào và kiểm tra kết quả nhận được.
 
 ## Khái niệm
 
+- **Panel AI**: khung chat bên mép phải Console, mở bằng thẻ **AI Agent**. Panel tự đổi agent theo màn đang mở và giữ lịch sử trò chuyện.
 - **Hanas Analyst**: agent trả lời câu hỏi dữ liệu. Agent tìm bảng và cột phù hợp, gọi truy vấn hoặc metric, rồi trả lời bằng tiếng Việt.
 - **Metric**: chỉ số đã được khai báo và phát hành trong Ontology. Khi có metric phù hợp, Kapas dựng SQL từ định nghĩa metric thay vì để mô hình tự viết công thức.
-- **SQL Copilot**: agent hỗ trợ viết, sửa, giải thích và kiểm tra SQL trong **SQL Editor**.
+- **SQL Copilot**: agent hỗ trợ viết, sửa, giải thích và kiểm tra SQL, tự động dùng khi bạn đang ở **SQL Studio**.
 
 ## Điều kiện cần
 
 - Tài khoản đăng nhập Hanas qua Keycloak (SSO).
-- Quyền đọc dữ liệu tại query engine. Kapas truy vấn bằng quyền của bạn; xem [An toàn](safety.md).
+- Bản triển khai có mô-đun `agent` và cờ **Tính năng AI** đang bật.
+- Quyền đọc dữ liệu tại Federated Query. Kapas truy vấn bằng quyền của bạn; xem [An toàn](safety.md).
 - Với câu hỏi theo metric: workspace Ontology đã publish và có metric liên quan.
 
 ## Các bước
 
-1. Đăng nhập Hanas Console bằng SSO, rồi mở menu **AI Agent** ở thanh bên trái.
-2. Chọn **New chat** để bắt đầu hội thoại mới, hoặc chọn một hội thoại trong lịch sử chat. Chọn agent **Hanas Analyst** trong danh sách agent.
+1. Đăng nhập Hanas Console bằng SSO, rồi bấm thẻ **AI Agent** ở mép phải màn hình.
+2. Panel mở với agent của màn đang mở. Nếu muốn bắt đầu cuộc trò chuyện mới, chọn **New chat**; lịch sử nằm ở nút **Chat history**.
 3. Nhập câu hỏi, nêu rõ chỉ số, nhóm theo gì (grain) và **ngày chốt** nếu là số dư tại một thời điểm.
-4. Theo dõi phản hồi streaming. Các bước gọi tool hiện ngay trong khung chat.
+4. Theo dõi phản hồi streaming. Các bước gọi tool hiện ngay trong khung chat; bấm để xem chi tiết từng bước.
 5. Đọc câu trả lời kèm bảng nguồn, bộ lọc, đơn vị và các lưu ý. Mở trích dẫn để đối chiếu truy vấn gốc.
+6. Dùng **Stop** nếu muốn dừng lượt đang chạy. Agent dừng ở ranh giới an toàn; một số tool đã gọi có thể vẫn hoàn tất.
 
 ## Luồng xử lý
 
@@ -42,7 +45,7 @@ sequenceDiagram
   participant U as Người dùng
   participant A as Kapas agent
   participant O as Ontology
-  participant Q as query engine
+  participant Q as Federated Query
   U->>A: KPI, nhóm theo, ngày chốt
   A->>O: Tìm metric và định nghĩa
   O-->>A: Metric, nguồn, quan hệ
@@ -63,9 +66,29 @@ Compiler metric từ chối hoặc cảnh báo khi thiếu ngày chốt, metric 
 
 Hanas Analyst được hướng dẫn phân biệt số liệu theo kỳ với số dư tại một thời điểm, và không tự dịch giá trị mã. Phần này là chỉ dẫn cho mô hình, không phải ràng buộc cứng; hãy kiểm tra các chỉ số nghiệp vụ nhạy cảm.
 
-## Hỏi đáp trong SQL Editor
+## Dán ảnh vào câu hỏi
 
-Kapas cũng được nhúng dưới dạng panel **AI Agent** bên cạnh trình soạn thảo trong **SQL Editor** (menu **Workspaces**). SQL Copilot nhận nội dung editor, vùng chọn và lỗi job do ứng dụng gửi sang. Agent kiểm tra SQL bằng `EXPLAIN`, đề nghị chèn hoặc mở SQL; thao tác trên editor do giao diện thực hiện sau khi bạn xác nhận. Kapas Console độc lập không biết editor đang chứa gì.
+Bạn có thể dán ảnh trực tiếp vào ô nhập của panel AI, ví dụ ảnh chụp bảng số liệu cần đối chiếu hoặc ảnh màn hình báo lỗi.
+
+1. Sao chép ảnh vào clipboard, rồi dán vào ô chat.
+2. Kiểm tra ảnh xem trước; mỗi tin nhắn nhận tối đa bốn ảnh. Bấm biểu tượng đóng trên ảnh để bỏ ảnh đó.
+3. Gửi kèm câu hỏi như bình thường.
+
+Ảnh được thu nhỏ trước khi gửi để phù hợp giới hạn của mô hình. Nếu tải ảnh thất bại, panel báo lỗi và giữ câu hỏi để bạn thử lại; ảnh của lượt lỗi được gửi lại khi bạn chọn thử lại. Mô hình phải hỗ trợ đầu vào hình ảnh thì tính năng này mới dùng được.
+
+## Hỏi đáp trong SQL Studio
+
+Khi bạn mở panel AI ở **SQL Studio**, agent là SQL Copilot. Agent nhận nội dung editor, vùng chọn, context và lỗi job gần nhất do ứng dụng gửi sang. Agent kiểm tra SQL bằng `EXPLAIN`, đề nghị chèn hoặc mở SQL; thao tác trên editor do giao diện thực hiện sau khi bạn xác nhận. Kapas ở màn khác không biết editor đang chứa gì.
+
+Nếu agent đề nghị chạy một câu lệnh ghi dữ liệu, SQL Studio dừng lại chờ bạn xác nhận trước khi chạy.
+
+## Mất kết nối giữa lượt chạy
+
+Nếu đường truyền bị ngắt khi agent đang trả lời, panel hiện thông báo mất kết nối và **chờ** lượt chạy kết thúc phía máy chủ thay vì kết thúc lượt ngay.
+
+- Panel kiểm tra trạng thái cuộc trò chuyện định kỳ trong tối đa khoảng 10 phút.
+- Khi lượt chạy xong, panel tải lại toàn bộ nội dung và hiện kết quả.
+- Nếu quá thời gian chờ, panel gợi ý mở lại cuộc trò chuyện từ **Chat history** để xem agent đã làm gì.
 
 ## Biểu đồ trong hội thoại
 
@@ -86,12 +109,14 @@ Agent có thể trả bảng hoặc biểu đồ ngay trong chat. Đây là hi�
 
 | Triệu chứng | Nguyên nhân thường gặp | Cách xử lý |
 |---|---|---|
-| Báo thiếu hoặc hết hạn token query engine | Phiên đăng nhập hết hạn | Đăng nhập lại. Kapas không có tài khoản dự phòng cho query engine. |
+| Không thấy thẻ **AI Agent** | Bản triển khai thiếu mô-đun `agent`, hoặc cờ **Tính năng AI** đang tắt | Liên hệ quản trị viên kiểm tra mô-đun và cờ |
+| Báo thiếu hoặc hết hạn token Federated Query | Phiên đăng nhập hết hạn | Đăng nhập lại. Kapas không có tài khoản dự phòng cho Federated Query. |
 | Agent không tìm thấy bảng | Bạn chưa có quyền hoặc tên không khớp | Cung cấp tên bảng đầy đủ hoặc nhờ quản trị cấp quyền. |
 | Agent hỏi lại ngày chốt | Câu hỏi về số dư thiếu thời điểm | Trả lời ngày chốt cụ thể. |
+| Panel báo mất kết nối | Mạng hoặc máy chủ gián đoạn | Chờ panel tự tải kết quả, hoặc mở lại cuộc trò chuyện từ **Chat history**. |
 
 ## Tiếp theo
 
 - [Báo cáo, trích dẫn và lịch chạy](reports-and-schedules.md)
 - [Agent, skill và tool](agents.md)
-- [SQL Editor](../query/sql-studio.md)
+- [SQL Studio](../query/sql-studio.md)

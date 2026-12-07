@@ -2,79 +2,110 @@
 title: API gateway và tên miền
 sidebar_label: API gateway
 sidebar_position: 5
-description: Cấu hình APISIX, tên miền, upstream, route và forwarded headers để truy cập Hanas Data Platform từ bên ngoài cluster.
+description: Cách đưa Hanas Data Platform ra ngoài cluster bằng route APISIX tự động hoặc nginx expose, kèm tên miền, forwarded headers và kiểm tra.
 ---
 
-APISIX là điểm vào từ bên ngoài cluster, và bộ cài không quản lý nó. Trang này liệt kê tên miền, upstream và route bạn cần tạo để người dùng truy cập Hanas Console và các ứng dụng đi kèm.
+Hanas Data Platform có thể dùng APISIX đã triển khai hoặc nginx do bộ cài chạy trên một node. Bạn cấu hình tên miền, đường vào và callback trước khi kiểm tra đăng nhập từ máy người dùng.
 
-## Tên miền
-
-Mỗi ứng dụng có giao diện riêng cần một tên miền phân giải được từ trình duyệt. Ví dụ:
+## Chuẩn bị tên miền
 
 | Ứng dụng | Tên miền ví dụ | Khi nào cần |
 |---|---|---|
-| Hanas Console | `console.hanas.example.com` | Luôn cần |
-| Keycloak | `auth.hanas.example.com` | Luôn cần |
-| Superset | `bi.hanas.example.com` | Khi bật Superset |
-| Kapas | `kapas.hanas.example.com` | Khi bật Kapas |
+| Hanas Console | `console.example.com` | Dùng làm điểm vào và callback của Console. |
+| Keycloak | `auth.example.com` | Dùng khi tự cài Keycloak hoặc phục vụ Keycloak có sẵn qua nginx. |
+| Superset | `bi.example.com` | Dùng khi tự cài Superset. Với dịch vụ có sẵn, dùng URL của dịch vụ. |
+| Kapas | `agent.example.com` | Dùng khi tự cài Kapas. Với dịch vụ có sẵn, dùng URL của dịch vụ. |
+| Giao diện quản trị Iceberg catalog | `iceberg.example.com` | Dùng khi bật cả catalog và giao diện quản trị. |
 
-Các tên miền này khai trong khối `hosts` của cấu hình môi trường. Trường `hosts` của route APISIX không kèm cổng; nếu gateway lắng nghe cổng khác 80/443, URL public và redirect URI của OIDC vẫn phải có cổng đó.
+Khai tên miền trong `hosts`. Khi dùng cổng ngoài khác cổng mặc định của HTTP hoặc HTTPS, giữ cổng đó trong URL public và redirect URI. Route APISIX so khớp hostname không kèm cổng.
 
-Pod của Superset và Kapas phải truy cập được tên miền public của Keycloak. Bộ cài thêm hostAliases theo `gatewayIP` cho việc này, nhưng DNS trên máy người dùng vẫn do bạn cấu hình.
+Ưu tiên đặt Console, Keycloak và Superset cùng site và cùng scheme. Silent SSO của Console và Superset nhúng có thể gặp lỗi nếu trình duyệt chặn cookie Keycloak trong iframe khác site. Cấu hình DNS cho máy người dùng và kiểm tra tên miền public của Keycloak từ các pod cần gọi nó.
 
-## Upstream và route
+## Dùng APISIX có sẵn
 
-| Host và path | Upstream (Service trong cluster) | Ghi chú |
-|---|---|---|
-| Console, `/*` | `console-ui.dataplatform.svc.cluster.local:80` | Giữ URI, đặt đúng forwarded scheme. |
-| Keycloak, `/*` | `keycloak.keycloak-dp.svc.cluster.local:80` | Giữ URI. Keycloak chạy chế độ production sau proxy nên cần `X-Forwarded-*` đúng. |
-| Superset, `/*` | `superset.superset-dp.svc.cluster.local:8088` | Khi bật Superset. |
-| Kapas, `/*` | `kapas-web.kapas.svc.cluster.local:8088` | Khi bật Kapas. |
+:::note Điều kiện
 
-Console tự proxy các API nội bộ (ontology, dbt, Hanas Catalog, Ingestion, Kapas) qua nginx trong image, nên với phiên bản Console hiện tại bạn thường không cần route riêng cho các đường này. Nếu từng tạo route riêng cho bản Console cũ, hãy rà lại, vì route cụ thể có priority cao có thể ghi đè proxy của Console.
-
-## Ví dụ tạo route
-
-Đặt biến cho Admin API, cấp khoá bằng cơ chế quản lý secret của đơn vị:
-
-```bash
-export APISIX_ADMIN='http://<APISIX_ADMIN_HOST>:9180/apisix/admin'
-# Cấp biến APISIX_KEY bằng cơ chế quản lý secret của đơn vị.
-```
-
-Tạo upstream và route cho Keycloak:
-
-```bash
-curl -sS -X PUT "$APISIX_ADMIN/upstreams/keycloak" \
-  -H "X-API-KEY: $APISIX_KEY" -H 'Content-Type: application/json' \
-  -d '{"name":"keycloak","type":"roundrobin","scheme":"http","nodes":{"keycloak.keycloak-dp.svc.cluster.local:80":1}}'
-
-curl -sS -X PUT "$APISIX_ADMIN/routes/keycloak" \
-  -H "X-API-KEY: $APISIX_KEY" -H 'Content-Type: application/json' \
-  -d '{"name":"keycloak","hosts":["auth.hanas.example.com"],"uris":["/*"],"upstream_id":"keycloak","plugins":{"proxy-rewrite":{"headers":{"set":{"X-Forwarded-Proto":"http"}}}}}'
-```
-
-Dùng cùng mẫu cho Console, Superset và Kapas, thay host và upstream theo bảng trên. Khi dùng HTTPS, đặt `X-Forwarded-Proto` thành `https` và chấm dứt TLS ở gateway.
-
-## Forwarded headers và HTTPS
-
-Keycloak, Console và Superset dùng `X-Forwarded-*` để dựng URL public. Header sai làm redirect và issuer lệch với cấu hình. Đổi sang HTTPS cần đồng bộ cả TLS ở gateway, `scheme` trong cấu hình môi trường, cookie policy và các thiết lập production của từng ứng dụng.
-
-:::caution Giới hạn hiện tại
-
-Bộ cài chưa có cấu hình mẫu cho timeout, giới hạn kích thước body, WebSocket hoặc SSE trên gateway. Với các luồng dài như dbt hoặc chat Kapas, hãy kiểm tra các giới hạn này tại gateway của bạn.
+APISIX phải truy cập được các Service trong cụm. Cho phép Job gọi Admin API từ mạng của pod và cấp Admin key trong file secret riêng.
 
 :::
 
+1. Bật Job quản lý route trong file bản triển khai.
+
+   ```yaml
+   features:
+     apisixRoutes: true
+   apisix:
+     adminUrl: "http://<APISIX_ADMIN_HOST>:9180/apisix/admin"
+     idPrefix: "acme-"
+   ```
+
+2. Khai Admin key trong file secret của bản triển khai.
+
+   ```yaml
+   apisix:
+     adminKey: "<APISIX_ADMIN_KEY>"
+   ```
+
+3. Chạy sync theo [Cài đặt bằng helmfile](install.md). Kiểm tra trạng thái Job tạo route trước khi mở Console.
+
+Job gửi yêu cầu PUT cho upstream rồi cho route. Giữ `idPrefix` riêng nếu nhiều bản triển khai dùng chung APISIX. Một lần chạy có thể ghi đè tài nguyên cùng ID, vì vậy kiểm tra các route đã có trước khi chọn tiền tố.
+
+| Route | Đích |
+|---|---|
+| Host Console | Service UI của Console trên cổng 80. |
+| Host Keycloak | Service Keycloak trên cổng 80 khi Keycloak tự cài. |
+| Host Superset | Service Superset trên cổng 8088 khi Superset tự cài. |
+| Host Kapas | Service Kapas trên cổng 8088 khi Kapas tự cài. |
+| API Kapas trên host Console | Cùng upstream Kapas với rewrite từ `/api/kapas/*` sang `/api/*` và priority 10. |
+| Host giao diện quản trị Iceberg catalog | Service giao diện quản trị trên cổng 8080 khi bật cả hai cấu hình sau. |
+
+```yaml
+features:
+  polaris: true
+polaris:
+  console: true
+hosts:
+  polaris: iceberg.example.com
+```
+
+Cấu hình này còn cần image giao diện quản trị và cấu hình SSO. Xem [Tham chiếu cấu hình](configuration.md) và [Xác thực và SSO](identity.md).
+
+## Dùng nginx trên một node
+
+Khai IP của node và cổng đang trống. Ví dụ:
+
+```yaml
+gatewayIP: "192.0.2.10"
+edge:
+  node: worker-01
+  port: 80
+```
+
+Release gateway chạy nginx bằng `hostNetwork`, lắng nghe đúng IP và cổng đã khai, rồi định tuyến theo header `Host`. nginx sử dụng bộ phân giải DNS tại thời điểm xử lý request, với thời gian cache DNS được cấu hình. Pod gateway dùng chiến lược `Recreate`, nên thay pod có thể làm gián đoạn truy cập.
+
+Khi dùng Keycloak bên ngoài, `edge.proxyKeycloak: true` cho phép nginx đưa realm ra host Keycloak của bản triển khai. Xác nhận Keycloak chấp nhận hostname và forwarded headers của proxy, rồi kiểm tra issuer trả về từ URL mà trình duyệt sử dụng.
+
+## Kiểm tra TLS và route
+
+Route theo host của APISIX đặt `X-Forwarded-Proto` từ `scheme`. Gateway nginx chuyển tiếp scheme của request nó nhận và cấu hình mẫu lắng nghe HTTP. Khi công bố HTTPS, cấu hình điểm kết thúc TLS và header chuyển tiếp theo topology thực tế. Kiểm tra redirect URI, chính sách cookie và giới hạn kết nối dài của gateway.
+
+```bash
+curl -sS -D - -o /dev/null \
+  --resolve "console.example.com:443:<GATEWAY_IP>" \
+  https://console.example.com/
+```
+
+Đối chiếu mã HTTP, header `Location` nếu có và nội dung trang để xác nhận đúng ứng dụng. Sau đó đăng nhập từ trình duyệt và thử các ứng dụng nhúng đang bật.
+
 ## Xử lý sự cố
 
-- Mở Console trả `404` hoặc `502`: kiểm tra route và upstream tồn tại, Service đúng namespace.
-- Đăng nhập lặp lại hoặc redirect sai host: kiểm tra `X-Forwarded-Proto`, host trong cấu hình môi trường và issuer của Keycloak.
-
-Xem thêm [Xử lý sự cố](troubleshooting.md).
+- Job APISIX trả `401` hoặc `403`: kiểm tra Admin key và cấu hình `deployment.admin.allow_admin`.
+- Console trả `502`: kiểm tra upstream, DNS Service, endpoint Ready và kết nối từ gateway.
+- Đăng nhập quay lại sai host hoặc scheme: đối chiếu forwarded headers, issuer và redirect URI của client.
+- Superset hiện form đăng nhập trong iframe: kiểm tra site của Console, Superset, Keycloak và chính sách cookie của trình duyệt.
 
 ## Tiếp theo
 
-- [Xác thực và SSO với Keycloak](identity.md).
-- [Cài đặt bằng helmfile](install.md).
-- [Kiểm tra sức khỏe và giám sát](health-checks.md).
+- [Xác thực và SSO với Keycloak](identity.md)
+- [Kiểm tra sức khỏe và giám sát](health-checks.md)
+- [Cổng và endpoint](../reference/ports-and-endpoints.md)

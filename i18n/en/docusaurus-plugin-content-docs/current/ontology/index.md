@@ -2,16 +2,16 @@
 title: Ontology
 sidebar_label: Ontology Overview
 sidebar_position: 0
-description: Learn about the Ontology layer and how it turns tables and views into business objects for data exploration and integration.
+description: Learn about the Ontology layer and how it turns tables and views into business objects for exploration, analysis, and integration.
 ---
 
-The Ontology in Hanas Data Platform adds business semantics on top of the tables and views served by the query engine. Instead of starting from column names or SQL statements, you work with customers, accounts, transactions, and the relationships between them.
+The Ontology in Hanas Data Platform adds business semantics on top of the tables and views served by Federated Query. Instead of starting from column names or SQL statements, you work with customers, accounts, transactions, and the relationships between them.
 
 This section is for business model designers, administrators, and data consumers. Developers can use the same definitions to build applications through the Ontology API.
 
 ## Where does the Ontology sit in the architecture?
 
-The Ontology keeps object definitions, data mappings, metrics, and release information in the PostgreSQL metadata store. Business data is still read through the query engine; publishing an ontology does not copy all records into the metadata store.
+The Ontology keeps object definitions, data mappings, metrics, and release information in the PostgreSQL metadata store. Business data is still read through Federated Query; publishing an ontology does not copy all records into the metadata store.
 
 ```mermaid
 flowchart LR
@@ -19,17 +19,17 @@ flowchart LR
   K["Keycloak: identity and roles"] --> C
   C --> O["Ontology: definitions and query planning"]
   O --> M[("PostgreSQL: metadata and revisions")]
-  O --> Q["query engine: executes on behalf of the user"]
+  O --> Q["Federated Query: executes on behalf of the user"]
   Q --> D[("Business data tables and views")]
 ```
 
 When you filter a customer list, the Ontology identifies the declared object type, properties, and capabilities. The planner validates the request and generates a query from valid definitions, instead of accepting free-form SQL from the Query DSL.
 
-In a production configuration, queries run on behalf of the caller through token exchange with Keycloak. Data permissions, row access, and masking depend on the policies configured in the query engine.
+In a token exchange configuration, queries run on behalf of the caller through token exchange with Keycloak. Data permissions, row access, and masking depend on the policies configured in Federated Query.
 
 :::note Requirements
 
-To read records, the workspace must have an active deployment, and the object type must be mapped to a valid dataset. Users need an appropriate Ontology role and read permission on the data in the query engine.
+Enable the Ontology module in the deployment. To read records, the workspace must have an active deployment, and the object type must be mapped to a valid dataset. Users need an appropriate Ontology role and read permission on the data in Federated Query.
 
 :::
 
@@ -41,7 +41,7 @@ An account view can link to customers through the customer ID. A link type descr
 
 | Layer | Content | Example |
 |---|---|---|
-| Data source | Tables or views that already exist in the query engine | Customer and account views |
+| Data source | Tables or views that already exist in Federated Query | Customer and account views |
 | Business definition | Meaning, identity, and relationships of a concept | A customer owns accounts |
 | Mapping | Dataset, columns, keys, and join conditions | Customer ID joins to accounts |
 | Runtime | Published object types, properties, links, and metrics | A customer list and related accounts |
@@ -51,9 +51,9 @@ A concept can be kept as business vocabulary without a dataset. Only definitions
 
 ## What can you do?
 
-Designers use **Ontology Workspace** to author concepts, configure mappings, and prepare releases. Drafts are validated before an admin publishes them and activates a deployment. In Hanas Console, work is organized in projects: open the **Ontology** > **Explore** menu, then choose **Create project** or choose **Open Build** on a project card. The **Ontology** menu has **Explore**, **My requests**, **Workbench**, **Governance**, and **Settings**.
+Designers use **Ontology Workspace** to author concepts, configure mappings, and prepare releases. Drafts are validated before an admin publishes them and activates a deployment. In Hanas Console, work is organized in projects: open the **Ontology** > **Explore** menu, then choose **Open Build** or **Open IDE** on a project card. Admins can use **Create project**. Access to **Workbench** and **Governance** depends on your role.
 
-Business users use **Explore** to find object types, filter records, and follow declared relationships. Metrics appear in the positions and contexts that the designer configures.
+Business users use **Explore** to find object types, filter records, and follow declared relationships. Metrics appear in the positions and contexts that the designer configures. **Dashboard** (Preview) lets you ask Kapas to create components and arrange them on a personal page for the project.
 
 Developers use the API to read definitions, query records, aggregate data, or traverse links. Applications must keep the correct workspace and user identity in every request.
 
@@ -69,6 +69,7 @@ Developers use the API to read definitions, query records, aggregate data, or tr
 | [Actions and change requests](actions.md) | Submit requests, approve them, and understand the limits on data updates. |
 | [Ontology governance](governance.md) | Roles, release gates, audit, revisions, and rollback. |
 | [Banking industry ontology templates](industry-templates.md) | Use business templates and add mappings for your data. |
+| [Dashboards on ontology data (Preview)](dashboard.md) | Have Kapas build components, arrange them on a page, and share parameters between tiles. |
 
 ## Scope and limitations
 
@@ -80,7 +81,7 @@ Direct writeback from actions to records is currently blocked. The action reques
 
 The Ontology does not grant dataset read permission when you publish an object type. The property hidden flag and business groups do not replace the data permission mechanism.
 
-The Project IDE in Console is labeled **Preview** on the Workspace page. Optional AI features require the corresponding service and configuration; suggestions must still be reviewed before release.
+Chat in the IDE and Dashboard requires the AI Agent module and the corresponding Kapas configuration.
 
 ## Next steps
 

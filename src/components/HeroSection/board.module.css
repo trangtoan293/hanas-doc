@@ -251,7 +251,7 @@
   background: var(--hero-ai);
 }
 
-/* The core: one query engine over the Iceberg lakehouse. */
+/* The core: Federated Query over the Iceberg lakehouse. */
 
 .core {
   position: relative;

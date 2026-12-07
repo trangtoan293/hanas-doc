@@ -2,80 +2,102 @@
 title: Data access control
 sidebar_label: Data access control
 sidebar_position: 5
-description: Permission domains in Hanas Data Platform, where to configure each type of permission, query engine grants, row access policies, and column masking.
+description: Permission domains in Hanas Data Platform, where to configure each type of permission, Federated Query grants, row access policies, and column masking.
 ---
 
-Permissions in Hanas Data Platform are not in one place. Each component has its own mechanism, and granting permission in one domain does not automatically grant it in another. This page helps administrators know what to configure and where.
+Hanas Data Platform enforces permissions in each component. This page helps administrators find where to grant application access, assign object permissions, and restrict access to rows or column values.
 
 ## Permission domains
 
-| Domain | What it decides | Mechanism |
+| Domain | What it determines | Mechanism |
 |---|---|---|
-| Identity | Who the users are, and which groups and roles they belong to | Keycloak, managed in **Settings** > **User Administration** of Hanas Console |
-| Query engine | Who can read, write, and modify each source, folder, table, view, and function | Object grants by user or role |
-| Row and column | Who sees which rows and which column values | Row access policy, column masking |
-| Hanas Catalog | Who edits metadata and manages ingestion | Roles `data-governance-viewer`, `editor`, `admin` |
-| dbt | Who views, edits, and runs dbt | Roles `dbt-viewer`, `dbt-editor`, `dbt-admin` |
-| Compute | Who runs Spark | Roles `compute-user`, `compute-admin` and per-project ACLs |
-| Ingestion | Who manages connections and data loading jobs | Teams by Keycloak group; `ingest-viewer`, `ingest-admin` |
-| Analytics | Who uses dashboards and BI datasets | Superset roles mapped from Keycloak |
-| Ontology | Who views and edits ontologies | Roles `ontology-viewer`, `ontology-editor`, `ontology-admin` |
+| Identity | Which groups and roles a user belongs to. | Keycloak and **User Administration** in Hanas Console. |
+| Federated Query | Who can read, write, or manage sources, folders, tables, views, or functions. | Object grants to users or roles. |
+| Rows and columns | Which rows or column values a user can see. | Row access policies and column masking. |
+| Hanas Catalog | Who can view, edit, or collect metadata. | Data Governance roles and asset visibility. |
+| dbt | Who can view, edit, and run a project. | dbt roles and per-project permissions. |
+| Compute | Who can use Compute and run a Spark project. | Compute roles and per-project permissions. |
+| Ingestion | Who can use a connection or run and manage an ingestion flow. | Connection ownership and per-flow permissions. |
+| Analytics | Who can use BI dashboards and datasets. | Superset roles mapped from Keycloak. |
+| Ontology | Who can open and manage ontology resources. | Ontology roles and application permissions. |
 
-:::caution Current limitations
+Synchronizing role members from Keycloak to Federated Query updates membership. Configure object grants, Analytics access, and storage permissions in their respective components.
 
-Role synchronization between Keycloak and the query engine synchronizes membership only. It does not automatically grant object grants, Superset permissions, or storage permissions. Hiding a menu in the UI also does not replace permission checks in the backend.
+## Where to configure permissions
+
+| Task | Where to do it |
+|---|---|
+| Manage users, groups, and roles | **Settings**, then **User Administration**. See [Manage users, groups, and roles](../operate/user-management.md). |
+| Grant access to a table, view, or folder | The object's permissions interface or SQL `GRANT`. |
+| Attach a row access policy or column masking | Use `ALTER TABLE` or `ALTER VIEW` in **SQL Studio**. |
+| Assign Data Governance roles | Assign a realm role or a client role on the Data Governance client in Keycloak. |
+| Grant dbt or Compute access | Assign the Keycloak role and then check access on the project. |
+| Map Analytics roles | Configure Keycloak mappings in the Superset deployment. |
+
+:::note Requirements
+
+In **Settings**, open **User Administration** and select **Roles**. To create, edit, or delete a role, the token needs `manage-realm` for realm roles or `manage-clients` for client roles. `realm-admin` meets both requirements. Console disables the corresponding buttons and indicates the missing permission.
 
 :::
 
-## Where to configure
-
-| Task | Where |
-|---|---|
-| Create users, groups, and roles; assign roles | **Settings** > **User Administration**, the **Users**, **Roles**, and **Permissions** tabs. See [Manage users, groups, and roles](../operate/user-management.md) |
-| Grant permissions on tables, views, and folders | The object's permissions tab in Console, or the SQL `GRANT` statement |
-| Attach row access policies and column masking | **SQL Editor** (menu **Workspaces**), with `ALTER TABLE` or `ALTER VIEW` statements |
-| Assign Data Governance roles | The user's roles on the `data-governance` client in Keycloak |
-| Assign dbt and Compute roles | The user's roles in Keycloak; Compute ACLs in the project configuration |
-| Map Superset roles | Configure the mapping from Keycloak groups and roles to Superset roles at deployment |
-
-User management is covered in [Manage users, groups, and roles](../operate/user-management.md); single sign-on is covered in [Authentication and SSO with Keycloak](../operate/identity.md).
-
 ## Hanas Catalog
 
-Hanas Catalog has three levels, and each higher level includes the lower ones. When a user has multiple roles, the system takes the highest level. A user with no role is treated as a viewer.
+:::note Requirements
 
-| Function | Viewer | Editor | Admin |
+The deployment must enable the Data Governance module. Hanas Catalog uses the highest role from the realm or the configured Data Governance client. A token with no matching role defaults to viewer. A Federated Query administrator has Data Governance admin access.
+
+:::
+
+| Capability | `data-governance-viewer` | `data-governance-editor` | `data-governance-admin` |
 |---|:-:|:-:|:-:|
-| Search, browse, view details, lineage, tags, glossary, assertions | Yes | Yes | Yes |
-| Apply and remove tags, terms, owners, links; edit descriptions; related terms | No | Yes | Yes |
-| Add lineage manually | No | Yes | Yes |
-| Create, edit, and delete tag definitions; manage the glossary | No | Yes | Yes |
-| Delete entities from the catalog | No | No | Yes |
-| Metadata ingestion and Secrets, including viewing | No | No | Yes |
+| Search and view details, lineage, tags, glossary, and assertions | Yes | Yes | Yes |
+| Edit descriptions and assign tags, terms, owners, and links | | Yes | Yes |
+| Add lineage and manage glossaries or tag definitions | | Yes | Yes |
+| Delete entities from the catalog | | | Yes |
+| View and manage metadata sources, runs, and Secrets | | | Yes |
 
-A query engine admin is automatically a Data Governance admin. A role only decides what you can do; which datasets you see is still decided by the query engine, and an admin also cannot see datasets the query engine does not allow them to see. A new role takes effect after the user signs in again.
+Data Governance permissions determine which actions you can take. For related datasets, the catalog applies Federated Query visibility, including for Data Governance admins. dbt nodes require a dbt role and view access to the corresponding dataset or path based on the catalog mapping. Mapped Superset datasets require Analytics access and view access to Federated Query tables they read. For dashboards and charts, the catalog also checks which assets Superset exposes to the viewer.
 
-## Object grants on the query engine
+Sign in again after a role change if your current token lacks the new permissions. For SQL visibility on lineage nodes, see [Lineage](lineage.md).
 
-Grant permissions to roles rather than to individual users to make them easier to manage. Permissions apply to sources, folders, tables, views, and functions.
+## Ingestion
+
+:::note Requirements
+
+The deployment must enable the Ingestion module. Connections are available to their creator and Ingestion admins. A flow is private by default, with **manage** access for its creator and `ingest-admin`.
+
+:::
+
+| Level | Additional actions on the flow |
+|---|---|
+| **view** | View the flow, run history, logs, audit information, and watermarks. |
+| **run** | Run or cancel an execution, or pause or resume the flow. |
+| **edit** | Edit settings, tables, schedules, or webhooks and perform supported data reset actions. |
+| **manage** | Share or delete the flow. |
+
+To share with a user, the account must be known to Ingestion. Group sharing requires the `groups` claim in the token. A flow grant lets you use the configured flow. Secrets remain managed through the connection.
+
+:::caution Current limitations
+
+When a Pipeline performs an Ingestion task as its owner, that owner must own the flow or have a direct grant of **run** or higher. Group grants for the Pipeline owner do not count in that run.
+
+:::
+
+## Object grants on Federated Query
+
+You can grant permissions on sources, folders, tables, views, or functions according to the object type. This example grants read access to a customer table for the `data_reader` role.
 
 ```sql
 GRANT SELECT ON TABLE "lakehouse"."gold_retail"."customer" TO ROLE data_reader;
 ```
 
-Commonly used permissions include `SELECT`, `ALTER`, `MODIFY`, `INSERT`, `DELETE`, `UPDATE`, `DROP`, `EXECUTE`, `MANAGE_GRANTS`. The source, schema, and table names in the example are illustrative.
+Privileges such as `SELECT`, `INSERT`, `UPDATE`, `DELETE`, `ALTER`, `DROP`, `EXECUTE`, and `MANAGE_GRANTS` depend on the object type. See the [SQL reference](../query/sql-reference.md).
 
 ## Row access policies and column masking
 
-These two mechanisms filter rows or mask column values based on a function (UDF) that you define. The function must return the column's type.
+A row access policy uses a function that returns a row filter condition. Column masking uses a function that returns the protected column's data type. Create the function before attaching the policy, and verify the result with an account that has the relevant permissions.
 
-:::info
-
-The query engine applies row access policies and column masking to every query that passes through it, including SQL Editor, BI, JDBC/ODBC, and Arrow Flight. Console has no separate screen to manage these policies; you work with them in SQL.
-
-:::
-
-Example of masking a phone number so that only an approved person sees the real value. The schema, function, and role names are illustrative.
+This example uses illustrative table, schema, and role names. Replace `<approved_user>` with the identity permitted to see the phone number.
 
 ```sql
 CREATE FUNCTION security.mask_phone (v VARCHAR)
@@ -93,7 +115,7 @@ GRANT SELECT ON TABLE "lakehouse"."gold_retail"."customer" TO ROLE data_reader;
 GRANT EXECUTE ON FUNCTION security.mask_phone TO ROLE data_reader;
 ```
 
-Attach a row access policy, then remove a policy:
+After creating the corresponding filter function, attach a row policy with `ADD ROW ACCESS POLICY`. To remove masking from the example above, use `UNSET MASKING POLICY`.
 
 ```sql
 ALTER TABLE "lakehouse"."gold_retail"."account"
@@ -103,29 +125,29 @@ ALTER TABLE "lakehouse"."gold_retail"."customer"
   MODIFY COLUMN phone_number UNSET MASKING POLICY security.mask_phone;
 ```
 
-Some notes when applying them:
-
-- Grant `EXECUTE` on the policy function together with `SELECT`.
-- The schema that holds the function and the roles must exist before you attach the policy.
-- If you attach a policy to a view, check that the masked person has no direct read path to the base table.
-- Do not hard-code a list of users in the function when many people are allowed to view; use a role or a verified mapping table.
-- Admins do not see raw values by default; define clearly who may unmask.
+If you attach a policy to a view, also check direct read permissions on the underlying table. The policy expression determines when rows pass the filter or original values appear.
 
 :::caution Current limitations
 
-Query engine policies apply only to queries that go through the query engine. Compute (Spark) currently reads data with the lakehouse's shared identity, so a person with the `compute-user` role can read raw data and bypass masking. Grant `compute-user` selectively for sensitive data.
+Federated Query enforces policies on queries it executes, including queries from **SQL Studio** and SQL clients. When Spark or another application reads directly from the lakehouse, the deployment must enforce access at the storage system or catalog that application uses.
 
 :::
 
 ## dbt, Analytics, and Ontology
 
-- dbt: `dbt-viewer`, `dbt-editor`, `dbt-admin`. A query engine admin is not automatically `dbt-admin`. Viewers can only run read SQL. The dbt workspace is shared, so everyone with a dbt role sees the projects and connections.
-- Analytics: queries from Superset to the query engine run with the user's own identity, so object grants and policies still apply. Superset roles are mapped from Keycloak groups and roles at sign-in.
-- Ontology: a person with no Ontology role does not see the menu and is blocked from the route in the UI.
+:::note Requirements
+
+These rules apply when the deployment enables the corresponding module.
+
+:::
+
+- **dbt.** The service applies both the dbt role and project permissions. Project levels are **view**, **run**, **edit**, and **manage**. The owner's access remains subject to their current role. `dbt-admin` has **manage** access, and Federated Query administration does not grant a dbt role automatically.
+- **Analytics.** When Superset connects to Federated Query as the viewer, Federated Query applies the viewer's object grants and policies.
+- **Ontology.** Access to the workspace depends on the Ontology role. See [Ontology governance](../ontology/governance.md).
 
 ## Next steps
 
 - [Manage users, groups, and roles](../operate/user-management.md)
 - [Authentication and SSO with Keycloak](../operate/identity.md)
-- [Speed up queries with Reflections](../query/acceleration.md)
+- [Accelerate queries with Reflections](../query/acceleration.md)
 - [Metadata ingestion](metadata-ingestion.md)

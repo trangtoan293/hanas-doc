@@ -2,86 +2,101 @@
 title: Nguồn dữ liệu truy vấn trực tiếp
 sidebar_label: Nguồn dữ liệu
 sidebar_position: 1
-description: Thêm nguồn trong Connections để truy vấn trực tiếp object storage, catalog và các hệ thống khác bằng SQL, kèm tuỳ chọn metadata refresh và format file.
+description: Thêm source trong Connections, cấu hình làm mới metadata và xem trước dữ liệu trước khi truy vấn bằng SQL.
 ---
 
-Trang này hướng dẫn bạn thêm một nguồn vào **Hanas Console** để query engine truy vấn dữ liệu tại chỗ, không sao chép. Nếu cần lưu bản sao trong lakehouse, xem [Nạp dữ liệu vào lakehouse](./ingestion.md).
+Trang này hướng dẫn bạn kết nối nguồn dữ liệu với **Hanas Data Platform** để Federated Query truy vấn tại chỗ. Bạn có thể duyệt bảng, xem trước dữ liệu và mở bảng trong **SQL Studio** từ **Hanas Console**.
 
 ## Khái niệm
 
-- **Nguồn (source)**: kết nối tới một hệ thống bên ngoài. Sau khi thêm, bạn duyệt được folder và bảng của nguồn trong cây dữ liệu.
-- **Physical dataset**: tệp hoặc bảng của nguồn đã được nhận diện định dạng để truy vấn bằng SQL.
-- **View**: câu SQL đã lưu, tạo trên physical dataset; xem [Workspace, folder và view](../query/spaces-and-views.md).
-
-## Danh sách connector
-
-Hộp thoại **Add Source** cung cấp các loại nguồn sau, nhóm theo ba mục.
-
-| Nhóm | Connector |
+| Khái niệm | Ý nghĩa |
 |---|---|
-| Lakehouse Catalogs | Apache Polaris (Incubating), AWS Glue Data Catalog, Hive 2.x, Hive 3.x, Iceberg REST Catalog, Nessie, Snowflake Open Catalog, Unity Catalog |
-| Object Storage | Amazon S3, Azure Storage, Google Cloud Storage, HDFS, NAS / Local Path |
-| Databases | Amazon OpenSearch Service, Amazon Redshift, Druid, Elasticsearch, Google BigQuery, IBM Db2, Microsoft Azure Data Explorer, Microsoft Azure Synapse Analytics, Microsoft SQL Server, MongoDB, MySQL, Oracle, PostgreSQL, SAP HANA, Snowflake, Teradata, Vertica |
+| Source | Kết nối tới một hệ thống bên ngoài. Cây dữ liệu phản ánh cấu trúc mà connector công bố. |
+| Physical dataset | Bảng hoặc dữ liệu dạng tệp đã có định dạng để Federated Query đọc bằng SQL. |
+| View | Truy vấn đã lưu để dùng lại. View có thể đọc physical dataset hoặc view khác. |
 
-Danh sách Databases còn có một mục để kết nối tới một instance query engine khác (another query engine instance).
+Hộp thoại **Add Source** nhận danh sách loại source từ Federated Query. Dùng danh sách trong môi trường của bạn để xác định connector có thể tạo.
 
-:::note Điều kiện
-
-Một số loại nguồn phụ thuộc gói triển khai và phương thức xác thực của môi trường bạn. Nếu cần dữ liệu từ một hệ thống theo cách ổn định và lặp lại, dùng [Ingestion](./ingestion.md).
-
-:::
+| Nhóm | Ví dụ |
+|---|---|
+| **Lakehouse Catalogs** | Iceberg REST Catalog, AWS Glue Data Catalog, Hive, Nessie, Snowflake Open Catalog, Unity Catalog |
+| **Object Storage** | Amazon S3, Azure Storage, Google Cloud Storage, HDFS, NAS hoặc đường dẫn cục bộ |
+| **Databases** | PostgreSQL, MySQL, Microsoft SQL Server, Oracle, MongoDB, Snowflake |
 
 ## Điều kiện cần
 
-- Quyền tạo nguồn trong query engine (thường là quản trị viên).
-- Thông tin kết nối: endpoint, thông tin xác thực, bucket hoặc đường dẫn gốc.
-- Mạng từ query engine tới hệ thống nguồn đã được mở.
+- Tài khoản có quyền tạo source trong Federated Query.
+- Endpoint và thông tin xác thực của hệ thống nguồn, cùng bucket hoặc đường dẫn gốc nếu connector yêu cầu.
+- Kết nối mạng từ Federated Query tới hệ thống nguồn. Để xem trước bảng, tài khoản của bạn cần có quyền truy vấn bảng đó.
 
-## Thêm một nguồn
+## Thêm source
 
-1. Mở **Connections** (hoặc cây dữ liệu trong SQL Editor, menu **Workspaces**), chọn **New Source**. Hộp thoại **Add Source** mở ra với hai tab **Manual Setup** và **Import File**.
-2. Ở tab **Manual Setup**, chọn loại nguồn trong danh sách. Danh sách được nhóm theo Lakehouse Catalogs, Object Storage và Databases.
-3. Điền thông tin kết nối và xác thực. Các trường thay đổi theo loại nguồn.
-4. Mở các tab tuỳ chọn nếu muốn đổi chính sách **Metadata** hoặc **Reflection Refresh** (xem bên dưới).
-5. Chọn lưu để tạo nguồn. Nguồn xuất hiện trong cây dữ liệu.
-6. Duyệt folder và bảng của nguồn. Với nguồn dạng tệp, định dạng tệp thành physical dataset (xem bên dưới), rồi mở trong SQL Editor hoặc tạo view.
+1. Mở **Connections** trong nhóm **Data Integration**.
+2. Chọn **New Source**.
+3. Trong **Manual Setup**, tìm và chọn loại connector.
+4. Nhập tên và cấu hình kết nối theo các trường của connector. Mở **Advanced Options** nếu connector có tuỳ chọn cần điều chỉnh.
+5. Chọn **Save**. Federated Query thử kết nối khi tạo source và Console hiển thị lý do nếu yêu cầu thất bại.
 
-Tab **Import File** của **Add Source** cho phép nhập cấu hình nguồn từ tệp JSON, dành cho trường hợp bạn cần tạo nhiều nguồn cùng lúc.
+Với connector có lựa chọn **Master Credentials**, form tạo mới ưu tiên phương thức này. Nhập tài khoản và mật khẩu truy cập nguồn, hoặc chọn phương thức khác phù hợp với hệ thống.
 
-## Tuỳ chọn metadata refresh
+Để tạo source từ cấu hình có sẵn, mở **Import File** trong **Add Source**. Tệp JSON có thể chứa một object hoặc một mảng object, mỗi object hợp lệ có `name` và `type`. Console gửi yêu cầu tạo lần lượt, nên hãy kiểm tra kết quả từng source khi một mục lỗi.
 
-Query engine lưu metadata của nguồn (danh sách tên, định nghĩa dataset) để truy vấn nhanh. Tab **Metadata** quyết định mức độ cập nhật.
+## Làm mới metadata và Reflection
 
-| Tuỳ chọn | Ý nghĩa | Giá trị mặc định trong form |
+Trong tab **Metadata**, bạn có thể chỉnh riêng chu kỳ phát hiện tên dataset, chu kỳ đọc định nghĩa và thời hạn cache. Các giá trị dưới đây là mặc định của form tạo source thủ công.
+
+| Trường | Tác dụng | Mặc định |
 |---|---|---|
-| Tần suất làm mới danh sách tên | Bao lâu kiểm tra tên folder, bảng mới | 1 giờ |
-| Làm mới định nghĩa dataset sau | Bao lâu đọc lại schema của dataset | 1 giờ |
-| Hết hạn định nghĩa dataset sau | Sau bao lâu metadata bị coi là cũ | 3 giờ |
+| **Dataset Discovery** → **Fetch every** | Chu kỳ cập nhật danh sách tên dataset. | 1 giờ |
+| **Dataset Details** → **Fetch every** | Chu kỳ cập nhật schema và metadata chi tiết. | 1 giờ |
+| **Dataset Details** → **Expire after** | Thời hạn của định nghĩa dataset đã lưu. | 3 giờ |
+| **Authorization** → **Expire after** | Thời hạn cache quyền truy cập trước khi kiểm tra lại. | 24 giờ |
 
-Console kiểm tra giá trị tối thiểu và yêu cầu thời gian hết hạn không nhỏ hơn thời gian làm mới. Tab **Reflection Refresh** cấu hình chu kỳ hoặc lịch làm mới và thời hạn của [Reflection](../query/acceleration.md) tạo trên dataset của nguồn.
+Thời hạn định nghĩa dataset phải bằng hoặc dài hơn chu kỳ làm mới. **Reflection Refresh** cấu hình thời điểm làm mới và hết hạn của [Reflection](../query/acceleration.md) phụ thuộc vào source.
 
-## Format tệp thành physical dataset
+## Duyệt và xem trước dữ liệu
 
-Với nguồn dạng tệp, query engine cần biết định dạng trước khi truy vấn.
+Mở một source trong **Connections** để duyệt dữ liệu. Nhãn trong bảng dưới đây mô tả cách Console hiển thị từng loại đối tượng.
 
-1. Trong cây dữ liệu, mở nguồn và chọn tệp hoặc folder.
-2. Chọn thao tác định dạng (**Format**) và chọn kiểu: văn bản có phân tách, JSON, Parquet, Excel và các định dạng bảng khác mà hộp thoại cung cấp.
-3. Điều chỉnh tuỳ chọn (dấu phân tách, dòng tiêu đề...) và xem trước dữ liệu.
-4. Lưu. Tệp hoặc folder trở thành physical dataset; bạn truy vấn bằng SQL hoặc tạo view.
+| Loại source | Nhãn thường gặp |
+|---|---|
+| Database | **Database**, **Schema**, **Table**, **View** |
+| Lakehouse catalog | **Namespace**, **Table**, **View** |
+| Object storage | **Folder**, **File** và **Table** cho dữ liệu đã định dạng |
 
-Để huỷ, chọn xoá format. Tệp trở về trạng thái chưa định dạng; dữ liệu gốc không bị xoá.
+Chọn bảng hoặc view để mở panel chi tiết. **Preview** chạy truy vấn lấy tối đa 20 dòng theo quyền của phiên hiện tại. **Schema** hiển thị các cột. Với bảng, **Overview** có **Count rows** để chạy `COUNT(*)` theo yêu cầu. Thao tác này có thể chậm khi bảng đọc từ tệp lớn.
 
-## Giới hạn
+:::note Điều kiện
 
-:::caution Giới hạn hiện tại
-
-- Federation đọc trực tiếp từ nguồn, nên hiệu năng phụ thuộc vào hệ thống nguồn và mạng. Dùng Reflection hoặc Ingestion cho truy vấn lặp lại.
-- Một số plugin nội bộ của query engine không dành cho người dùng tự thêm và không xuất hiện trong danh sách.
+**Catalog** chỉ xuất hiện khi Hanas Catalog khả dụng. **Load into Lakehouse** chỉ xuất hiện trên bảng database có loại source tương thích khi bật mô-đun Ingestion.
 
 :::
 
+**Load into Lakehouse** mở wizard và chọn trước source. Khi wizard đọc được danh sách bảng, nó chọn bảng khớp với thông tin từ **Connections**. Kiểm tra lựa chọn ở bước **Tables and load method** trước khi tiếp tục.
+
+## Định dạng tệp thành physical dataset
+
+1. Mở source object storage trong **Connections**.
+2. Chọn **Format file** hoặc **Format folder** trên dòng cần định dạng.
+3. Chọn loại dữ liệu trong hộp thoại, chẳng hạn văn bản có phân tách, JSON, Parquet hoặc Excel.
+4. Kiểm tra bản xem trước và điều chỉnh tuỳ chọn của định dạng.
+5. Chọn **Save**.
+
+Để đưa tệp hoặc folder về trạng thái chưa định dạng, dùng **Remove Format** nếu thao tác này xuất hiện. Thao tác gỡ định dạng giữ nguyên dữ liệu gốc.
+
+## Xử lý sự cố
+
+| Hiện tượng | Cách xử lý |
+|---|---|
+| **Save** bị tắt | Kiểm tra tên và thông báo cạnh nút. Nếu form connector tải lỗi, quay lại danh sách và chọn lại loại source. |
+| **Save** báo lỗi trường | Đọc thông báo cạnh các trường được đánh dấu, sửa giá trị rồi lưu lại. |
+| Tạo source báo lỗi kết nối | Kiểm tra host, cổng, thông tin xác thực và mạng từ Federated Query tới nguồn. |
+| Bảng mới chưa xuất hiện | Kiểm tra quyền ở hệ thống nguồn và chu kỳ **Dataset Discovery** trong **Metadata**. |
+| **Preview** báo lỗi đọc | Kiểm tra quyền truy vấn. Với dataset dạng tệp, kiểm tra định dạng và dấu phân tách. |
+
 ## Tiếp theo
 
-- [Tải tệp lên](./file-upload.md) nếu bạn chỉ có vài tệp rời.
-- [SQL Editor](../query/sql-studio.md) để truy vấn dataset.
-- [Reflection](../query/acceleration.md) để tăng tốc truy vấn trên nguồn ngoài.
+- [Tải tệp lên](./file-upload.md)
+- [SQL Studio](../query/sql-studio.md)
+- [Nạp dữ liệu vào lakehouse](./ingestion.md)
+- [Reflection](../query/acceleration.md)

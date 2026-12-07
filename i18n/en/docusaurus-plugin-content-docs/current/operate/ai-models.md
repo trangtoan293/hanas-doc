@@ -2,110 +2,123 @@
 title: Configure AI models for Kapas
 sidebar_label: AI models
 sidebar_position: 8
-description: Declare providers and models for Kapas, use OpenAI-compatible endpoints or on-prem models, the main environment variables, and recommendations.
+description: Declare providers and models for Kapas, use OpenAI-compatible or on-prem endpoints, the main environment variables, and recommendations.
 ---
 
-This page shows administrators how to configure language models (LLMs) for Kapas, including cloud services and models that run in the internal network.
+Use this page to configure a language model for Kapas in Hanas Data Platform.
 
 ## Concepts
 
-- **Provider**: where a model is served from (endpoint, API key).
-- **Model**: a specific model of a provider.
+- **Provider**: where a model is served (endpoint, API key).
+- **Model**: a specific model from a provider.
 - **Active model**: the model Kapas currently uses to answer.
 
-Kapas supports several built-in providers (OpenAI and compatible APIs, Azure OpenAI, Anthropic, Gemini, DeepSeek, OpenRouter...) and a **custom OpenAI-compatible endpoint**. For a self-operated model, use vLLM, Ollama, LM Studio, or any server that speaks the OpenAI-compatible protocol.
+Kapas supports many built-in providers (OpenAI and compatible APIs, Azure OpenAI, Anthropic, Gemini, DeepSeek, OpenRouter, and more) plus **custom OpenAI-compatible endpoints**. For self-hosted models, use vLLM, Ollama, LM Studio, or any server that speaks the OpenAI protocol.
 
-When answering, Kapas chooses the model in this order: the model specified in the request, the agent's model, then the global default model.
+When answering, Kapas selects a model in this order: the model named in the request, the agent's model, then the global default.
 
 ## Requirements
 
-- Kapas administrator permission to change the global default model.
-- An LLM endpoint reachable from the Kapas Pod. The address `127.0.0.1` inside a Pod is the Pod itself, not your model server.
-- An API key (if the provider requires one) stored in a Secret, not in values.
+:::note Conditions
 
-## Configure through the interface
+The deployment needs the `agent` module. To set a model through helmfile, use a Kapas installation managed by the installer.
 
-In Hanas Console, AI configuration lives under **Settings** > **Integrations** > **AI Config**.
+:::
 
-1. Sign in to Kapas Console with an administrator account.
-2. Open **Models**.
-3. Choose a provider or add a custom **OpenAI-compatible** provider. Enter the base URL and the API key if any.
-4. Use the discovery and test functions to get the model list and try the connection.
-5. Set a model as the global **active model**, or choose a separate model for each agent.
+- Kapas administrator rights to change the global default model.
+- An LLM endpoint reachable from the Kapas pod. `127.0.0.1` inside a pod is the pod itself, not your model server.
+- API keys stored in a Secret, not in values.
 
-Regular users can choose the model for their own agents; changing the global default requires admin permission.
+## Setting a model at install time
 
-## Initial configuration with environment variables
-
-When there is no active model yet, Kapas initializes the default provider and model from environment variables. Values already saved in the interface are not overwritten on later starts.
+The installer lets you declare a default model in the deployment file. Kapas uses it only when no model is active, so later admin choices are not overwritten.
 
 ```yaml
-# example: an OpenAI-compatible endpoint in the internal network
+kapas:
+  defaultModel:
+    provider: openrouter          # a built-in provider id, or a custom name plus baseUrl
+    model: "<MODEL_NAME>"
+    baseUrl: ""                   # empty = the provider's default endpoint
+```
+
+Put the API key in the secret file, not the configuration file:
+
+```yaml
+kapas:
+  defaultModelApiKey: "<MODEL_API_KEY>"
+```
+
+For an internal OpenAI-compatible gateway, point `baseUrl` at it:
+
+```yaml
+kapas:
+  defaultModel:
+    provider: internal
+    model: "<MODEL_NAME>"
+    baseUrl: "http://llm.internal.example:8000/v1"
+```
+
+## Configure through the UI
+
+Manage providers and models in **Settings** > **Models** in Kapas.
+
+1. Sign in to Kapas with an administrator account.
+2. Open **Settings** > **Models**.
+3. Pick a provider or add a custom **OpenAI-compatible** one. Enter the base URL and API key if required.
+4. Use discovery and the connection check to list models and test connectivity.
+5. Select the configured model as the active model.
+
+## Initial configuration through environment variables
+
+When no model is active, Kapas initialises a default provider and model from environment variables. Values saved in the UI are not overwritten on later restarts.
+
+```yaml
+# example: an OpenAI-compatible endpoint inside the network
 env:
   QWENPAW_DEFAULT_PROVIDER: "<provider-id>"
   QWENPAW_DEFAULT_MODEL: "<model-name>"
   QWENPAW_DEFAULT_BASE_URL: "http://llm.internal.example:8000/v1"
-  # put the API key in a Secret, do not write it into values
-  QWENPAW_DEFAULT_API_KEY: "<from Secret>"
+  # API key goes in a Secret, never in values
+  QWENPAW_DEFAULT_API_KEY: "<from secret>"
 ```
 
-| Variable | Meaning |
-|---|---|
-| `QWENPAW_DEFAULT_PROVIDER` | Default provider. |
-| `QWENPAW_DEFAULT_MODEL` | Default model name. |
-| `QWENPAW_DEFAULT_BASE_URL` | Base URL of the endpoint (for OpenAI-compatible, usually ending in `/v1`). |
-| `QWENPAW_DEFAULT_API_KEY` | API key, if the provider requires one. |
-| `QWENPAW_DEFAULT_PROVIDER_NAME` | Display name of the custom provider. |
-| `EMBEDDING_MODEL_NAME`, `EMBEDDING_BASE_URL`, `EMBEDDING_API_KEY` | Embedding endpoint for the memory and search features. |
-
-This configuration lives in the Kapas Helm release; pass additional variables through the `extraEnv` Secret. See [Configuration reference](configuration.md).
-
-## Related integration environment variables
-
-| Group | Variables |
-|---|---|
-| Query engine | `DREMIO_URL`, `DREMIO_KEYCLOAK_AUDIENCE` |
-| Ontology, dbt | `ONTOLOGY_API_URL`, `DBT_RUNNER_URL` |
-| Superset | `SUPERSET_URL`, `SUPERSET_KEYCLOAK_AUDIENCE`, `SUPERSET_DATABASE_NAME` |
-| Limits | `QWENPAW_USER_REQUESTS_PER_MINUTE`, `QWENPAW_GLOBAL_REQUESTS_PER_MINUTE`, `QWENPAW_DAILY_TOKEN_BUDGET`, `QWENPAW_TENANT_DAILY_TOKEN_BUDGET` |
-| Tracing | `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, `LANGFUSE_BASE_URL` (enabled when all three are set) |
-
-Variable names are kept as is so you can look them up exactly. The default token budget in Helm is currently 5,000,000 per day; this is a configuration value, and you should adjust it to your needs.
+Both the provider and model variables are required to initialize an active model. For a custom provider, also set its base URL. The installer sets the startup variables from `kapas.defaultModel` and the key in the secrets file. For data integrations, check Federated Query, Ontology, dbt, and Superset endpoints so Kapas calls the intended systems. See the [configuration reference](configuration.md).
 
 ## On-prem models
 
-1. Run the model server in the internal network (for example vLLM, Ollama).
-2. Make sure the Kapas Pod can resolve and connect to that server.
+1. Run a model server inside the network (for example vLLM or Ollama).
+2. Make sure the Kapas pod can resolve and reach that server.
 3. Add an OpenAI-compatible provider with the internal base URL.
-4. Verify with the connection test function, then set it as the active model.
+4. Test connectivity, then set it as the active model.
 
 :::caution Current limitations
 
-- Using a local model does not by itself guarantee there is no outbound traffic. To run entirely in the internal network, you must also configure embedding, tracing, and all integration URLs internally.
-- Kapas has a configuration for routing between local and cloud models, but this feature is not officially supported in the main chat flow. Do not rely on automatic routing by data sensitivity.
-- Hanas does not include a model server in the deployment package; you provide your own.
+- A local model does not by itself keep traffic inside. For a fully internal deployment you also need internal embedding, tracing, and every integration URL.
+- Hanas does not ship a model server; you provide it.
+- The agent sandbox is off by default in the installer. See the execution scope and requirements in [Kapas safety](../kapas/safety.md).
 
 :::
 
 ## Recommendations
 
-- Choose a model with reliable tool calling; data agents call many tools in sequence.
-- For sensitive data, prefer an on-prem model or a provider approved by your legal team.
-- Set the token budget and request limits to suit the number of users; these limits are soft, per-process limits.
-- Record the model in use when you report figures, because the same question can produce different results across models.
-- Test important business questions after every model change.
+- Choose models with stable tool calling; data agents call many tools in sequence.
+- For sensitive data, prefer on-prem models or an approved provider.
+- Set token budgets and request limits to match your user count; these are soft per-process limits.
+- Record the model in use when reporting numbers, because the same question can produce different results across models.
+- Re-test important business questions after every model change.
 
 ## Troubleshooting
 
 | Symptom | Common cause | Fix |
 |---|---|---|
-| Connection test fails | The Pod cannot reach the base URL | Use an address the Pod can resolve, and check NetworkPolicy. |
-| Model list is empty | The endpoint does not support listing models | Enter the model name manually. |
-| Agent does not call tools | The model does not support tool calling | Switch to a model that does. |
-| Changing an environment variable has no effect | An active model is already saved | Change it in **Models**; the variables are used only when there is no active model. |
+| Connection check fails | The pod cannot reach the base URL | Use an address the pod can resolve; check NetworkPolicy. |
+| Empty model list | The endpoint does not support listing | Enter the model name manually. |
+| Agent does not call tools | The model lacks tool calling | Switch to a model that supports it. |
+| Environment changes have no effect | An active model is saved | Change it in **Models**; variables apply only before an active model exists. |
+| Chat reports no active model | Initialization did not run or configuration is incomplete. | Check Kapas logs, configure a default model, or select a model in **Models**. |
 
 ## Next
 
-- [Configuration reference](configuration.md)
-- [Authentication and SSO with Keycloak](identity.md)
-- [Safety in Kapas](../kapas/safety.md)
+- [Configuration reference](configuration.md).
+- [Authentication and SSO with Keycloak](identity.md).
+- [Safety in Kapas](../kapas/safety.md).

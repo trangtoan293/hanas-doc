@@ -36,7 +36,7 @@
         "focus": [
           "kapas",
           "tools",
-          "query-engine"
+          "federated-query"
         ],
         "note": "The agent uses the asker's own permissions."
       }
@@ -69,9 +69,9 @@
       "sublabel": "dbt · SQL · chart"
     },
     {
-      "id": "query-engine",
+      "id": "federated-query",
       "type": "backend",
-      "label": "Query Engine",
+      "label": "Federated Query",
       "sublabel": "data"
     }
   ],
@@ -123,13 +123,13 @@
     },
     {
       "from": "tools",
-      "to": "query-engine",
+      "to": "federated-query",
       "y": 306,
       "label": "read-only SQL",
       "variant": "security"
     },
     {
-      "from": "query-engine",
+      "from": "federated-query",
       "to": "tools",
       "y": 334,
       "label": "permissioned results",

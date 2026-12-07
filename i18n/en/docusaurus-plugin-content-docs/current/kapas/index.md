@@ -2,55 +2,39 @@
 title: Kapas AI
 sidebar_label: Kapas overview
 sidebar_position: 0
-description: An introduction to Kapas, the AI assistant of Hanas Data Platform that supports data Q&A, dashboard building, and data governance screens.
+description: "An introduction to Kapas, the AI assistant of Hanas Data Platform: the AI panel in Console, per-screen agents, data Q&A, and the limits to know."
 ---
 
-import Diagram from '@site/src/components/Diagram';
+Kapas is the AI assistant for Hanas Data Platform. You can ask about data, request a SQL explanation, or perform a task with the tools assigned to an agent.
 
-Kapas is the AI assistant layer of Hanas Data Platform. You ask questions in natural language; Kapas calls the tools it has been granted (query engine, Ontology, Apache Superset, dbt, Hanas Catalog) and composes an answer in Vietnamese with the source of each figure.
-
-In Hanas Console, you chat with Kapas in the **AI Agent** menu (the **New chat** button and the chat history). Kapas is also embedded as an **AI Agent** panel in the **SQL Editor** (menu **Workspaces**).
-
-This section is for business users, administrators, and developers who want to integrate Kapas into applications. AI model configuration is in the operations section, and the API is in the development section.
+In Hanas Console, select **AI Agent** on the right edge to open the panel. Object exploration screens may use an **AI assistant** button with Ontology project context.
 
 ## Where does Kapas sit in the architecture?
 
 ```mermaid
 flowchart LR
-  U["User"] --> C["Kapas Console / host application"]
+  U["User"] --> C["Hanas Console: AI panel"]
   K["Keycloak: sign-in and tokens"] --> A["Kapas"]
   C --> A
   A --> L["Large language model (LLM)"]
   A --> O["Ontology"]
-  A --> Q["query engine"]
+  A --> Q["Federated Query"]
   A --> S["Superset"]
   A --> D["dbt Studio"]
-  A --> H["Hanas Catalog"]
 ```
 
 Kapas is a separate service that runs in the same Kubernetes cluster and uses its own PostgreSQL (with a vector extension) and Redis. Each user has a separate workspace for agents, chat sessions, and schedules.
 
-## What can Kapas do?
+## How the AI panel works
 
-<Diagram name="06-ai-agent" alt="Kapas working with the user" />
-
-| Need | Responsible agent | Guide |
-|---|---|---|
-| Ask about figures and KPIs in natural language | Hanas Analyst | [Data Q&A](chat-with-data.md) |
-| Write, fix, and explain SQL | SQL Copilot | [Data Q&A](chat-with-data.md) |
-| Build charts and dashboards on Superset | Analytics Studio Copilot, Dashboard Copilot | [Agents, skills, and tools](agents.md) |
-| Explore Ontology objects and metrics | Ontology Assistant | [Agents, skills, and tools](agents.md) |
-| Look up and enrich metadata in the catalog | Catalog Steward | [Agents, skills, and tools](agents.md) |
-| Support dbt projects | Project Copilot | [Agents, skills, and tools](agents.md) |
-| Propose Ontology concepts and mappings | Concept Copilot, Mapping Copilot | [Agents, skills, and tools](agents.md) |
-| Cite figures, schedule runs | Hanas Analyst, Cron job | [Reports, citations, and schedules](reports-and-schedules.md) |
+The panel selects an initial agent based on the screen. For example, **SQL Studio** opens SQL Copilot and **Analytics** opens Dashboard Copilot. See [Agents, skills, and tools](agents.md) for the screen mapping and module requirements.
 
 ## Pages in this section
 
 | Page | Content |
 |---|---|
-| [Ask questions about data in natural language](chat-with-data.md) | Q&A flow, how to ask good questions, reading results. |
-| [Agents, skills, and tools](agents.md) | The nine system agents and the tools each uses. |
+| [Ask questions about data in natural language](chat-with-data.md) | Q&A flow, how to ask good questions, reading results, pasting images. |
+| [Agents, skills, and tools](agents.md) | The system agents, agents filtered by module, and the tools each uses. |
 | [Reports, citations, and schedules](reports-and-schedules.md) | Dashboards, figure citations, Cron jobs, and Inbox. |
 | [Safety and access control](safety.md) | Query identity, read-only SQL, sandbox, administration limits. |
 
@@ -58,15 +42,16 @@ Related: [Configure AI models](../operate/ai-models.md), [Kapas API and SSE](../
 
 ## General requirements and limitations
 
+
 :::note Requirements
 
-Kapas must be enabled in the deployment configuration, have at least one language model configured, and have the query engine, Ontology, or the relevant service running. If a component is missing, the agent that uses it reports an error instead of answering.
+The panel requires the Kapas module and **AI Features**. To send a question, you need a valid Kapas session and a configured model. The agent needs its target service running: Federated Query, Ontology, Superset, or dbt Studio depending on the tool. Without it, the agent using that tool reports an error instead of answering.
 
 :::
 
 :::caution Current limitations
 
-Kapas is an assistant, not a source of truth. Answers are generated by a language model; verify important figures through the query citation. Data permissions are decided by the query engine and the target services, not by Kapas. See [Safety](safety.md).
+For important figures, open the citation when available and compare the answer with the source or query results.
 
 :::
 
