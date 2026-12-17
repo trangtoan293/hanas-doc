@@ -18,13 +18,24 @@ In the manifest, a metric declares `kind` as `simple` or `advanced`.
 | `simple` | One aggregate over a source table column: count, sum, average, minimum, maximum, or distinct count. | Total balance of deposit accounts. |
 | `advanced` | An ANSI SQL expression over the configured columns, or a period comparison. | Loans in group 3 or worse divided by total outstanding. |
 
-The older `ratio` and `derived` kinds still load but become `advanced`, because they used to create two definitions of the same metric with only one in effect. The expression is now the single source of truth.
+When reading older manifests, the system converts `ratio` and `derived` to `advanced`.
 
 For a **period comparison**, the expression must have the form `X / LAG(X) OVER (PARTITION BY … ORDER BY <time column>) - 1`. The system accepts only that shape and requires a time policy.
 
+## Row expressions
+
+An `advanced` metric can calculate a value for each row before aggregation. This example sums settled payments after fees and treats missing fees as zero.
+
+```sql
+SUM(CASE WHEN payments.status = 'settled'
+         THEN payments.amount - COALESCE(payments.fee, 0) END)
+```
+
+Conditions can combine `AND`, `OR`, `NOT`, `IN`, `BETWEEN` and `IS NULL`. Without `ELSE`, unmatched rows yield `NULL`. Nested aggregates such as `SUM(SUM(amount))` are invalid. For multiple sources, aggregate within each source and then combine at a common grain. Metric Studio tracks property dependencies inside conditions and functions such as `COALESCE`.
+
 ## Additivity
 
-Additivity says whether a metric can be summed along a grouping dimension. It is **derived by the system**, not an authored field: a new manifest ignores authored `additivity`, `time_aggregation`, and `time_dimension`, because those values disagreed with the execution configuration for most metrics.
+The compiler derives additivity from the expression and time policy.
 
 | Value | Meaning |
 |---|---|
@@ -32,9 +43,13 @@ Additivity says whether a metric can be summed along a grouping dimension. It is
 | `semi_additive` | Summable across business dimensions but not over time; take the last, first, or average value. |
 | `non_additive` | Not summable, for example averages, distinct counts, and ratios. |
 
-At compile time, plain count, sum, min, max, and conditional aggregates are classed as additive across dimensions. Average, distinct count, arithmetic, period comparisons, and ratios are non-additive. When the time policy pins a point in time (`latest`, `selected_date`, `period_end`), the additive group becomes semi-additive with a `last` time aggregation.
+Non-distinct `SUM` and `COUNT` remain additive under addition, subtraction, negation, multiplication by a constant or division by a nonzero constant. For example, you can add `SUM(amount) - SUM(fee)` across disjoint groups. With `latest`, `selected_date` or `period_end`, the result becomes `semi_additive`.
 
-Do not add overlapping windows such as MTD and YTD, and do not treat min or max as summable.
+Recompute ratios, products of aggregates and expressions that add a nonzero constant for each group. Standalone `MIN` and `MAX` may carry the `additive` label, but merging groups requires taking the corresponding extreme. Avoid adding overlapping MTD and YTD windows.
+
+### Non-additive dataset dimensions
+
+A dataset may store monthly and year-to-date figures in the same amount column. Declare `period_type` in `metric_contexts.<dataset>.non_additive_dimensions` to prevent double counting. Group by each such dimension or filter it to one value. Without a grouping or filter, the system applies the declared `default`. A missing default or a filter retaining multiple values triggers `metric_dimension_unpinned`. If the formula already tests the column in a condition, the formula controls its scope.
 
 ## Time semantics
 
@@ -88,7 +103,6 @@ Applications call an aggregate metric or a single record's metric through the [O
 :::caution Current limitations
 
 - Dimensions only draw on columns of the metric's own source table; dimensions through a join or a hierarchy are not modelled yet.
-- When dividing, wrap the denominator in `NULLIF` yourself in an advanced expression if it can be zero.
 - A metric that cannot run still appears in the catalog with a reason; it does not repair its own formula.
 
 :::

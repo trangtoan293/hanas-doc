@@ -31,9 +31,16 @@ flowchart LR
   SRC["Metadata sources"] --> ING["Metadata ingestion"]
   DBT["dbt run"] -->|"Sends a refresh request"| ING
   LOAD["Ingestion run"] -->|"Catalog reads changes"| ING
+  COMP["Compute run"] -->|"Tables and check results"| ING
   ING --> CAT["Hanas Catalog"]
   CAT --> V["Search, dataset details, and lineage"]
 ```
+
+## Check a table before using it
+
+1. Open the [dataset details](catalog.md) and compare the update time with the last load. If [Table Maintenance](../query/table-maintenance.md) recognizes the table and you have access, the right panel shows its maintenance status.
+2. Open **Quality** to review dbt tests and Compute checks. If a check fails, trace [lineage](lineage.md) to identify the inputs to investigate.
+3. If a table or result is missing, ask an administrator to check **Metadata ingestion** › **Automatic updates** for the last successful update and the cause of any interruption.
 
 ## Pages in this section
 

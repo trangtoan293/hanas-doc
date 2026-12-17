@@ -29,6 +29,10 @@ You need **Can edit** to change the schedule and **Can run** to run manually, pa
 
 **Schedule with a Pipeline** opens **Pipelines**, where you can run Ingestion before dbt and a check under one schedule. The link leaves the flow's own schedule in place. The Ingestion task runs under the Pipeline owner's identity. The owner must own the flow or have **Can run** directly through a user grant. Group grants and the Pipeline owner's administrator role are unavailable on this execution path.
 
+Compare the schedule's time zone with **Next run** on the flow page. Console shows the next run in your local time. Under **Ingestion Flows**, **Also run by** lists Pipelines configured to run the flow. When moving scheduling to a Pipeline, select **Manual only** to avoid duplicate loads. **Pause** also blocks the Ingestion Step.
+
+If the Pipeline and flow owners differ, Console warns you when you select the flow. Verify direct grants and test before enabling the schedule. Under **Runs**, select the Pipeline name in the trigger column to open the corresponding orchestration run.
+
 ## Checkpoints and watermarks
 
 - A **checkpoint** stores the engine's read state, such as a cursor or a position in the change log. The service keeps the 10 most recent versions per flow. The next run uses the latest successful checkpoint when the load mode resumes from a saved position.
@@ -56,13 +60,31 @@ The Console disables **Reload all** for Debezium and T24. For Kafka, **Clear des
 
 With OLake, some edits, such as changing a cursor, key, or partitioning, mark the table to be cleared and reloaded. Review the affected tables before saving.
 
+To clear selected OLake tables, open **Tables**, select the tables, and choose **Clear destination**. To clear all enabled tables, choose **More actions** → **Clear destination**. Review the list before confirming. Wait for completion and check the watermarks before selecting **Run now**. The flow must be unpaused with no active run.
+
 ## Monitor the queue, logs, and activity
 
 The service assigns runs to two lanes with separate worker pools. **Table copy** uses the batch lane. **Change log (CDC)** uses the stream lane once the tables have watermarks. First runs, runs with new or reset tables, **Reload all**, and **Clear destination** use the batch lane. CDC and Kafka read in individual runs. While a flow is paused, monitor WAL, binlog, or topic retention for unread changes that could be lost.
 
 Under **Runs**, check the trigger, status, duration, and rows written. For change-log flows, **Changes only** and **Full load** reflect the run's lane. Open **View log** for row counts by table and statistics where the engine provides them. You can search the log, filter **Errors** or **Warnings**, and select **Go to first error**. **Activity** records flow actions and the actor when that information is available.
 
+The log viewer uses your browser's time zone. The original log uses UTC. To reconcile **Activity** with the log, compare timestamps, actors, and actions such as schedule changes or reload requests.
+
 **Download full log** downloads the log still available. By default, run history is pruned after 14 days, or after 1 day for successful runs that wrote no rows. The most recent run and runs referenced by checkpoints may be kept longer. Full logs have a separate 30-day retention period and can be deleted earlier with run history. If only the log tail remains, the download contains up to the last 200 lines.
+
+## Distinguish failures, waits, and retries
+
+In **Ingestion Flows**, filter by **Needs attention** to find repeated failures or failures in the last 24 hours with no subsequent success. Check **Status** and the failure count on the details page even when the schedule is on.
+
+- For an automatic retry, review the attempt number, previous error, and next retry time. Wait for that time before intervening.
+- If no worker is available, check the lane named in the message. The run stays queued until a worker serves that lane.
+- After the last attempt fails, check the cause before rerunning.
+
+:::note Requirements
+
+With **Can edit**, open **Configuration** and enter an HTTP(S) URL without an embedded username or password in **Failure webhook (optional)**. The service must be able to reach the URL. It sends JSON when a failure is final or a run waits over five minutes because no worker serves its lane. The missing-worker alert fires once per run. Clear the URL and save to disable the flow's webhook. A configured service-wide webhook remains active.
+
+:::
 
 ## Troubleshooting
 

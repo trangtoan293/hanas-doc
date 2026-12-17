@@ -209,7 +209,7 @@
       "dot": "violet",
       "title": "Agent per screen",
       "items": [
-        "SQL Copilot, Project Copilot, Dashboard Copilot",
+        "SQL Agent, Data Modeling Agent, Dashboard Agent",
         "Agent picked from the question"
       ]
     },

@@ -1,7 +1,7 @@
 ---
 title: Tham chiếu SQL
 sidebar_label: Tham chiếu SQL
-sidebar_position: 7
+sidebar_position: 8
 description: Tổng quan nhóm lệnh SQL, nhóm hàm và kiểu dữ liệu của Federated Query, kèm ví dụ thường dùng.
 ---
 

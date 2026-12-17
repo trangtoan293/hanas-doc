@@ -41,7 +41,7 @@ Groups and tabs for modules outside the deployment do not appear. A deployment w
 
 - An account with the `admin` role and `realm-management` permissions for user management to act on Keycloak.
 - Hanas Console, User API, Keycloak, and Federated Query running.
-- For the matching module: `ontology-admin`, `ingest-admin`, or Hanas Catalog administration rights.
+- Depending on the module, use `ontology-admin`, `ingest-admin`, `maintenance-admin` or Hanas Catalog administration rights.
 
 If the token lacks `realm-management` roles, the UI shows a warning and create, edit, and delete calls are rejected by Keycloak with `403`.
 
@@ -71,6 +71,24 @@ The **Roles** tab also syncs role membership from Keycloak to Federated Query: c
 Assign roles per application, for example `ontology-editor` for ontology designers, `dbt-editor` for dbt users, `data-governance-editor` for metadata stewards, and `compute-user` for Spark users. The full list is in [Authentication and SSO](identity.md).
 
 When the Iceberg catalog management UI is enabled, assign the application role and create a catalog principal that matches the sign-in name. The bootstrap Job creates a principal for the initial administrator.
+
+### Verify maintenance and monitoring access
+
+:::note Conditions
+
+When deploying `maintenance`, create or verify the `maintenance-viewer` and `maintenance-admin` realm roles in Keycloak. Review role inheritance through composite roles before granting access.
+
+:::
+
+- For a user who needs to edit one table’s schedule, verify `ALTER` on that table in Federated Query. Enabling a schedule first grants no special ownership. `maintenance-viewer` extends read access to all catalogs.
+- Reserve `maintenance-admin` for people who manage all tables, change retention policies, manage optimizers or roll back tables.
+- For **Platform health**, test with `dbt-editor`, `dbt-admin`, `compute-user` or `compute-admin` on the realm or dbt client. Test silences separately with a Federated Query `ADMIN` account.
+
+:::caution Current limitations
+
+When Federated Query runs without access control and omits the permissions list, all users can edit schedules on tables they see. Test with a restricted account before enabling [Table Maintenance](../query/table-maintenance.md).
+
+:::
 
 ## Verify permissions
 

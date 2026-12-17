@@ -88,6 +88,23 @@ Compute creates a quota of `16 CPU`, `64Gi RAM`, and at most `40` pods. The Limi
 
 When upgrading the release, the chart reads existing ResourceQuota and LimitRange specs. To change the limits, use **Settings** > **System** > **Compute** or update both resources in the Compute namespace.
 
+## Maintenance and monitoring resources
+
+:::note Conditions
+
+The `maintenance` module uses [separately deployed services](install.md). These figures come from the sample Compose configuration. The deployment currently ships as Docker Compose, with no Kubernetes configuration yet.
+
+:::
+
+| Component | Reference configuration |
+|---|---|
+| `table-maintenance` API | Memory limit of `1g` |
+| Maintenance scheduler | Maximum JVM heap of 2048 MB |
+| Local optimizer | 4096 MB heap, `6g` container limit, 2 parallel tasks |
+| PostgreSQL 16 | Persistent volume for scheduler state and change history |
+
+Allow extra space for rewritten files while older snapshots still reference the originals. Track waiting runs, CPU and memory under **Settings** › **Optimizers** in Table Maintenance. Budget separately for Prometheus, Alertmanager and exporters when enabling [Platform health](health-checks.md).
+
 ## Using the numbers for sizing
 
 Add requests using the actual replica counts for the selected releases. Allow for peak Job, init container, rollout, and Spark workload requirements and for cluster infrastructure.

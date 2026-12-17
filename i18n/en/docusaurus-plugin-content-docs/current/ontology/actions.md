@@ -2,16 +2,15 @@
 title: Actions and change requests
 sidebar_label: Actions
 sidebar_position: 6
-description: The action request flow with maker-checker and an external processor, the approval inbox, and the current limits on direct writeback.
+description: Submit and approve action requests, track worker processing and distinguish external actions that call a business API.
 ---
 
 In Hanas Data Platform, an action describes a proposed change to a record, such as raising a limit. This page covers submitting a request, approving it, and tracking its outcome.
 
-:::caution Current limitations
-
-Direct writeback from actions to records is currently blocked. The legacy action-invoke endpoint returns an error and asks for the request flow. The Ontology records the proposal and the approval; changing the source system is the job of an external processor. Hanas Data Platform does not ship a write connector into core systems.
-
-:::
+| Goal | Workflow |
+|---|---|
+| Propose a record change for approval | Submit an action request from the record. An external worker (a machine account with the `ontology-action-worker` role, deployed by the integrator) picks up approved requests and reports the outcome. |
+| Call a business system API | External actions (Preview) require a separate writeback service. Execution is disabled in this Console release. |
 
 ## Concepts
 
@@ -69,6 +68,16 @@ Submitting a request from the Console requires Ontology viewer access and a reco
 :::
 
 If the request version changed or the request was already processed, the Console shows **The request has changed**. Refresh the list and review any pending request before deciding.
+
+## External actions (Preview)
+
+An external action describes a governed call to a business API, such as a request to update contact details. A [dashboard](dashboard.md) component can declare the action name. Saving the component checks that declaration without sending data to the business system.
+
+:::note Requirements
+
+Deploy the separate writeback service and configure its connection in Ontology. The action must be published, enabled, available in the workspace and runnable by the caller. This Hanas Console release disables execution from records and tiles. The action request workflow above remains available.
+
+:::
 
 ## For developers
 

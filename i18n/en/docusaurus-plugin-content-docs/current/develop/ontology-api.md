@@ -111,6 +111,8 @@ The graph expansion endpoint `graph/expand` requires the corresponding graph fea
 | POST | `/api/v1/runtime/object-types/{type_name}/metrics/aggregate` | Calculate one metric by filter and context. |
 | POST | `/api/v1/runtime/object-types/{type_name}/{pk}/metrics` | Calculate metrics for one record and a selected date. |
 
+For HTTP 422 with `metric_dimension_unpinned`, group by each reported dimension or filter each to one value. See [Metrics](../ontology/metrics.md).
+
 ## Workspace authoring
 
 Prefix `/workspaces/{workspace}`. Requires `ontology-editor` unless noted otherwise.
@@ -187,7 +189,26 @@ Prefix `/api/v1/system`, requires `ontology-admin`.
 | GET | `/action-requests/external` | Approved requests for workers. |
 | POST | `/action-requests/{request_id}/claim`, `/complete`, `/fail`, `/retry` | Worker processing cycle. |
 
-The legacy action execution endpoint is blocked; see [Actions](../ontology/actions.md).
+For actions using `approval_external_pull`, the legacy invoke endpoint returns HTTP 409. Other actions return HTTP 422 because direct writeback is disabled platform-wide. Submit an [action request](../ontology/actions.md) and track the worker’s outcome.
+
+## Dashboard components and external actions (Preview)
+
+Prefix these paths with `/api/v1/ontology`. Supply the dashboard workspace and the user’s token.
+
+| Method | Path | Purpose |
+|---|---|---|
+| POST | `/dashboard-components` | Create a component and validate the query and `actions` list. |
+| PUT | `/dashboard-components/{component_id}` | Update the definition and recheck declarations. |
+| POST | `/dashboard-components/{component_id}/data` | Run the saved main query with page parameter values. |
+| POST | `/dashboard-sql/run` | Run read-only SQL for `dashboard.query` under the caller’s identity. |
+
+The `actions` field accepts up to 10 unique names, for example `["update_contact"]`. Names must match `[a-z][a-z0-9_]{0,62}`. Omit this field for a read-only component.
+
+:::note Requirements
+
+Ontology forwards the caller’s token to the writeback service to check that each action is published, enabled, in scope and runnable by the caller. If the check fails or the service is unavailable, the API returns HTTP 422 with `dashboard_action_unavailable`. Saving a component never executes an action. Tile execution is currently disabled in the Console.
+
+:::
 
 ## Agent
 

@@ -75,7 +75,7 @@ Nhà phát triển dùng API đọc định nghĩa, truy vấn record, tổng h�
 
 :::caution Giới hạn hiện tại
 
-Writeback trực tiếp từ action vào record hiện bị chặn. Luồng action request có thể ghi nhận đề xuất và phê duyệt; việc thay đổi hệ thống nguồn cần bộ xử lý bên ngoài.
+Với [action request](actions.md), worker bên ngoài do bạn triển khai xử lý yêu cầu sau khi người duyệt chấp thuận. Hanas chưa cung cấp connector ghi sẵn vào hệ thống lõi. External action (Preview) dùng dịch vụ writeback riêng để tích hợp API nghiệp vụ. Bản Console hiện tại chưa bật chạy external action từ record hoặc dashboard.
 
 :::
 

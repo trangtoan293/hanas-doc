@@ -89,6 +89,7 @@ query/
   sql-studio.md                  SQL Studio
   spaces-and-views.md            Workspace, folder và view (semantic layer)
   iceberg-tables.md              Bảng Iceberg: DDL, DML, time travel
+  table-maintenance.md           Bảo trì bảng Iceberg (Table Maintenance)
   acceleration.md                Tăng tốc truy vấn với Reflection
   jobs.md                        Lịch sử job và profile truy vấn
   workload-management.md         Engine, queue và điều phối tải

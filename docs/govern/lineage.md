@@ -58,14 +58,15 @@ Hanas Catalog API không trả nội dung SQL của node biến đổi nếu có
 | Nguồn | Quan hệ có thể cung cấp |
 |---|---|
 | Metadata ingestion | Quan hệ giữa dataset, job và dashboard khi connector có metadata tương ứng. |
-| dbt | Quan hệ giữa model và source từ artifact của project. |
+| dbt | Quan hệ giữa source, model và bảng đã build từ artifact của project dùng target chung. |
+| Compute | Catalog nhận bảng đầu ra và kết quả kiểm tra. Muốn lần theo đầu vào, cần có cạnh lineage đã thu thập hoặc khai báo. |
 | SQL của view và job | Quan hệ cấp bảng và cấp cột khi catalog phân giải được SQL và schema. |
 | Ingestion | Bảng nguồn, luồng nạp và bảng đích, khi đích liên kết với một source của Federated Query. |
 | Khai báo thủ công | Các cạnh do editor bổ sung từ SQL hoặc qua API. |
 
 ### Ngoài Federated Query
 
-Trên trang **Lineage** của dataset trong Federated Query, panel lineage của Hanas Catalog nằm ở góc trên bên trái đồ thị. Panel liệt kê tài sản upstream hoặc downstream do catalog tìm được, chẳng hạn model dbt, luồng nạp và bảng ở hệ thống nguồn.
+Trên trang **Lineage** của dataset trong Federated Query, mở **Lineage across systems (Data Governance)** ở góc trên bên trái đồ thị. Panel liệt kê các tài sản upstream và downstream ngoài Federated Query, chẳng hạn model dbt, luồng Ingestion và bảng nguồn. Bảng nguồn chỉ có thông tin lineage vẫn có thể xuất hiện dù chưa có trang metadata đầy đủ.
 
 :::note Điều kiện
 
@@ -74,6 +75,18 @@ Panel cần mô-đun Data Governance và một dataset tương ứng trong Hanas
 :::
 
 Các mục có liên kết sẽ dẫn bạn tới trang của tài sản hoặc của luồng. Chọn **Open full lineage in Data Governance** để xem đồ thị catalog trong cùng Hanas Console.
+
+### Tìm kiểm tra đang lỗi ở bảng đầu vào
+
+1. Mở **Quality** trong dbt Studio hoặc **Data quality** trong Compute Engine và chọn kiểm tra của bảng cần điều tra.
+2. Đọc **Failing inputs** để xem các bảng upstream có kiểm tra đang lỗi, xếp từ gần nhất. Catalog xét tối đa ba bước lineage và không tính node dbt thành một bước riêng. Bảng chỉ có cảnh báo không thuộc danh sách này.
+3. Chọn tên bảng để mở **Quality** trong Data Governance. Đối chiếu thời điểm và quy tắc lỗi với lần chạy của bảng đích trước khi kết luận về nguyên nhân.
+
+:::note Điều kiện
+
+Bạn chỉ thấy các bảng mình được xem. Nếu thiếu mô-đun Data Governance, kiểm tra không có đường dẫn bảng Federated Query hoặc catalog không phản hồi, mục này bị ẩn. Danh sách trống chỉ phản ánh phạm vi lineage đã biết.
+
+:::
 
 ## Giới hạn hiện tại
 

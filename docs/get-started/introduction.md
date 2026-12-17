@@ -57,21 +57,24 @@ Catalog và Ontology phục vụ những nhu cầu khác nhau. Catalog mô tả 
 
 **Apache Iceberg trên object storage** là lớp lưu bảng lakehouse, gồm data file, metadata và snapshot. Object storage có thể là MinIO hoặc dịch vụ tương thích theo cấu hình môi trường. Iceberg catalog quản lý việc tra cứu bảng; Hanas Catalog phục vụ metadata nghiệp vụ và quản trị.
 
+[Table Maintenance](../query/table-maintenance.md) giúp data engineer tìm bảng có nhiều file nhỏ, gộp file và giữ snapshot theo chính sách. Trên [Platform health](../operate/health-checks.md), data engineer và quản trị viên đối chiếu lần chạy lỗi với tài nguyên và cảnh báo dịch vụ.
+
 ## Mô-đun của bản triển khai
 
 Mỗi bản cài chọn các mô-đun cần dùng. Bộ cài có thể triển khai dịch vụ cho mô-đun hoặc kết nối với dịch vụ đã có.
 
-| Mô-đun | Thành phần được cài | Menu trong Console |
+| Mô-đun | Thành phần | Menu trong Console |
 |---|---|---|
 | Lõi (luôn có) | Federated Query, Keycloak, Console, User API | Home, Connections, SQL Studio; Overview, Engine và Settings cho quản trị viên |
 | `governance` | Hanas Catalog | Data Governance |
 | `ontology` | Ontology API, có thể kèm graph worker | Ontology |
-| `agent` | Kapas | Panel AI (Kapas) |
+| `agent` | Kapas | **AI Agent** |
 | `analytics` | Apache Superset | Analytics |
 | `dbt` | dbt runner | dbt Studio |
-| `pipeline` | dbt runner hoặc dịch vụ điều phối riêng | Pipelines |
+| `pipeline` | dbt runner hoặc dịch vụ điều phối và Temporal triển khai riêng | **Pipelines** |
 | `compute` | hanas-compute, Spark Operator và dbt runner | Compute Engine |
 | `ingestion` | Ingestion service | Ingestion Flows |
+| `maintenance` | `table-maintenance`, bộ lập lịch, optimizer và PostgreSQL triển khai riêng | **Table maintenance** |
 
 Quản trị viên dùng cờ như **AI Features** và **Develop** để điều khiển tính năng trong các mô-đun đã triển khai. Role của từng tài khoản quyết định những khu vực và thao tác mà người dùng có thể truy cập.
 
@@ -84,6 +87,8 @@ Tổ chức cần chuẩn bị mạng, tên miền, TLS, storage và secret phù
 :::note Điều kiện
 
 Các mô-đun trong bảng cần được chọn khi triển khai và cấu hình trước khi sử dụng. Compute cần thêm Spark Operator, image Spark, kết nối catalog và quyền tương ứng. Kapas cần model AI và credential hợp lệ cho các tích hợp được bật.
+
+Helmfile chưa hỗ trợ `maintenance` trong `modules`. [Triển khai dịch vụ riêng](../operate/install.md) trước khi bật mục này trên Console. **Platform health** cần User API hỗ trợ giám sát và Prometheus.
 
 :::
 

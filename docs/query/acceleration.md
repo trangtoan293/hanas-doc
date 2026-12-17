@@ -1,7 +1,7 @@
 ---
 title: Tăng tốc truy vấn với Reflection
 sidebar_label: Reflection
-sidebar_position: 4
+sidebar_position: 5
 description: Dùng Raw và Aggregation Reflection để tăng tốc truy vấn lặp lại, cấu hình refresh và theo dõi trạng thái.
 ---
 

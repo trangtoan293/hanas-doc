@@ -9,6 +9,8 @@ Trang này tổng hợp sự cố đã được ghi nhận trong quá trình xâ
 
 ## Cách chẩn đoán chung
 
+Quản trị viên mở **Settings** › **System** › **Support** › **Platform diagnostics**. Kiểm tra trạng thái phụ thuộc, cấu hình còn thiếu và lỗi gần đây của Ingestion, dịch vụ điều phối, dbt runner, Compute và Hanas Catalog theo mô-đun đã bật. Tách lỗi SQL của người dùng khỏi lỗi dịch vụ. Chọn **Copy report** và rà soát dữ liệu nhạy cảm trước khi chia sẻ.
+
 ```bash
 kubectl -n <NAMESPACE> get pods,jobs
 kubectl -n <NAMESPACE> describe pod <POD>
@@ -17,6 +19,19 @@ helm history <RELEASE> -n <NAMESPACE>
 ```
 
 Xem Events trước khi kết luận image hỏng. Nếu có release lỗi trong lần apply gần nhất, mở gói chẩn đoán mà hook tự tạo và đọc `SUMMARY.md` trước. Không đưa nội dung Secret vào báo cáo lỗi.
+
+## Platform health và Table Maintenance
+
+| Triệu chứng | Cách kiểm tra |
+|---|---|
+| Không thấy **Platform health** hoặc nhận `403` | Kiểm tra phiên Federated Query và [role giám sát](health-checks.md). Nếu trang báo chưa cấu hình, kiểm tra `PROMETHEUS_URL` của User API và kết nối đến Prometheus. |
+| Không có cảnh báo dù có lỗi | Xác nhận đã nạp luật, kiểm tra đích scrape, trạng thái `pending`, phạm vi người xem và các lần tạm tắt. |
+| Đĩa sắp đầy | Quản trị viên so sánh volume, image và build cache với dung lượng có thể thu hồi. Kiểm tra riêng PVC và chính sách giữ dữ liệu. |
+| Ingestion báo dữ liệu cũ | Mở lịch sử luồng, đối chiếu watermark với hai kỳ chạy gần nhất và kiểm tra lần chạy lỗi hoặc chờ lâu. |
+| **Table maintenance** trả `503` | Kiểm tra `MODULES` và `MAINTENANCE_URL` trên Console. Kiểm tra trực tiếp `GET /health` của dịch vụ đã triển khai riêng. |
+| Thiếu bảng mới hoặc không sửa được | Chọn namespace để đọc trực tiếp. Mở bảng để xem lỗi metadata và kiểm tra `ALTER` trên bảng trong Federated Query. |
+
+Xem [Table Maintenance](../query/table-maintenance.md) để tra lịch sử và log. Mở **Home** hoặc chuông **Notifications** để tìm lần chạy lỗi trong phạm vi của bạn. Xem [Chia sẻ và thông báo](../govern/sharing.md).
 
 ## Cài đặt và render
 
@@ -99,10 +114,10 @@ Xem Events trước khi kết luận image hỏng. Nếu có release lỗi trong
 
 | Triệu chứng | Nguyên nhân | Cách xử lý |
 |---|---|---|
-| Federated Query trả `Apache Polaris is not supported` | Option `apache.polaris.enabled` chưa bật. | Job bootstrap bật option này khi `features.polaris`; kiểm tra Job đã chạy lại sau khi bật feature. |
-| Tạo bảng Iceberg báo thiếu thư mục | Catalog chỉ nhận bảng trong một namespace có sẵn. | Dùng `Lakehouse.<polaris.dbtNamespace>` hoặc tạo namespace trước trong giao diện quản trị catalog. |
+| Federated Query báo chưa hỗ trợ Iceberg catalog | Tùy chọn hỗ trợ catalog chưa bật. | Kiểm tra Job bootstrap đã chạy lại sau khi bật Iceberg catalog. |
+| Tạo bảng Iceberg báo thiếu thư mục | Namespace chưa tồn tại. | Chọn namespace đã có trong lakehouse hoặc tạo trước trong giao diện quản trị catalog. |
 | Giao diện quản trị báo người dùng không tồn tại trong catalog | Người dùng chưa có principal trùng tên đăng nhập. | Tạo principal trong giao diện quản trị và cấp principal role, hoặc dùng tài khoản admin đã được Job tạo sẵn. |
-| Giao diện quản trị catalog không mở được | `polaris.console` tắt hoặc thiếu image. | Bật feature, khai `hosts.polaris` và `images.polarisConsole`; kiểm tra route `polaris-console`. |
+| Giao diện quản trị catalog không mở được | Chưa bật giao diện hoặc thiếu image. | Kiểm tra host, image, cấu hình bật giao diện và route gateway của Iceberg catalog. |
 
 ## MinIO, backup và các thành phần khác
 

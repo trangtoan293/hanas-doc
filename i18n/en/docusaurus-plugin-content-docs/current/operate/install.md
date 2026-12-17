@@ -38,7 +38,6 @@ Use lowercase letters, digits, and hyphens in deployment names, starting with a 
 modules: [governance, ontology, agent, analytics, dbt]
 features:
   minio: true
-  polaris: false
   apisixRoutes: false
 ```
 
@@ -89,6 +88,20 @@ Set `HANAS_PRINT_CREDENTIALS=false` to log password key names. If the variable i
 2. Confirm that the menu matches the modules and account permissions.
 3. Follow [Health checks and monitoring](health-checks.md). For a named deployment, check the input file paths before using the installer's smoke test.
 
+## Deploy Table Maintenance and Platform Health separately
+
+:::note Conditions
+
+Helmfile has no maintenance or monitoring release. Adding `maintenance` to `modules` causes rendering to fail. The Console and User API images pinned in the installer include the corresponding screens. The Hanas team provides the Table Maintenance image and deployment configuration, currently as Docker Compose. The Platform Health monitoring bundle currently supports Docker hosts only.
+
+:::
+
+1. For Table Maintenance, prepare PostgreSQL with persistent storage, start the scheduler and register an optimizer group. Verify the optimizer heartbeat.
+2. Start `table-maintenance` with the PostgreSQL connection, Keycloak issuer and JWKS, scheduler address and Federated Query URL. Check `GET /health` on port `8093`.
+3. In [separate Console configuration](configuration.md), add `maintenance` to the existing `MODULES` list and set `MAINTENANCE_URL`. Preserve `/maintenance-api/` when forwarding gateway requests to Console.
+4. Use a `maintenance-admin` account to [register a catalog](../query/table-maintenance.md). Verify table visibility, edit access and schedule previews on a test table.
+5. For Platform Health, configure Prometheus, exporters and alert rules. Set `PROMETHEUS_URL` for User API and check **Operations** › **Platform health**. Connect Alertmanager if you need silences.
+
 ## Offline installation
 
 On a machine with internet access, leave `imageRegistry` empty, choose the required modules, and create the bundle:
@@ -108,6 +121,8 @@ tools/offline/load.sh registry.example.com/hanas
 The bundle includes Helm, helmfile, kubectl, and crane for Linux amd64. The internal machine still needs Python 3, kubeconfig, and registry access. Set `imageRegistry: registry.example.com/hanas` in the deployment file, supply secrets separately, and run the sync command above.
 
 Nodes must be able to pull images. When tags, digests, or enabled modules change, create and load a bundle for the resulting image set. Supply internal model endpoints and package mirrors if enabled AI features or user code need them.
+
+Console bundles the Monaco editor with the application so browsers can load it without a CDN. If you deploy maintenance or monitoring separately, include those service images in your offline preparation.
 
 ## Next steps
 

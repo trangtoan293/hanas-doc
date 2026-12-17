@@ -39,7 +39,7 @@ Each user has a separate workspace, chat history, and memory. Kapas separates by
 
 ## Read-only SQL
 
-The query tools of Hanas Analyst and SQL Copilot accept only `SELECT` or `WITH` statements:
+The query tools of Hanas Analyst and SQL Agent accept only `SELECT` or `WITH` statements:
 
 1. Keywords that change data or privileges (such as `INSERT`, `UPDATE`, `DELETE`, `DROP`, `CREATE`, `ALTER`, `TRUNCATE`, `MERGE`, `GRANT`, `REVOKE`) are blocked.
 2. A statement without `LIMIT` gets `LIMIT 100` appended.
@@ -62,21 +62,23 @@ With remote execution off, do not describe the deployment as isolating every use
 
 Most Hanas data agents keep shell, Python, file, and browser tools off in their templates. Hanas Analyst does not declare them all, so it may have some default tools such as running Python; administrators should review the enabled tools per agent in Kapas Console.
 
+When you select an ontology, Kapas scopes ontology read tools to the chat workspace. Federated Query still checks table access. Pipeline Agent can save a requested edit directly to the open draft. Review the draft before publishing.
+
 ## Approval and tool control
 
-Kapas has a tool policy mechanism with allow, deny, and ask outcomes. Each agent has a default approval level and each conversation can choose its own with the control under the message box:
+Open **Tool Execution Security** below the AI panel input to set the approval level for this chat. Until you choose a level, the panel displays the agent default.
 
 | Level | Behaviour |
 |---|---|
-| **Strict** | Every tool call needs approval. |
-| **Smart** | Low-risk tools run on their own; medium-risk tools and above need approval. |
-| **Auto** | Only tools marked as needing approval ask; the default for most agents. |
-| **Off** | Nothing asks; the approval check is skipped. |
+| **Strict Mode** | Every tool call needs approval. |
+| **Smart Mode** | Low-risk tools run on their own; medium-risk tools and above need approval. |
+| **Auto Mode** | Only tools marked as needing approval ask; the default for most agents. |
+| **Off Mode** | Nothing asks; the approval check is skipped. |
 
 Points to know:
 
 - An "always ask before creating" line in a prompt is guidance for the model, not an enforced gate.
-- Many write tools default to allow. When the approval level is **Off**, permission checks are skipped entirely.
+- **Off Mode** lets every tool call through without Kapas approval policies; sandboxing still applies. The target service checks permissions for the identity the tool uses (see the identity table above).
 - Embedded applications receive approval requests over SSE and must show them to the user, see [Kapas API](../develop/kapas-api.md).
 
 If you need a guaranteed confirmation gate for write actions, set the approval level at the deployment or agent level and test it before real use.
@@ -103,7 +105,7 @@ Kapas has a guardrails module (PII masking, input and output checks) and a confi
 1. Use Keycloak SSO for every Kapas user; do not use shared accounts.
 2. Keep data permissions tight at Federated Query; treat Kapas as having exactly the asking user's permissions.
 3. Review the enabled tools per agent; turn off tools you do not need.
-4. Set a suitable default approval level; limit users' ability to choose **Off** for agents with write tools.
+4. Set a suitable default approval level; limit users' ability to choose **Off Mode** for agents with write tools.
 5. With embedded integration, verify the host sends the end user's token.
 6. Monitor token usage and Federated Query job history for audit.
 

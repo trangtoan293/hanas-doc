@@ -22,27 +22,48 @@ Bạn chỉ thấy và dùng được tool mà template của agent đã bật. 
 
 | Màn hình | Agent ban đầu | Công việc |
 |---|---|---|
-| **SQL Studio** | SQL Copilot | Viết, giải thích và kiểm tra SQL theo ngữ cảnh editor. |
-| **dbt Studio**, **Compute Engine** | Project Copilot | Làm việc với project dbt hoặc Compute theo ngữ cảnh project. |
-| **Analytics** | Dashboard Copilot | Kiểm tra spec và áp dụng vào dashboard nháp trong Apache Superset. |
-| **Ontology Workspace** | Ontology Assistant | Chỉnh sửa file workspace, kiểm tra cấu hình và chạy các bước được cấp quyền. |
+| **SQL Studio** | SQL Agent | Viết, giải thích và kiểm tra SQL theo ngữ cảnh editor. |
+| **dbt Studio** | Data Modeling Agent | Đọc và sửa file, kiểm tra model trong project dbt. |
+| **Home** | Hanas All Mighty | Hướng dẫn thao tác theo bản đồ giao diện. |
+| **Pipelines** | Pipeline Agent | Giải thích lần chạy, lịch và sửa bản nháp đang mở. Cần engine Pipeline Temporal. |
+| **Analytics** | Dashboard Agent | Kiểm tra spec và áp dụng vào dashboard nháp trong Apache Superset. |
+| Ontology Workspace IDE | Ontology Assistant | Chỉnh sửa file workspace, kiểm tra cấu hình và chạy các bước được cấp quyền. |
 | **Ontology** › **Dashboard** | Ontology Dashboard | Soạn và sửa component cho [dashboard Ontology](../ontology/dashboard.md). |
 | Các màn hình còn lại | Hanas Analyst hoặc agent mặc định được cấu hình | Hỏi số liệu, tìm bảng và chạy truy vấn đọc theo quyền của bạn. |
 
-Khi bật định tuyến, Kapas có thể đề xuất agent trong lượt đầu của chat mới. Router chọn giữa Hanas Analyst, SQL Copilot, Project Copilot và Dashboard Copilot dựa trên câu hỏi và màn hình. Khi không chắc, panel đưa ra danh sách agent để bạn chọn, và cho phép đổi agent ngay ở lượt đầu. Ontology Workspace và dashboard Ontology giữ nguyên agent được gán.
+Panel đợi danh sách agent từ Kapas trước khi gửi tin nhắn đầu tiên đến agent của màn hình. Kiểm tra tên agent ở đầu panel. Trên màn hình chưa có agent riêng, chẳng hạn **Compute Engine**, panel báo khi agent mặc định không nhận ngữ cảnh màn hình.
+
+### Hỏi cách dùng Hanas
+
+Bạn có thể hỏi “Tôi tạo lịch ở đâu?” hoặc dán nguyên thông báo lỗi. Hanas All Mighty tra menu, nhãn nút, quyền và điều kiện hiển thị để chỉ đường theo tên trên giao diện. Agent không thao tác hộ bạn. Hanas Analyst cũng có thể tra bản đồ này khi bạn hỏi cách dùng nền tảng. Câu trả lời hướng dẫn theo menu và không cần địa chỉ nội bộ.
+
+:::note Điều kiện
+
+Quản trị viên có thể chọn **Ask how to use Hanas (Hanas All Mighty)** ở nút dấu hỏi trên panel để mở chat hướng dẫn từ màn hình khác. Chọn **New chat** để trở lại agent của màn hình.
+
+:::
+
+### Làm việc với Pipeline Agent
+
+1. Mở **Pipelines** rồi chọn Pipeline hoặc lần chạy. Agent đọc màn hình lúc bạn gửi câu hỏi và có thể điều hướng đến Pipeline hoặc lần chạy bạn yêu cầu.
+2. Hỏi “Bước nào gây lỗi?” để phân biệt lỗi gốc với các bước bị bỏ qua. Agent tra bộ tài liệu của Pipeline để giải thích mã trạng thái, loại lỗi và cảnh báo trước khi chạy lại.
+3. Với bước điều kiện (Condition), hỏi vì sao một nhánh được chọn. Đối chiếu giá trị thực đọc từ bước trước với vế so sánh. Trường bị thiếu khác với giá trị bằng 0. Nếu hệ thống bỏ qua việc đánh giá, kiểm tra ghi chú của bước.
+4. Hỏi về lịch trong khoảng ngày cụ thể để phân biệt lượt bị bỏ qua, dời lịch và đang chờ. Bạn cũng có thể hỏi Pipeline nào đang lỗi, lịch nào đang tắt hoặc pool nào đã đầy.
+
+Trước khi nhờ agent sửa, lưu hoặc huỷ thay đổi đang dở trong editor, rồi đưa yêu cầu cụ thể, ví dụ “Thêm bước sau bước kiểm tra”. Agent đọc bản nháp đang mở, có thể sửa cấu hình, thêm hoặc xoá bước và mũi tên theo quyền của bạn. Sau khi lưu, agent yêu cầu tải lại bản nháp. Bạn tự kiểm tra, publish và chạy [Pipeline](../transform/pipelines.md).
 
 ## Agent bị lọc theo mô-đun
 
 :::note Điều kiện
 
-Panel lọc danh sách agent và đề xuất định tuyến theo các ID template đã ánh xạ. Nếu không còn đề xuất khả dụng, panel dùng agent của màn hình hoặc agent mặc định. Mỗi agent cần kết nối đến dịch vụ mà tool của nó gọi.
+Panel lọc agent theo ID template và mô-đun đã triển khai. Mỗi tool cần kết nối tới dịch vụ tương ứng.
 
 :::
 
 | Agent được lọc | Mô-đun cần có |
 |---|---|
-| Project Copilot | dbt Studio hoặc Compute Engine |
-| Dashboard Copilot, Analytics Studio Copilot | Analytics |
+| Data Modeling Agent | dbt Studio |
+| Dashboard Agent | Analytics |
 | Ontology Assistant, Concept Copilot, Concept Mapping Copilot | Ontology |
 
 Các agent tổ chức tự tạo phụ thuộc cấu hình riêng. Với Catalog Steward, hãy kiểm tra dịch vụ metadata mà agent được cấu hình để gọi.
@@ -87,6 +108,8 @@ Tool ghi (tạo chart, sửa metadata, ghi file dbt) thay đổi hệ thống th
 Dùng nút ở chân ô nhập để xem mức phê duyệt của cuộc trò chuyện. Khi chat chưa chọn mức riêng, panel hiển thị mức mặc định của agent. Xem [An toàn và kiểm soát truy cập](safety.md) trước khi dùng agent có tool ghi.
 
 ## Skill
+
+Các template dùng chung cho nhiều ngành. Khi hỏi, nêu rõ thuật ngữ nghiệp vụ, đơn vị và kỳ báo cáo của bạn.
 
 Skill đi kèm agent cung cấp hướng dẫn nghiệp vụ, ví dụ cách chọn loại chart theo mục đích và hình dạng dữ liệu, bố cục 12 cột, cách hỏi đáp trên dữ liệu dự án, cách đọc và sửa file ontology. Quản trị viên xem và bật skill cho từng agent trong Kapas Console. Có skill trong hệ thống không đồng nghĩa mọi agent đều đang dùng nó.
 

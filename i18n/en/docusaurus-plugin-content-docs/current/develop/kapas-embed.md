@@ -72,13 +72,18 @@ Each template declares how to assemble a session from the application context:
 
 | Agent | Session | `meta.app` context |
 |---|---|---|
-| Ontology Assistant | one main session | can include `current_type`, `current_pk` |
-| Project Copilot | one session per project | `project_id` is required |
-| SQL Copilot | one main session | editor content sent by the host |
+| Ontology Assistant, Ontology Dashboard | one main session per agent | open project’s `workspace` |
+| Data Modeling Agent | one session per project | `project_id` is required |
+| SQL Agent | one main session | editor content and optional `workspace` |
+| Dashboard Agent | host supplies `agent_id` and `session_id` | optional `workspace` |
+| Pipeline Agent | one main session | pipeline screen state from the host |
+| Hanas All Mighty | one main session | none |
 | Analytics Studio, Catalog Steward | one main session per agent | optional |
 | Concept, Mapping Copilot | one main session | also needs workspace, run, draft |
 
 Binding only partitions sessions within the same user; it does not create a shared chat among multiple people.
+
+For ontology read tools, send the same slug in `meta.app.workspace` on every turn. A fixed binding does not partition history by workspace. When the user switches workspaces, separate the conversations and check access again before sending new context.
 
 ### Backend proxy (Python, FastAPI)
 

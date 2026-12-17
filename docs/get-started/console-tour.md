@@ -18,7 +18,9 @@ Console hiển thị các khu vực theo mô-đun của bản triển khai, cờ
 | Khu vực | Điều kiện hiển thị |
 |---|---|
 | **Data Governance** | Có mô-đun quản trị và bật **Data Governance** trong **Settings** › **System** › **Preferences**. Cờ mặc định tắt khi chưa được cấu hình. |
-| **Ingestion** | Có mô-đun Ingestion. Quyền trên từng luồng được kiểm tra riêng. |
+| **Connections**, **Ingestion Flows** | Khi xác định được role SSO, cần `hanas-editor`, `hanas-admin` hoặc quyền quản trị Federated Query. **Ingestion Flows** còn cần mô-đun Ingestion. |
+| **Table maintenance** | Có mô-đun `maintenance`. Dịch vụ kiểm tra quyền sửa trên từng bảng. |
+| **Platform health** | Quản trị viên Federated Query hoặc tài khoản có [role kỹ thuật dữ liệu](../operate/health-checks.md). |
 | **Pipelines**, **dbt Studio**, **Compute Engine** | Có mô-đun tương ứng, cờ **Develop** đang bật và tài khoản có quyền truy cập công cụ phát triển. |
 | **Ontology** | Có mô-đun Ontology và bật **AI Features**. Trong phiên SSO đã xác định được role, tài khoản cần role Ontology. |
 | **Analytics** | Có mô-đun Analytics. Trong phiên SSO đã xác định được role, tài khoản cần role Analytics. |
@@ -33,26 +35,32 @@ Bảng liệt kê các nhóm và mục theo thứ tự trên thanh menu bên tr�
 
 | Nhóm | Mục | Bạn làm gì |
 |---|---|---|
-| **Dashboard** | **Home** | Xem các chỉ số, mở lối tắt và tiếp tục công việc gần đây. |
+| **Start** | **Home** | Xem các chỉ số, mở lối tắt và tiếp tục công việc gần đây. |
 | **Data Integration** | **Connections** | Xem lakehouse, object storage và database. Chọn **New Source** để thêm kết nối hoặc mở một nguồn để duyệt bảng. |
 | **Data Integration** | **Data Governance** | Tìm tài sản trong Hanas Catalog. Mở **Glossary**, **Tags** hoặc **Metadata ingestion** nếu có quyền quản lý nạp metadata. |
-| **Data Integration** | **Ingestion** | Tạo luồng nạp và theo dõi lần chạy. Dùng kết nối từ **Connections** để chọn nguồn và lakehouse đích. |
+| **Data Integration** | **Ingestion Flows** | Chọn nguồn và lakehouse đích từ **Connections**, tạo luồng nạp và theo dõi lần chạy. |
+| **Data Integration** | **Table maintenance** | Tìm bảng cần [bảo trì](../query/table-maintenance.md), đặt lịch gộp file và dọn snapshot. |
 | **Data Integration** | **Pipelines** | Mở danh sách Pipeline. Các màn hình điều phối phụ thuộc engine triển khai. |
-| **Semantics** | **Ontology** | Mở **Explore**, **Dashboard**, **My requests** hoặc **Approval inbox**. **Workbench** và **Governance** xuất hiện theo role. |
+| **Semantics** | **Ontology** | Mở **Explore**, **Dashboard**, **My requests** hoặc **Approval inbox**. **Workbench**, **Governance** và **Settings** xuất hiện theo role. |
 | **Dev Tools** | **SQL Studio** | Viết và chạy SQL, lưu view, quản lý workspace và folder từ cây dữ liệu. |
-| **Dev Tools** | **dbt Studio** | Mở **Projects**, **Explore** hoặc **Orchestrate** để phát triển model và theo dõi lần chạy dbt. |
+| **Dev Tools** | **dbt Studio** | Mở **Projects**, **Explore**, **Orchestrate** hoặc **Quality** để phát triển model và theo dõi chất lượng. |
 | **Dev Tools** | **Compute Engine** | Làm việc với project PySpark, notebook, lần chạy Spark và luồng streaming. |
+| **Analytics** | **AI Agent** | Mở Kapas để làm việc với agent và công cụ được cấp quyền. |
 | **Analytics** | **Analytics** | Mở Apache Superset để làm việc với dataset BI, chart và dashboard. |
-| **Engine** | **Overview**, **Engine** | Xem giám sát nền tảng hoặc mở **Monitor**, **Nodes**, **Engines**, **Queues**, **Routing**, **Reflections**. |
+| **Operations** | **Overview** | Xem tổng quan vận hành và **Action Center**. |
+| **Operations** | **Platform health** | [Theo dõi dịch vụ](../operate/health-checks.md), lần chạy lỗi và cảnh báo. |
+| **Operations** | **Engine** | Mở **Monitor**, **Nodes**, **Engines**, **Queues**, **Routing** hoặc **Reflections**. |
 | **System** | **Settings** | Mở trang thẻ cấu hình. |
 
 ## Home và Overview
 
-**Home** có **Jobs Today**, **Connected Sources** và **Datasets Cataloged** khi bật Data Governance. **Jobs Today** đếm job của bạn trong 24 giờ gần nhất. **Your Recent Activity** có ba tab **All**, **Jobs** và **Projects**. Dùng **My Jobs** để mở lịch sử truy vấn đã lọc theo tài khoản của bạn.
+**Home** có **My SQL queries (last 24 h)**, **Connected Sources** và **Datasets Cataloged** khi bật Data Governance. **My SQL queries (last 24 h)** đếm job của bạn trong 24 giờ gần nhất. **Your Recent Activity** có ba tab **All**, **Jobs** và **Projects**. Dùng **My Jobs** để mở lịch sử truy vấn đã lọc theo tài khoản của bạn.
+
+Khi có lỗi chưa phục hồi trong 24 giờ, **Home** hiển thị tối đa 5 mục. Chọn một mục để điều tra hoặc mở chuông **Notifications** để xem thêm. Xem [Chia sẻ và thông báo](../govern/sharing.md).
 
 Các lối tắt gồm **New Connection**, **SQL Studio** và **My Jobs**. **New Object Type**, **Analytics** và **New Project** xuất hiện theo mô-đun và điều kiện hiển thị tương ứng.
 
-Quản trị viên mở **Overview** trong nhóm **Engine** để xem trạng thái nền tảng, số job thành công, phân bố node, nguồn kết nối và **Action Center**. Mục **Recent Jobs** dẫn đến chi tiết từng job. Các danh sách job trên **Home** và **Overview** lọc các truy vấn giám sát do Console tự gửi.
+Quản trị viên mở **Overview** trong nhóm **Operations** để xem trạng thái nền tảng, số job thành công, phân bố node, nguồn kết nối và **Action Center**. Mục **Recent Jobs** dẫn đến chi tiết từng job. Các danh sách job trên **Home** và **Overview** lọc các truy vấn giám sát do Console tự gửi.
 
 ## Settings
 

@@ -25,6 +25,10 @@ Enable the Ontology module in the deployment. The `ontology-editor` or `ontology
 
 Metadata used to suggest concepts does not become a dataset binding. Check the properties, keys, and relationships before accepting suggestions into the draft. Preview records under your own identity to review grain, joins, and snapshot dates.
 
+If you have edit access and several workspaces, use **Current project** to switch to another workspace’s overview. **Viewing published version** means the project is live and has no draft. Select **Create new change** to start a draft from that version.
+
+To import a configuration package, select **Import a configuration file**. On **Import & Export**, [reconcile resources](governance.md) before applying them to the draft.
+
 ## Work in the Project IDE
 
 Choose **Open IDE** on the project card. In Workbench, **Open IDE** also appears on the workspace overview when you have edit access and the draft is outside approval review.
@@ -76,7 +80,7 @@ Ontology Assistant requires the AI Agent module, a Kapas service with an active 
 
 :::
 
-**Ontology Assistant** is in the AI panel on the right of the IDE. Chat is scoped to the workspace. You can ask the agent to read or edit draft files, validate the model, and use read-only SQL to check keys or joins. Review agent edits before publishing.
+**Ontology Assistant** is in the AI panel on the right of the IDE. When you switch workspaces, the IDE opens a separate chat. History lists only chats for the current workspace. You can ask the agent to read or edit draft files, validate the model, and use read-only SQL to check keys or joins. Review agent edits before publishing.
 
 Paste up to four images into one message. The Console scales down large images before sending them. Stopping a chat response leaves server jobs running. Use **Stop now** on the pipeline step bar or **Stop** on the metric build screen to stop the corresponding job.
 
@@ -84,7 +88,7 @@ The **?** button opens **User guide**. Choose **Whole tour** or a section such a
 
 ## AI settings
 
-An admin opens **Ontology** > **Settings** > **AI settings**. In the concept pipeline LLM group, choose **DeepSeek** to use the provider endpoint or **OpenAI-compatible** to enter a **Base URL**. Enter the **Model** and **API key**, choose **Save configuration**, then **Test connection**.
+An admin opens **Ontology** > **Settings** > **AI configuration**. In the pipeline LLM group, open **Provider**. Choose **DeepSeek** to use the provider endpoint or **OpenAI-compatible** to enter a **Base URL**. Enter the **Model** and **API key**, choose **Save configuration**, then **Test connection**.
 
 Settings saved on this page override deployment values and take effect through the service's configuration refresh. Use **Restore env** to clear the override for the corresponding field.
 

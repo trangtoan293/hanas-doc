@@ -9,7 +9,7 @@ This page lists Hanas Data Platform components and the images declared by the He
 
 :::note Scope
 
-The values below come from the installer updated on 30 November 2026. A deployment can override an image, tag, or digest.
+These values reflect the Helm configuration reviewed on 17 December 2026. Each deployment can override images, tags and digests.
 
 :::
 
@@ -20,6 +20,7 @@ The values below come from the installer updated on 30 November 2026. A deployme
 | Hanas Console | Web interface and reverse proxy to platform APIs. |
 | User API | Manages users, groups, and roles and synchronizes them with Federated Query. The Hanas Console chart installs it by default. |
 | Federated Query | Executes SQL, manages views and Reflections, and provides a REST API and SQL client endpoints. |
+| Platform Health | User API queries Prometheus and manages silences through Alertmanager when configured. |
 | Keycloak | Manages identities, single sign-on, and OIDC token issuance. |
 | ZooKeeper | Coordinates Federated Query nodes. |
 | Initialization Jobs | Seed the Keycloak realm and configure Federated Query. Separate Jobs issue a Superset PAT or configure APISIX routes when required. |
@@ -28,9 +29,11 @@ The values below come from the installer updated on 30 November 2026. A deployme
 
 The installer uses the `modules` list to select modules and their corresponding entries in Hanas Console. The `existing` configuration can reuse supported services. See the [Configuration reference](../operate/configuration.md).
 
+Helmfile does not yet accept `maintenance` in `modules`. Deploy maintenance and monitoring separately. The Console and User API images pinned below include the [Table Maintenance](../query/table-maintenance.md) and [Platform health](../operate/health-checks.md) screens. They work only after the maintenance service and Prometheus are deployed.
+
 :::
 
-| Module | Components installed |
+| Module | Components |
 |---|---|
 | `governance` | Hanas Catalog, including the API and metadata ingestion runner. |
 | `ontology` | Ontology API and graph worker. |
@@ -40,6 +43,7 @@ The installer uses the `modules` list to select modules and their corresponding 
 | `pipeline` | dbt runner for the in-project Pipeline engine. |
 | `compute` | Compute in the dbt runner pod, a separate Spark Operator release, and the Apache Spark image used for runs. |
 | `ingestion` | The Ingestion service loads data into the lakehouse. It packages OLake and dlt in the same image. |
+| `maintenance` | `table-maintenance` API, scheduler, optimizer and PostgreSQL 16 in the separate deployment. |
 
 The installer’s Lite configuration includes `governance`, `ontology`, `agent`, `analytics`, and `dbt`. Compute, Ingestion, and standalone Pipelines are outside this configuration.
 
@@ -57,16 +61,16 @@ MinIO, the Iceberg catalog, and APISIX route configuration have separate infrast
 
 ## Pinned images and tags
 
-This excerpt shows the `repository` and `tag` fields from `environments/images.yaml`. An `@sha256:…` suffix pins the image by digest even if the registry tag changes.
+The example shows tags from `environments/images.yaml`. Repository names use product terminology. Use the installer’s image paths for deployment. The `@sha256:…` suffix pins an image by digest.
 
 ```yaml
 images:
   consoleUi:
     repository: katalysthub/federated-query-ui
-    tag: "20261130-bb31ab8e@sha256:6e0959a7c00462fc70f1a6975fea97d0894b68f6e6149c59e076f44a1b5927ce"
+    tag: "20261216-b2abd8e1@sha256:647b7fb0f9d512f4d4144198226d0492b469b6040520664a30562b8b2296de45"
   consoleUserApi:
     repository: katalysthub/federated-query-user-api
-    tag: "20261130-bb31ab8e@sha256:3d0de350ffa54719f4655aa8eb146e2ab9ba725c372e557a8cfe41ed69885a5b"
+    tag: "20261216-b2abd8e1@sha256:a8f2624e79e33f20b7b694dd06e331ead70f27d9fbe629f0ca7274d28ba97d3a"
   federatedQuery:
     repository: nghnhhquang/federated-query
     tag: "26.1.6"
@@ -84,7 +88,7 @@ images:
     tag: "1.3"
   ontologyApi:
     repository: katalysthub/ontology-api
-    tag: "20261126-d9fe93ac@sha256:50ba0902600c9695658b560e8001fb1acc07715183f4bbb40e87526a9c595930"
+    tag: "20261216-8b591e42@sha256:5926084b7503b6ffe069b76e64f9578b5623ad9240b051abf671dadcbbd579fa"
   ontologyGraphWorker:
     repository: katalysthub/ontology-graph-worker
     tag: "20261126-d9fe93ac@sha256:104aea6fbeba73268399607333661c9e2a538139f59b11878a07703de48487d6"
@@ -92,50 +96,30 @@ images:
     repository: tranphat2911/superset-kt
     tag: "6.1.0-authlib"
   kapas:
-    repository: katalysthub/qwenpaw-kapas
-    tag: "20261127-40d3e018@sha256:e5e87185154e5f758020cdc83c7714d150f8e343b2e720dc1b2a0d8bdf25c678"
+    repository: <kapas-image-repository>
+    tag: "20261216-8c47ea58@sha256:a588732b6e4e98700869c3d4be3b16b4d3589fe203a15eca4ea8a4666efb86cb"
   dbtRunner:
     repository: katalysthub/dbt-studio-runner
-    tag: "20261130-bb31ab8e@sha256:ade822f5a750fe22ba9ed19057e1f7e2e693b02b248cba62e82c871608117899"
+    tag: "20261216-b2abd8e1@sha256:7f37683cb4eac352eceb1569ed3d1ca0d8342fde635d1c8ae23ef07993c8de3b"
   hanasCompute:
     repository: katalysthub/hanas-compute
-    tag: "20261130-bb31ab8e@sha256:21edddccf77e683a1d42b8e9699e28befad7cd649f64db5862639ad4f780642c"
+    tag: "20261216-b2abd8e1@sha256:b397c0cbff488e405d01748f9d0a9aa730b5d9d4104d9a9e805f142d098ff989"
   computeSpark:
     repository: katalysthub/spark-compute
-    tag: "20261113-017c348c@sha256:44b1e207cdc66d050fb622b1b7219cda11831e08470c7a9254210af146e27bae"
+    tag: "20261216-b2abd8e1@sha256:dec4f4e099c95aae9dd3b90b8e6824152ab24cfa6de18bbca0b5a54eea59bbcf"
   hanasCatalog:
     repository: katalysthub/hanas-catalog
-    tag: "20261130-bb31ab8e@sha256:282efd51285c1c77546421b17af2ac7bbb274e11877ba5616465ed7d568850c4"
+    tag: "20261216-b2abd8e1@sha256:bc3a2f9c7ba02ef187224685d151c7dc60e39833e5aef2550080fce8d9e822b7"
   ingestionService:
     repository: katalysthub/ingestion-service
-    tag: "20261130-bb31ab8e@sha256:7774a8d999550b72f7a1a80fd8877df368be0526861b6098cc478bef4dd86bb3"
-  polaris:
-    repository: apache/polaris
-    tag: "1.6.0"
-  polarisAdminTool:
-    repository: apache/polaris-admin-tool
-    tag: "1.6.0"
+    tag: "20261216-b2abd8e1@sha256:b48a19d22b8e18bfc4623835ab6d627aef16f0c296932971f63c00ec91f30908"
 ```
 
 Custom image declarations can include `source.revision` to record the commit used for the build. Use this field to identify the source revision for an image.
 
 :::note Requirements
 
-The Iceberg catalog administration UI requires a separate image. This example shows the keys for exposing the UI through an existing APISIX instance. Replace the placeholders and supply the APISIX settings described in [API gateway and domain names](../operate/gateway.md).
-
-```yaml
-features:
-  polaris: true
-  apisixRoutes: true
-polaris:
-  console: true
-hosts:
-  polaris: <catalog-admin-host>
-images:
-  polarisConsole:
-    repository: <image-repository>
-    tag: <tag-or-tag-with-digest>
-```
+The Iceberg catalog administration UI needs its own image. Enable the catalog and its UI, then configure the public hostname, repository and tag. To expose it through APISIX, enable `features.apisixRoutes` and configure the [API gateway and domain names](../operate/gateway.md).
 
 :::
 

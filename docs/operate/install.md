@@ -38,7 +38,6 @@ Dùng chữ thường, chữ số và dấu gạch ngang cho tên bản triển 
 modules: [governance, ontology, agent, analytics, dbt]
 features:
   minio: true
-  polaris: false
   apisixRoutes: false
 ```
 
@@ -89,6 +88,20 @@ Sau khi sync thành công release Console, hook in URL Console và thông tin đ
 2. Xác nhận menu khớp gói mô-đun và quyền tài khoản.
 3. Chạy các kiểm tra trong [Kiểm tra sức khỏe và giám sát](health-checks.md). Với bản triển khai riêng, đối chiếu đường dẫn đầu vào trước khi dùng smoke test của bộ cài.
 
+## Triển khai riêng Table Maintenance và Platform Health
+
+:::note Điều kiện
+
+Helmfile chưa có release bảo trì hoặc giám sát. Thêm `maintenance` vào `modules` sẽ làm bước render thất bại. Image Console và User API ghim trong bộ cài đã có các màn hình tương ứng. Image và cấu hình triển khai Table Maintenance do đội Hanas cung cấp, hiện ở dạng Docker Compose. Bộ giám sát của Platform Health hiện chỉ hỗ trợ máy chạy Docker.
+
+:::
+
+1. Với Table Maintenance, chuẩn bị PostgreSQL có volume bền vững, khởi động bộ lập lịch và đăng ký nhóm optimizer. Kiểm tra heartbeat của optimizer.
+2. Khởi động `table-maintenance` với kết nối PostgreSQL, issuer và JWKS của Keycloak, địa chỉ bộ lập lịch và Federated Query. Kiểm tra `GET /health` trên cổng `8093`.
+3. Trong [cấu hình riêng của Console](configuration.md), thêm `maintenance` vào danh sách `MODULES` đang dùng và đặt `MAINTENANCE_URL`. Giữ đường dẫn `/maintenance-api/` khi gateway chuyển yêu cầu tới Console.
+4. Dùng tài khoản có role `maintenance-admin` để [đăng ký catalog](../query/table-maintenance.md). Kiểm tra danh sách bảng, quyền sửa và lịch dự kiến trên một bảng thử nghiệm.
+5. Với Platform Health, cấu hình Prometheus, các exporter và luật cảnh báo. Đặt `PROMETHEUS_URL` cho User API rồi kiểm tra **Operations** › **Platform health**. Kết nối Alertmanager nếu cần tạm tắt cảnh báo.
+
 ## Cài đặt offline
 
 Trên máy có Internet, để `imageRegistry` trống, chọn đúng mô-đun và đóng gói bộ cài:
@@ -108,6 +121,8 @@ tools/offline/load.sh registry.example.com/hanas
 Gói có Helm, helmfile, kubectl và crane cho Linux amd64. Máy nội bộ vẫn cần Python 3, kubeconfig và quyền truy cập registry. Đặt `imageRegistry: registry.example.com/hanas` trong file triển khai, cung cấp secret riêng rồi chạy lệnh sync ở trên.
 
 Node phải có quyền kéo image. Khi đổi tag, digest hoặc tập mô-đun, đóng gói và nạp lại tập image tương ứng. Nếu bật AI hoặc code người dùng cần package, cung cấp endpoint mô hình và mirror nội bộ phù hợp.
+
+Console đóng gói trình soạn thảo Monaco cùng ứng dụng nên trình duyệt không cần tải Monaco từ CDN. Nếu triển khai bảo trì hoặc giám sát riêng, chuẩn bị thêm image của các dịch vụ đó cho môi trường offline.
 
 ## Tiếp theo
 

@@ -5,14 +5,14 @@ sidebar_position: 1
 description: Cách hỏi số liệu, KPI và SQL với Kapas trong panel AI, luồng xử lý phía sau, cách đọc kết quả và dán ảnh vào câu hỏi.
 ---
 
-Trang này hướng dẫn bạn đặt câu hỏi về dữ liệu với Hanas Analyst và SQL Copilot, hiểu Kapas xử lý câu hỏi như thế nào và kiểm tra kết quả nhận được.
+Trong Hanas Data Platform, bạn có thể hỏi Hanas Analyst về số liệu hoặc nhờ SQL Agent kiểm tra truy vấn. Trang này hướng dẫn bạn chọn workspace và đối chiếu kết quả.
 
 ## Khái niệm
 
 - **Panel AI**: khung chat bên mép phải Console, mở bằng thẻ **AI Agent**. Panel tự đổi agent theo màn đang mở và giữ lịch sử trò chuyện.
 - **Hanas Analyst**: agent trả lời câu hỏi dữ liệu. Agent tìm bảng và cột phù hợp, gọi truy vấn hoặc metric, rồi trả lời bằng tiếng Việt.
 - **Metric**: chỉ số đã được khai báo và phát hành trong Ontology. Khi có metric phù hợp, Kapas dựng SQL từ định nghĩa metric thay vì để mô hình tự viết công thức.
-- **SQL Copilot**: agent hỗ trợ viết, sửa, giải thích và kiểm tra SQL, tự động dùng khi bạn đang ở **SQL Studio**.
+- **SQL Agent**: agent hỗ trợ viết, sửa, giải thích và kiểm tra SQL, tự động dùng khi bạn đang ở **SQL Studio**.
 
 ## Điều kiện cần
 
@@ -20,6 +20,12 @@ Trang này hướng dẫn bạn đặt câu hỏi về dữ liệu với Hanas A
 - Bản triển khai có mô-đun `agent` và cờ **Tính năng AI** đang bật.
 - Quyền đọc dữ liệu tại Federated Query. Kapas truy vấn bằng quyền của bạn; xem [An toàn](safety.md).
 - Với câu hỏi theo metric: workspace Ontology đã publish và có metric liên quan.
+
+## Chọn workspace cho cuộc trò chuyện
+
+Kiểm tra tên agent ở đầu panel và mục **Ontology** bên dưới. Khi có một workspace đã publish, Hanas Analyst tự chọn workspace đó. Nếu có nhiều workspace, kiểm tra lựa chọn có sẵn hoặc dùng **Choose an ontology** trước khi gửi. Kapas giới hạn mọi lần đọc ontology trong chat theo workspace này, kể cả khi bạn nhắc đến project khác.
+
+SQL Agent và Dashboard Agent cho phép chọn **No ontology**. Khi chat đã có tin nhắn, việc thêm, bỏ hoặc đổi workspace sẽ mở chat mới. Trong IDE, Ontology Assistant dùng workspace đang mở. Khi bạn chuyển workspace, lịch sử chat của IDE cũng đổi theo.
 
 ## Các bước
 
@@ -29,6 +35,8 @@ Trang này hướng dẫn bạn đặt câu hỏi về dữ liệu với Hanas A
 4. Theo dõi phản hồi streaming. Các bước gọi tool hiện ngay trong khung chat; bấm để xem chi tiết từng bước.
 5. Đọc câu trả lời kèm bảng nguồn, bộ lọc, đơn vị và các lưu ý. Mở trích dẫn để đối chiếu truy vấn gốc.
 6. Dùng **Stop** nếu muốn dừng lượt đang chạy. Agent dừng ở ranh giới an toàn; một số tool đã gọi có thể vẫn hoàn tất.
+
+Nếu bạn đóng panel trong lúc agent trả lời, Hanas Console gửi thông báo khi lượt chat hoàn tất. Mở thông báo để trở lại panel.
 
 ## Luồng xử lý
 
@@ -71,14 +79,14 @@ Hanas Analyst được hướng dẫn phân biệt số liệu theo kỳ với s
 Bạn có thể dán ảnh trực tiếp vào ô nhập của panel AI, ví dụ ảnh chụp bảng số liệu cần đối chiếu hoặc ảnh màn hình báo lỗi.
 
 1. Sao chép ảnh vào clipboard, rồi dán vào ô chat.
-2. Kiểm tra ảnh xem trước; mỗi tin nhắn nhận tối đa bốn ảnh. Bấm biểu tượng đóng trên ảnh để bỏ ảnh đó.
+2. Kiểm tra ảnh xem trước. Mỗi tin nhắn nhận tối đa bốn ảnh. Bỏ ảnh thừa hoặc ảnh chứa dữ liệu nhạy cảm trước khi gửi.
 3. Gửi kèm câu hỏi như bình thường.
 
 Ảnh được thu nhỏ trước khi gửi để phù hợp giới hạn của mô hình. Nếu tải ảnh thất bại, panel báo lỗi và giữ câu hỏi để bạn thử lại; ảnh của lượt lỗi được gửi lại khi bạn chọn thử lại. Mô hình phải hỗ trợ đầu vào hình ảnh thì tính năng này mới dùng được.
 
 ## Hỏi đáp trong SQL Studio
 
-Khi bạn mở panel AI ở **SQL Studio**, agent là SQL Copilot. Agent nhận nội dung editor, vùng chọn, context và lỗi job gần nhất do ứng dụng gửi sang. Agent kiểm tra SQL bằng `EXPLAIN`, đề nghị chèn hoặc mở SQL; thao tác trên editor do giao diện thực hiện sau khi bạn xác nhận. Kapas ở màn khác không biết editor đang chứa gì.
+Khi bạn mở panel AI ở **SQL Studio**, agent là SQL Agent. Agent nhận nội dung editor, vùng chọn, context và lỗi job gần nhất do ứng dụng gửi sang. Agent kiểm tra SQL bằng `EXPLAIN`, đề nghị chèn hoặc mở SQL; thao tác trên editor do giao diện thực hiện sau khi bạn xác nhận. Kapas ở màn khác không biết editor đang chứa gì.
 
 Nếu agent đề nghị chạy một câu lệnh ghi dữ liệu, SQL Studio dừng lại chờ bạn xác nhận trước khi chạy.
 

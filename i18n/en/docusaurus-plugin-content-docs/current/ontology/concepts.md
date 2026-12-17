@@ -78,7 +78,7 @@ Interface queries are currently a bounded list that uses flat filters on shared 
 
 A **metric** is an indicator definition with a name, description, unit, and execution configuration. In the manifest a metric has one of two kinds: `simple` for a single aggregate over a source column, and `advanced` for a SQL expression or a period comparison. The older `ratio` and `derived` kinds read as `advanced`; the expression is the single source of truth.
 
-The system derives additivity from the execution plan and time policy. See [Metrics](metrics.md) for the values and how to interpret them.
+You can evaluate an expression per row before aggregation. The formula and time policy determine additivity. Non-additive dataset dimensions further constrain how results can be combined. See [Metrics](metrics.md).
 
 A metric in the catalog can have the `catalog_only` status. Only an `executable` metric with a suitable configuration lets the runtime compute values; display positions are managed separately through placement.
 
@@ -86,7 +86,7 @@ An **action** describes a proposed operation on an object, including parameters,
 
 :::caution Current limitations
 
-Actions do not provide active direct writeback. The legacy invoke endpoint is blocked; canonical actions use the request workflow and wait for an external processor after approval.
+For an [action request](actions.md), an external worker that you deploy receives the approved proposal. An external action (Preview) separately describes a business API call through the writeback service. Console execution of external actions is currently disabled.
 
 :::
 
@@ -96,7 +96,7 @@ A **business group** organizes concepts by business domain to make browsing and 
 
 In the Project IDE, the concept canvas has an **Arrange by** toggle: table kind or business group. A concept in several groups sits in the first one and is tagged with how many more hold it; concepts in no group gather under **Other**.
 
-On the record graph, the **360 Relationships** panel lists the business groups that hold the focused object type. Picking a group replaces the relationship ports with the group's members and expands them around the focused record.
+On the record graph, select a business group in **360 Relationships**. The graph expands all member clusters reachable from the focused record at once. See [Explore objects](explore.md) for per-cluster limits.
 
 A business group is not a permission group. It also does not automatically create dataset bindings, links, or metrics for the concepts placed together.
 

@@ -15,7 +15,7 @@ You can start with a SQL model in dbt Studio, test the results, and then set up 
 |---|---|
 | [dbt Studio](dbt-studio.md) | Create projects, work in the IDE, and manage code with Git. |
 | [Run and schedule dbt](dbt-runs.md) | Choose commands, targets, and selectors; view logs, artifacts, and schedules. |
-| [Pipeline](pipelines.md) | **Data Pipeline** menu. Combine multiple steps into a dependency graph and monitor each execution. |
+| [Pipeline](pipelines.md) | Connect Ingestion, dbt, SQL, and Spark Steps and configure conditions, schedules, and alerts. |
 | [Compute](compute.md) | **Compute Engine** menu. Run PySpark, notebooks, and declarative pipelines on Spark. |
 | [Modeling standards](modeling-standards.md) | Apply bronze, silver, gold, and Data Vault according to your data needs. |
 | [Naming conventions](naming-conventions.md) | Standardize names for namespaces, models, tables, and technical columns. |
@@ -30,7 +30,9 @@ You can start with a SQL model in dbt Studio, test the results, and then set up 
 | Process with Python/PySpark, experiment in notebooks | Compute | Spark runs, cell results, and driver/executor logs |
 | Standardize data structures for BI | Modeling standards | Tables and views with a defined grain, owner, and quality rules |
 
-A Pipeline orchestrates execution order; dbt models describe the transformation logic and the data relationships between models. Spark can read from and write to the lakehouse directly, depending on the catalog and storage configuration of Compute.
+A Pipeline controls execution order. dbt models define transformations and dependencies. In dbt Studio you can run SQL on Federated Query or choose a Compute target to run dbt inside a Spark driver. Spark reads and writes the lakehouse directly using the Compute catalog and storage configuration.
+
+Use **Quality** in dbt Studio to inspect test results by target. In Compute you can recheck a materialized table without rerunning the declarative pipeline.
 
 ```mermaid
 flowchart LR
@@ -72,7 +74,7 @@ For transactional data, also check for late-arriving records, deleted records, a
 
 ## Boundaries to understand
 
-A dbt workspace is currently shared among people who have dbt roles. Compute adds project-level permissions: view, run, edit, and manage. Choose an appropriate sharing model before you place sample data, SQL, or sensitive information in a project.
+dbt and Compute projects have four [sharing levels](../govern/sharing.md) covering viewing, running, editing, and managing. New dbt projects grant view access to everyone with a dbt role by default. Check sharing before adding sample data.
 
 Lineage in the dbt IDE is built from the manifest at the model level. Column lineage in Hanas Catalog depends on the metadata and SQL that were collected. After you change a model, rerun the steps that generate artifacts and collect the required metadata.
 

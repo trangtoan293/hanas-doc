@@ -9,6 +9,8 @@ This page collects issues recorded while building and deploying the installer. E
 
 ## General diagnosis
 
+Administrators can open **Settings** › **System** › **Support** › **Platform diagnostics**. Check dependencies, missing settings and recent errors for enabled services including Ingestion, the orchestrator, dbt runner, Compute and Hanas Catalog. Separate user SQL errors from service failures. Select **Copy report** and review for sensitive data before sharing.
+
 ```bash
 kubectl -n <NAMESPACE> get pods,jobs
 kubectl -n <NAMESPACE> describe pod <POD>
@@ -17,6 +19,19 @@ helm history <RELEASE> -n <NAMESPACE>
 ```
 
 Read Events before blaming an image. If a release failed during the last apply, open the diagnostics bundle the hook generated and read `SUMMARY.md` first. Never include Secret contents in an error report.
+
+## Platform health and Table Maintenance
+
+| Symptom | What to check |
+|---|---|
+| **Platform health** is missing or returns `403` | Check the Federated Query session and [monitoring roles](health-checks.md). If monitoring is unconfigured, check User API’s `PROMETHEUS_URL` and connectivity to Prometheus. |
+| No alerts during a failure | Verify loaded rules, scrape targets, `pending` conditions, viewer scope and active silences. |
+| Disk filling up | As an administrator, compare volumes, images and build cache with estimated reclaimable space. Check PVCs and retention separately. |
+| Stale ingestion data | Compare the watermark with the last two scheduled occurrences and look for failed or queued runs in the flow history. |
+| **Table maintenance** returns `503` | Check Console’s `MODULES` and `MAINTENANCE_URL`. Test `GET /health` directly on the separately deployed service. |
+| A new table is missing or read-only | Select its namespace to read it directly. Open the table to inspect metadata errors and check Federated Query `ALTER` on that table. |
+
+See [Table Maintenance](../query/table-maintenance.md) for history and logs. Check **Home** or the **Notifications** bell for failed runs within your scope. See [Sharing and notifications](../govern/sharing.md).
 
 ## Installation and rendering
 
@@ -99,10 +114,10 @@ Read Events before blaming an image. If a release failed during the last apply, 
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| Federated Query returns `Apache Polaris is not supported` | The `apache.polaris.enabled` option is off. | The bootstrap Job enables it when `features.polaris`; check the Job ran again after enabling the feature. |
-| Creating an Iceberg table fails with a missing folder | The catalog only accepts tables inside an existing namespace. | Use `Lakehouse.<polaris.dbtNamespace>` or create the namespace first in the catalog admin UI. |
+| Federated Query reports an unsupported Iceberg catalog | Catalog support is disabled. | Check that the bootstrap Job ran again after enabling the Iceberg catalog. |
+| Iceberg table creation reports a missing folder | The namespace is missing. | Choose an existing namespace in the lakehouse or create it first in the catalog administration UI. |
 | The catalog admin UI reports the user does not exist | The user has no principal with the same sign-in name. | Create a principal in the admin UI and grant a principal role, or use the admin account the Job created. |
-| The catalog admin UI does not open | `polaris.console` is off or the image is missing. | Enable the feature, set `hosts.polaris` and `images.polarisConsole`; check the `polaris-console` route. |
+| The catalog administration UI does not open | The UI is disabled or its image is missing. | Check the Iceberg catalog UI switch, host, image and gateway route. |
 
 ## MinIO, backups, and other components
 

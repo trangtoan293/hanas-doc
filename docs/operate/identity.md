@@ -39,14 +39,24 @@ Cấp role phù hợp cho mô-đun đã bật. Một số ứng dụng dùng cli
 | Compute | `compute-user` hoặc `compute-admin`, cùng quyền dbt cần cho thao tác project. |
 | Hanas Catalog | `data-governance-viewer`, `data-governance-editor`, `data-governance-admin`. Quyền xem tài sản vẫn phụ thuộc quyền dữ liệu. |
 | Ingestion | `ingest-viewer`, `ingest-admin`. Quyền trên từng luồng còn phụ thuộc ownership và chia sẻ. |
+| Table Maintenance | Realm role `maintenance-viewer` xem mọi catalog. `maintenance-admin` quản lý catalog, lịch, optimizer và rollback. Người dùng thông thường sửa lịch theo quyền `ALTER` trên bảng. |
+| Platform Health | Federated Query `ADMIN` hoặc `dbt-editor`, `dbt-admin`, `compute-user`, `compute-admin` trên client dbt hoặc realm. Chỉ Federated Query `ADMIN` được tạm tắt cảnh báo. |
 | Superset | `superset_admin` ánh xạ sang Admin, `superset_user` sang Gamma trong cấu hình bộ cài. |
 | Giao diện quản trị Iceberg catalog | Role `service_admin` cho quản trị. Người đăng nhập cần principal trùng `preferred_username` và có principal role phù hợp trong catalog. |
 
 Trong cấu hình mặc định, Job seed gom các client role vào composite realm role `admin`. Rà lại danh sách role và ngoại lệ `keycloakSeed.compositeAdmin.skipClients` trước khi cấp role này. Mapper `groups` đưa đường dẫn group đầy đủ vào token khi được bật, phục vụ các luồng như chia sẻ Ingestion cho group.
 
+:::note Điều kiện
+
+Với dịch vụ bảo trì triển khai riêng, kiểm tra hai realm role trong Keycloak và claim `realm_access.roles` của token. Bộ cài hiện chưa tạo các role bảo trì. Xem [Quản lý người dùng](user-management.md).
+
+:::
+
 ## Đăng nhập và token exchange
 
 Trình duyệt đi qua Keycloak để đăng nhập. Với Federated Query tự cài, luồng OAuth đi qua coordinator đã phát state và trở về Console. Các ứng dụng khác xác minh token Keycloak theo issuer, audience và role được cấu hình cho từng dịch vụ.
+
+Khi dùng Federated Query có sẵn, bộ cài chọn chế độ `exchange`. Console dùng Authorization Code với PKCE và nhận mã tại `/login/sso/landing` trên chính tên miền Console. Sau đó Console lấy token Keycloak và đổi lấy token Federated Query tại `/oauth/token`. Kiểm tra redirect URI của client public, issuer và phần tử đầu tiên của `aud` nếu đăng nhập thất bại.
 
 Superset dùng OAuth để đăng nhập và có thể đổi token tới Federated Query theo danh tính người dùng. Job cấp PAT chuẩn bị actor PAT cho cấu hình Superset tự cài. Khi dùng tích hợp Ontology và Kapas, kiểm tra quyền exchange và audience ở mỗi chiều gọi. Trong Console, **Settings** > **Integrations** > **External Tokens** quản lý cấu hình token bên ngoài. PAT cá nhân nằm ở **Access Tokens** trong menu tài khoản.
 

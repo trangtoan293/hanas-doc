@@ -78,7 +78,7 @@ Truy vấn interface hiện là danh sách có giới hạn, dùng flat filters 
 
 **Metric** là định nghĩa chỉ số có tên, mô tả, đơn vị và cấu hình thực thi. Trong manifest, metric có hai loại: `simple` cho một phép tổng hợp trên cột nguồn, và `advanced` cho biểu thức SQL hoặc dạng so sánh theo kỳ. Các loại cũ `ratio` và `derived` được đọc thành `advanced`; biểu thức là nguồn sự thật duy nhất.
 
-Hệ thống suy ra additivity từ kế hoạch thực thi và time policy. Xem các giá trị và cách diễn giải tại [Metric](metrics.md).
+Bạn có thể tính biểu thức trên từng dòng trước khi tổng hợp. Hệ thống suy ra additivity từ công thức và time policy. Các chiều không cộng dồn của dataset còn giới hạn cách gộp kết quả. Xem [Metric](metrics.md).
 
 Metric trong catalog có thể mang trạng thái `catalog_only`. Chỉ metric `executable` cùng cấu hình phù hợp mới cho phép runtime tính giá trị; vị trí hiển thị được quản lý riêng bằng placement.
 
@@ -86,7 +86,7 @@ Metric trong catalog có thể mang trạng thái `catalog_only`. Chỉ metric `
 
 :::caution Giới hạn hiện tại
 
-Action không cung cấp writeback trực tiếp đang hoạt động. Endpoint invoke kiểu cũ bị chặn; action canonical sử dụng request workflow và chờ bộ xử lý bên ngoài sau phê duyệt.
+Với [action request](actions.md), worker bên ngoài do bạn triển khai nhận đề xuất đã duyệt. External action (Preview) là một khai báo riêng để gọi API nghiệp vụ qua dịch vụ writeback. Console hiện chưa bật thực thi external action.
 
 :::
 
@@ -96,7 +96,7 @@ Action không cung cấp writeback trực tiếp đang hoạt động. Endpoint 
 
 Trong Project IDE, sơ đồ concept có nút chuyển cách xếp: theo loại bảng hoặc theo business group. Một concept nằm trong nhiều group sẽ đứng ở group đầu tiên và ghi số group còn lại; concept chưa thuộc group nào gom vào mục **Other**.
 
-Trên sơ đồ record, panel **360 Relationships** liệt kê các business group chứa object type đang xem. Chọn một group để thay các cổng quan hệ bằng thành viên của group và mở rộng chúng quanh record tâm.
+Trên sơ đồ record, chọn một business group trong **360 Relationships**. Sơ đồ mở đồng thời các cụm thành viên có đường nối từ record đang xem. Xem [Khám phá đối tượng](explore.md) để biết giới hạn từng cụm.
 
 Business group không phải nhóm phân quyền. Nó cũng không tự tạo dataset binding, link hoặc metric cho các concept được xếp chung.
 

@@ -20,7 +20,7 @@ Enable the Ontology module in the deployment. Creating or editing components thr
 1. Open **Ontology** > **Dashboard** in Hanas Console.
 2. Choose **Open dashboard** for a published project. The Console opens the project directly when only one project has an active deployment.
 3. Choose **Edit**. This mode opens **Components** and the tile editing controls on the page.
-4. Open the AI panel and ask **Ontology Dashboard** to build a component. For example, request a table of accounts opened by month with a branch selector.
+4. Open the shared **AI Agent** panel and ask **Ontology Dashboard** to build a component. For example, request a table of accounts opened by month with a branch selector.
 5. Find the saved component under **Components**. If the agent has yet to place it on the page, choose **Add to dashboard** or drag it onto the grid.
 
 A component contains rendering code, declared libraries, and a main query when needed. A tile is a placement of that component on the page. Drag its title to reorder it, or change its size with **Tile width** and **Tile height**. The layout saves automatically. Choose **Done** to return to the full-page view.
@@ -56,9 +56,19 @@ WHERE ({{branch}} IS NULL OR branch_code = {{branch}})
 
 For `dashboard.query` in a tile, SQL returns up to 200 rows by default and can request up to 500 rows. A `list` query is limited to 200 rows per call, and `aggregate` is limited to 500 groups.
 
-The runtime returns a `truncated` flag so the component can show a note when results may be incomplete: the interface does not label a tile as cut by itself. When requesting a component, ask for this note and for a separate aggregate query for totals or ratios. A paginated component can use `next_cursor` to fetch the next page.
+When `truncated` is `true`, the component should warn that results may be incomplete. For `list`, this means another page is available through `next_cursor`. For `aggregate`, the group count reached its limit. Ask the agent to display this note and calculate totals or ratios in a separate query over the full data.
 
 A tile may call at most 10 queries in 10 seconds, and each call waits up to 30 seconds; beyond that a tile gets an error instead of hanging.
+
+## External actions on tiles (Preview)
+
+A component can declare actions for `dashboard.action`. The Console checks the action name against the component’s declarations. This is separate from `dashboard.query`, which only reads data under the viewer’s identity.
+
+:::note Requirements
+
+Ontology needs the writeback service to check access when saving a component that declares actions. This Console release disables external action execution on tiles. For a display-only component, omit action declarations. See [Actions and change requests](actions.md).
+
+:::
 
 ## Isolation and libraries
 

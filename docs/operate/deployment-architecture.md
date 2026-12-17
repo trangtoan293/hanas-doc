@@ -9,18 +9,19 @@ Hanas Data Platform đóng gói nhiều dịch vụ thành các Helm release tr�
 
 ## Mô-đun và bản triển khai
 
-Một danh sách `modules:` trong file của bản triển khai quyết định toàn bộ gói. Helmfile đọc danh sách này để bật release tương ứng, đồng thời truyền cùng danh sách vào biến `MODULES` của Hanas Console.
+Helmfile đọc `modules` để bật các release được hỗ trợ và tạo biến `MODULES` cho Hanas Console.
 
-| Mô-đun | Dịch vụ được cài | Menu trên Console |
+| Mô-đun | Dịch vụ | Menu trong Console |
 |---|---|---|
 | `governance` | Hanas Catalog (API, runner, PostgreSQL) | **Data Governance** |
 | `ontology` | Ontology API, graph-worker, PostgreSQL pgvector, Redis | **Ontology** |
 | `agent` | Kapas, PostgreSQL pgvector, Redis | **AI Agent** |
 | `analytics` | Apache Superset, PostgreSQL, Redis, Job cấp PAT | **Analytics** |
 | `dbt` | dbt runner, PostgreSQL, Redis | **dbt Studio** |
-| `pipeline` | dbt runner; engine mới cần orchestration service | **Pipelines** |
+| `pipeline` | dbt runner trong bộ cài hoặc dịch vụ điều phối và Temporal triển khai riêng | **Pipelines** |
 | `compute` | Container Compute trong pod dbt runner, Spark Operator, namespace `hanas-compute` | **Compute Engine** |
 | `ingestion` | Ingestion service và PostgreSQL | **Ingestion Flows** |
+| `maintenance` | `table-maintenance`, bộ lập lịch, optimizer và PostgreSQL triển khai riêng | **Table maintenance** |
 
 Phần lõi gồm Federated Query, Keycloak, Hanas Console và User API. Bạn có thể dùng lại các dịch vụ lõi có sẵn. Chỉ định `modules: []` để giữ phần lõi trong Console.
 
@@ -31,6 +32,8 @@ Mô-đun không có trong gói thì dịch vụ của nó không cần triển k
 :::note Điều kiện
 
 `compute` tự bật dbt runner và triển khai Spark Operator nếu dùng máy chủ Compute của bộ cài. Pipeline đi kèm dbt runner cần một project dbt Studio hoặc Compute.
+
+Helmfile chưa có release cho `maintenance` và không nhận tên này trong `modules`. Dùng [cấu hình Console riêng](configuration.md) sau khi triển khai các dịch vụ bảo trì. Bộ giám sát cho **Platform health** cũng nằm ngoài helmfile.
 
 :::
 
@@ -79,7 +82,7 @@ Helmfile khai báo các release luôn cài cùng những release bật theo mô-
 | Truy vấn | Master coordinator, coordinator, executor, ZooKeeper và bootstrap | `dataplatform` |
 | Giao diện | Console UI và User API | `dataplatform` |
 | Object storage | MinIO standalone | `hanas-minio` |
-| Iceberg catalog | API catalog, PostgreSQL và giao diện quản trị | `hanas-polaris` |
+| Iceberg catalog | API catalog, PostgreSQL và giao diện quản trị | Theo cấu hình namespace của catalog |
 | BI | Superset web, worker, Celery beat, PostgreSQL, Redis và Job cấp PAT | `superset-dp` |
 | Ontology | API, graph-worker, migration Job, PostgreSQL pgvector và Redis | `ontology` |
 | AI | Kapas, PostgreSQL pgvector và Redis | `kapas` |
@@ -88,6 +91,12 @@ Helmfile khai báo các release luôn cài cùng những release bật theo mô-
 | Quản trị metadata | Hanas Catalog API, runner và PostgreSQL | `hanas-catalog` |
 | Nạp dữ liệu | Ingestion service và PostgreSQL | `ingestion` |
 | Gateway | nginx expose cho môi trường không có gateway | `dataplatform` |
+
+## Dịch vụ bảo trì và giám sát
+
+Console chuyển `/maintenance-api/` tới `table-maintenance`. Dịch vụ dùng phiên Federated Query để kiểm tra quyền và ghi lịch vào thuộc tính bảng qua Iceberg REST hoặc Hive Metastore. Optimizer ghi lại file trong object storage rồi commit vào catalog. Khi sao lưu, lưu cả cấu hình bộ lập lịch và nhật ký thay đổi trong PostgreSQL.
+
+Với [Platform health](health-checks.md), User API truy vấn Prometheus và quản lý các lần tạm tắt qua Alertmanager. Console lấy kết quả lần chạy trực tiếp từ API của từng mô-đun theo quyền người xem.
 
 ## Compute trong pod dbt runner
 
@@ -124,7 +133,7 @@ Hanas Console tự sinh toàn bộ proxy nginx từ danh sách `MODULES` và cá
 
 Riêng Superset và Kapas cần truy cập được tên miền public Keycloak từ bên trong pod. Bộ cài thêm hostAliases theo `gatewayIP` cho đường này, nhưng không thay thế DNS trên máy người dùng.
 
-Console và Job bootstrap ghim kết nối SSO của Federated Query vào master coordinator qua headless DNS. Cách định tuyến này giữ request OAuth trên node đã phát state; thay bằng round-robin có thể gây lỗi phiên đăng nhập.
+Với Federated Query tự cài, Console và Job bootstrap dùng DNS headless để giữ luồng OAuth trên coordinator đã phát state. Với dịch vụ có sẵn, Console đăng nhập qua [token exchange](identity.md). Khi đích là gateway HTTPS, proxy dùng tên máy đích cho Host và SNI để gateway chọn đúng route và chứng chỉ.
 
 ## Thứ tự triển khai
 

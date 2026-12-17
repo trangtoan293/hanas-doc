@@ -1,7 +1,7 @@
 ---
 title: Engine, queue và điều phối tải
 sidebar_label: Workload management
-sidebar_position: 6
+sidebar_position: 7
 description: Quản lý engine, queue và quy tắc định tuyến truy vấn, kèm màn hình giám sát hoạt động của node.
 ---
 

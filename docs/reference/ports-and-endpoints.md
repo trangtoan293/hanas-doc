@@ -51,13 +51,15 @@ Các Service ứng dụng dùng ClusterIP theo cấu hình cơ sở. Service hea
 
 Các Service tùy chọn có mặt khi mô-đun hoặc công tắc hạ tầng tương ứng được bật và bộ cài triển khai dịch vụ tại chỗ. Với dịch vụ dùng lại qua `existing`, tra URL trong cấu hình bản triển khai. Xem [Tham chiếu cấu hình](../operate/configuration.md).
 
+[Table Maintenance](../query/table-maintenance.md) cần triển khai riêng. Cấu hình mẫu công bố cổng `8093` của API `table-maintenance` qua cổng `38093` trên máy chạy dịch vụ. Giữ cổng REST `1630` của bộ lập lịch, Thrift `1261` cho optimizer và PostgreSQL `5432` trong mạng nội bộ.
+
 :::
 
-Các lệnh sau dùng tên mặc định. Chạy lệnh thứ hai khi bản triển khai có Iceberg catalog.
+Thay `<catalog-namespace>` bằng namespace đã cấu hình khi cài Iceberg catalog.
 
 ```bash
 kubectl -n dataplatform get svc federated-query federated-query-headless federated-query-zookeeper
-kubectl -n hanas-polaris get svc
+kubectl -n <catalog-namespace> get svc
 ```
 
 :::note Điều kiện
@@ -86,12 +88,16 @@ Hanas Console tạo cấu hình proxy khi container khởi động. Bộ cài He
 |---|---|---|---|
 | `/api/`, `/apiv2/`, `/oauth/` | Federated Query | Lõi | [REST API của Federated Query](../develop/federated-query-api.md) |
 | `/user-api/` | User API | Lõi | [Quản lý người dùng, group và role](../operate/user-management.md) |
+| `/user-api/api/monitor/` | User API | Prometheus cho số liệu, Alertmanager cho thao tác tạm tắt | [Platform health](../operate/health-checks.md) |
 | `/catalog-api/` | Hanas Catalog | `governance` | [Hanas Catalog API](../develop/catalog-api.md) |
 | `/ontology-api/`, `/api/chat/` | Ontology API | `ontology` | [Ontology API](../develop/ontology-api.md) |
 | `/api/kapas/` | Kapas | `agent`. APISIX có thể xử lý đường dẫn này. | [Kapas API và SSE](../develop/kapas-api.md) |
 | `/ingest-api/` | Ingestion | `ingestion` | [Nạp dữ liệu](../connect/ingestion.md) |
+| `/maintenance-api/` | `table-maintenance` | `maintenance` và `MAINTENANCE_URL` | [Bảo trì bảng](../query/table-maintenance.md) |
 | `/dbt-runner/` | dbt runner | `dbt`, `pipeline` hoặc `compute` | [dbt Studio](../transform/dbt-studio.md) |
 | `/compute-api/compute/`, `/compute-api/sse/compute-runs/` | Compute | `compute` | [Compute](../transform/compute.md) |
+
+Console bỏ tiền tố `/maintenance-api/` trước khi chuyển tiếp. Ví dụ, `GET /maintenance-api/maintenance/me` đến `GET /maintenance/me` trên dịch vụ. API giám sát có các đường dẫn `status`, `range`, `alerts` và `silences` dưới `/user-api/api/monitor/`. Khi proxy tới backend HTTPS sau gateway, kiểm tra Host và SNI của đích.
 
 Khi mô-đun bị tắt, proxy của Hanas Console trả HTTP `503` với mã `module_not_deployed` cho tiền tố tương ứng. Với mô-đun đã bật, lỗi `503` kèm mã kết thúc bằng `_not_configured` cho biết Hanas Console thiếu URL backend. Riêng Kapas có thể được định tuyến tại gateway nếu Hanas Console chưa có URL Kapas.
 
@@ -114,6 +120,7 @@ Gọi các đường dẫn sau trực tiếp trên Service hoặc pod trong cụ
 | Kapas | `GET /api/healthz` | 8088 |
 | dbt runner và Compute | `GET /actuator/health/liveness`, `GET /actuator/health/readiness` | 8080, 8081 |
 | Ingestion | `GET /health` | 8090 |
+| Table Maintenance | `GET /health`, `GET /actuator/health` | 8093 |
 | Hanas Catalog API | `GET /catalog-api/health` | 8091 |
 | Iceberg catalog | `GET /q/health/ready`, `GET /q/health/live` | 8182 |
 

@@ -18,7 +18,9 @@ Console shows work areas based on the modules in your deployment, feature flags,
 | Area | Visibility requirements |
 |---|---|
 | **Data Governance** | The governance module is deployed and **Data Governance** is enabled in **Settings** › **System** › **Preferences**. The flag is off when it has yet to be configured. |
-| **Ingestion** | The Ingestion module is deployed. The service checks access to each flow separately. |
+| **Connections**, **Ingestion Flows** | When SSO roles are known, requires `hanas-editor`, `hanas-admin` or Federated Query administrator access. **Ingestion Flows** also requires Ingestion. |
+| **Table maintenance** | Requires the `maintenance` module. The service checks edit rights per table. |
+| **Platform health** | Requires Federated Query administrator access or a [data engineering role](../operate/health-checks.md). |
 | **Pipelines**, **dbt Studio**, **Compute Engine** | The corresponding module is deployed, **Develop** is on, and your account can access the development tools. |
 | **Ontology** | The Ontology module is deployed and **AI Features** is on. If Console can determine roles from your SSO session, your account needs an Ontology role. |
 | **Analytics** | The Analytics module is deployed. If Console can determine roles from your SSO session, your account needs an Analytics role. |
@@ -33,26 +35,32 @@ The table lists groups and items in left sidebar order. Hover over an item or fo
 
 | Group | Item | What you can do |
 |---|---|---|
-| **Dashboard** | **Home** | Review key figures, open shortcuts, and return to recent work. |
+| **Start** | **Home** | Review key figures, open shortcuts, and return to recent work. |
 | **Data Integration** | **Connections** | Browse lakehouses, object storage, and databases. Select **New Source** to add a connection or open a source to browse tables. |
 | **Data Integration** | **Data Governance** | Find assets in Hanas Catalog. Open **Glossary**, **Tags**, or **Metadata ingestion** if you can manage metadata collection. |
-| **Data Integration** | **Ingestion** | Create ingestion flows and follow their runs. Use connections from **Connections** to select a source and destination lakehouse. |
+| **Data Integration** | **Ingestion Flows** | Choose a source and target lakehouse from **Connections**, create flows and track runs. |
+| **Data Integration** | **Table maintenance** | Find tables needing [maintenance](../query/table-maintenance.md) and schedule compaction and snapshot cleanup. |
 | **Data Integration** | **Pipelines** | Open the Pipeline list. The orchestration screens depend on the deployed engine. |
-| **Semantics** | **Ontology** | Open **Explore**, **Dashboard**, **My requests**, or **Approval inbox**. **Workbench** and **Governance** depend on your role. |
+| **Semantics** | **Ontology** | Open **Explore**, **Dashboard**, **My requests**, or **Approval inbox**. **Workbench**, **Governance** and **Settings** depend on your role. |
 | **Dev Tools** | **SQL Studio** | Write and run SQL, save views, and manage workspaces and folders from the data tree. |
-| **Dev Tools** | **dbt Studio** | Open **Projects**, **Explore**, or **Orchestrate** to develop models and track dbt runs. |
+| **Dev Tools** | **dbt Studio** | Open **Projects**, **Explore**, **Orchestrate** or **Quality** to develop models and track quality. |
 | **Dev Tools** | **Compute Engine** | Work with PySpark projects, notebooks, Spark runs, and streaming jobs. |
+| **Analytics** | **AI Agent** | Open Kapas to use available agents and tools. |
 | **Analytics** | **Analytics** | Open Apache Superset to work with BI datasets, charts, and dashboards. |
-| **Engine** | **Overview**, **Engine** | Monitor the platform or open **Monitor**, **Nodes**, **Engines**, **Queues**, **Routing**, and **Reflections**. |
+| **Operations** | **Overview** | Review operations and the **Action Center**. |
+| **Operations** | **Platform health** | [Monitor services](../operate/health-checks.md), failed runs and alerts. |
+| **Operations** | **Engine** | Open **Monitor**, **Nodes**, **Engines**, **Queues**, **Routing** or **Reflections**. |
 | **System** | **Settings** | Open the configuration cards. |
 
 ## Home and Overview
 
-**Home** shows **Jobs Today**, **Connected Sources**, and **Datasets Cataloged** when Data Governance is enabled. **Jobs Today** counts your jobs from the past 24 hours. **Your Recent Activity** has three tabs: **All**, **Jobs**, and **Projects**. Use **My Jobs** to open query history filtered to your account.
+**Home** shows **My SQL queries (last 24 h)**, **Connected Sources**, and **Datasets Cataloged** when Data Governance is enabled. **My SQL queries (last 24 h)** counts your jobs from the past 24 hours. **Your Recent Activity** has three tabs: **All**, **Jobs**, and **Projects**. Use **My Jobs** to open query history filtered to your account.
+
+When runs have unresolved failures from the past 24 hours, **Home** lists up to 5 items. Select an item to investigate or open the **Notifications** bell for more. See [Sharing and notifications](../govern/sharing.md).
 
 Shortcuts include **New Connection**, **SQL Studio**, and **My Jobs**. **New Object Type**, **Analytics**, and **New Project** appear based on their respective module and visibility requirements.
 
-Administrators open **Overview** in the **Engine** group to see platform health, the successful job count, node distribution, connections, and the **Action Center**. **Recent Jobs** links to job details. The job lists on **Home** and **Overview** filter out monitoring queries generated by Console itself.
+Administrators open **Overview** in the **Operations** group to see platform health, the successful job count, node distribution, connections, and the **Action Center**. **Recent Jobs** links to job details. The job lists on **Home** and **Overview** filter out monitoring queries generated by Console itself.
 
 ## Settings
 

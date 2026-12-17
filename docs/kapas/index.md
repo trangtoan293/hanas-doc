@@ -27,7 +27,11 @@ Kapas là một dịch vụ riêng, chạy trong cùng cụm Kubernetes và dùn
 
 ## Panel AI hoạt động thế nào
 
-Panel chọn agent ban đầu theo màn hình. Ví dụ, **SQL Studio** mở SQL Copilot, còn **Analytics** mở Dashboard Copilot. Xem bảng màn hình, agent và điều kiện theo mô-đun trong [Agent, skill và tool](agents.md).
+Panel chọn agent ban đầu theo màn hình. Ví dụ, **SQL Studio** mở SQL Agent, còn **Analytics** mở Dashboard Agent. Xem bảng màn hình, agent và điều kiện theo mô-đun trong [Agent, skill và tool](agents.md).
+
+Ở **Home**, Hanas All Mighty tra bản đồ giao diện để hướng dẫn bạn tìm menu và giải thích nút bị ẩn. Trên **Pipelines** (khi dùng engine Pipeline Temporal), Pipeline Agent giải thích lần chạy, lịch và có thể sửa bản nháp đang mở. Trong IDE của Ontology Workspace, Ontology Assistant làm việc với project hiện tại.
+
+Trước khi gửi, kiểm tra tên agent và mục **Ontology** trên panel. Với Hanas Analyst, mỗi chat chỉ tra cứu một workspace đã publish. SQL Agent và Dashboard Agent có thể làm việc khi bạn chọn **No ontology**.
 
 ## Các trang trong mục này
 

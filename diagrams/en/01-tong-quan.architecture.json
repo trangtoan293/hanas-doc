@@ -281,7 +281,7 @@
       "id": "ing-batch",
       "type": "backend",
       "label": "Batch",
-      "sublabel": "OLake · dlt · NiFi",
+      "sublabel": "OLake · dlt",
       "pos": [
         300,
         318
@@ -331,6 +331,20 @@
       "size": [
         450,
         50
+      ]
+    },
+    {
+      "id": "maint",
+      "type": "backend",
+      "label": "Table Maintenance",
+      "sublabel": "compaction · snapshot cleanup",
+      "pos": [
+        40,
+        487
+      ],
+      "size": [
+        170,
+        56
       ]
     }
   ],
@@ -498,6 +512,13 @@
       "variant": "emphasis",
       "fromSide": "right",
       "toSide": "top"
+    },
+    {
+      "from": "maint",
+      "to": "store-iceberg",
+      "label": "compacts",
+      "fromSide": "right",
+      "toSide": "left"
     }
   ],
   "cards": [
@@ -507,7 +528,7 @@
       "items": [
         "Stream: database CDC and Kafka",
         "Batch: full loads, REST APIs, files on a schedule",
-        "dbt Studio and Spark standardize data"
+        "dbt Studio, Spark transform; Table Maintenance compacts"
       ]
     },
     {

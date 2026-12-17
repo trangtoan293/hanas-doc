@@ -29,6 +29,7 @@ You connect sources, load data into Iceberg, develop models, and orchestrate pro
 - [Load data into the lakehouse](connect/ingestion.md): configure the source, destination, and sync mode.
 - [dbt Studio](transform/dbt-studio.md): manage projects, SQL models, and the development workflow.
 - [Pipelines](transform/pipelines.md): organize processing steps by dependency.
+- [Table Maintenance](query/table-maintenance.md) helps you find small files and schedule snapshot cleanup.
 
 ### Administration and operations
 
@@ -37,6 +38,7 @@ You prepare infrastructure, choose modules per deployment, manage identities, an
 - [Deployment architecture](operate/deployment-architecture.md): review the services and infrastructure dependencies.
 - [Install with helmfile](operate/install.md): deploy the selected modules on Kubernetes.
 - [Authentication and SSO](operate/identity.md): configure Keycloak and identity connections between applications.
+- [Platform health](operate/health-checks.md) shows resource usage, failed runs and alerts.
 - [Backup and recovery](operate/backup-recovery.md): identify stateful data and the recovery order.
 
 ### Integration developers
@@ -55,6 +57,7 @@ You use APIs or SQL clients to bring data and analytics into other applications.
 | Hanas Console | Shared interface for data, development, analysis, and administration | Core | [Get to know Console](get-started/console-tour.md) |
 | Federated Query | SQL queries, views, jobs, and Reflections | Core | [Federated Query](query/index.md) |
 | Ingestion | Loads data from sources into Iceberg tables; tracks schedules and checkpoints | `ingestion` | [Ingestion](connect/ingestion.md) |
+| Table Maintenance | Compaction, snapshot cleanup and maintenance history | `maintenance` (separate deployment) | [Table Maintenance](query/table-maintenance.md) |
 | dbt Studio | Model development, Git management, and dbt runs and tests | `dbt` | [dbt Studio](transform/dbt-studio.md) |
 | Pipelines | Orchestrates processing steps by dependency, schedule, and run identity | `pipeline` | [Pipelines](transform/pipelines.md) |
 | Compute Engine | Runs Spark, PySpark, and notebooks on Kubernetes | `compute` | [Compute](transform/compute.md) |
@@ -63,6 +66,7 @@ You use APIs or SQL clients to bring data and analytics into other applications.
 | Kapas AI | Conversations, agents, and tools that support data exploration | `agent` | [Kapas AI](kapas/index.md) |
 | Analytics / Apache Superset | Create and use BI datasets, charts, and dashboards | `analytics` | [Analytics](bi/superset.md) |
 | Keycloak | Identity, SSO, groups, and roles for applications | Core | [Authentication and SSO](operate/identity.md) |
+| Platform Health | Service monitoring and alerts | User API and Prometheus | [Monitoring](operate/health-checks.md) |
 | Apache Iceberg and object storage | Stores lakehouse tables, table metadata, and snapshots; can use MinIO | Infrastructure | [Iceberg tables](query/iceberg-tables.md) |
 
 :::note Requirements

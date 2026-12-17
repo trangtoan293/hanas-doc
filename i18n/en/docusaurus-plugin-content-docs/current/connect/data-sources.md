@@ -23,6 +23,18 @@ The **Add Source** dialog gets its source types from Federated Query. Use the li
 | **Object Storage** | Amazon S3, Azure Storage, Google Cloud Storage, HDFS, NAS or a local path |
 | **Databases** | PostgreSQL, MySQL, Microsoft SQL Server, Oracle, MongoDB, Snowflake |
 
+### Connections used by Ingestion
+
+:::note Requirements
+
+When Ingestion is enabled, **Connections** also shows how many visible flows use each source or destination. An Ingestion copy linked to a Federated Query source counts on the same card.
+
+:::
+
+Under **Ingestion-only connections**, open the form for a dedicated connection such as Kafka or a REST API. These connections supply ingestion flows. To query the data with SQL, open the Iceberg table after ingestion.
+
+Before editing a shared connection, review the other affected flows in the confirmation dialog. To delete an ingestion-only connection, first resolve any flows that still reference it. Deleting a flow and [deleting its destination tables](./ingestion.md) are separate choices.
+
 ## Prerequisites
 
 - Permission to create a source in Federated Query.
@@ -72,7 +84,7 @@ Select a table or view to open the details panel. **Preview** queries up to 20 r
 
 :::
 
-**Load into Lakehouse** opens the wizard and selects the source. After reading the source's table list, the wizard selects the table that matches the information from **Connections**. Check the selection in **Tables and load method** before continuing.
+**Load into Lakehouse** opens the wizard and selects the source. After reading the source's table list, the wizard selects the table that matches the information from **Connections**. Verify the selected table and load goal. The wizard can discover tables and check the lakehouse from a draft. Supply missing masked credentials in the connection dialog. Runs use the saved copy.
 
 ## Format files as physical datasets
 

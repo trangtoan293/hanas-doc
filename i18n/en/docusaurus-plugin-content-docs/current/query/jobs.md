@@ -1,7 +1,7 @@
 ---
 title: Job history and query profiles
 sidebar_label: Jobs
-sidebar_position: 5
+sidebar_position: 6
 description: View Federated Query's job history, filter by status and user, read SQL, timing, and profile details, and cancel jobs.
 ---
 

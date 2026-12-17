@@ -23,6 +23,18 @@ Hộp thoại **Add Source** nhận danh sách loại source từ Federated Quer
 | **Object Storage** | Amazon S3, Azure Storage, Google Cloud Storage, HDFS, NAS hoặc đường dẫn cục bộ |
 | **Databases** | PostgreSQL, MySQL, Microsoft SQL Server, Oracle, MongoDB, Snowflake |
 
+### Kết nối dùng cho Ingestion
+
+:::note Điều kiện
+
+Khi bật Ingestion, **Connections** cũng hiển thị số luồng bạn thấy đang dùng từng kết nối nguồn hoặc đích. Bản sao Ingestion liên kết với source Federated Query được tính trên cùng một thẻ.
+
+:::
+
+Trong **Ingestion-only connections**, bạn có thể mở biểu mẫu của các kết nối riêng như Kafka và REST API. Các kết nối này dùng cho luồng nạp. Để truy vấn bằng SQL, hãy mở bảng Iceberg sau khi nạp.
+
+Trước khi sửa kết nối dùng chung, kiểm tra các luồng khác trong hộp thoại xác nhận. Muốn xóa một kết nối chỉ dùng cho Ingestion, hãy xử lý các luồng còn tham chiếu trước. Xóa luồng và [xóa bảng đích](./ingestion.md) là hai lựa chọn riêng.
+
 ## Điều kiện cần
 
 - Tài khoản có quyền tạo source trong Federated Query.
@@ -72,7 +84,7 @@ Chọn bảng hoặc view để mở panel chi tiết. **Preview** chạy truy v
 
 :::
 
-**Load into Lakehouse** mở wizard và chọn trước source. Khi wizard đọc được danh sách bảng, nó chọn bảng khớp với thông tin từ **Connections**. Kiểm tra lựa chọn ở bước **Tables and load method** trước khi tiếp tục.
+**Load into Lakehouse** mở wizard và chọn trước source. Khi wizard đọc được danh sách bảng, nó chọn bảng khớp với thông tin từ **Connections**. Kiểm tra bảng đã chọn và mục tiêu nạp. Wizard có thể đọc thử nguồn và kiểm tra lakehouse từ bản nháp. Nếu thiếu thông tin xác thực bị che, hãy bổ sung trong hộp thoại kết nối. Luồng chạy dùng bản sao đã lưu.
 
 ## Định dạng tệp thành physical dataset
 

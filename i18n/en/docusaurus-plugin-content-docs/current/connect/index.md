@@ -24,6 +24,8 @@ flowchart LR
   Q --> S["SQL Studio"]
 ```
 
+**Connections** lists Federated Query sources, lakehouses, and connections used only for Ingestion. Check how many flows use a connection before editing it. For REST APIs, verify how the API returns records and paginates responses so the flow reads all pages.
+
 For a compatible database table, select **Load into Lakehouse** from the details panel to open the wizard with the source and table selected. The destination updates with each run's results, including when the flow reads changes through CDC.
 
 :::note Requirements
@@ -38,8 +40,10 @@ The deployment must enable the Ingestion module to show **Ingestion Flows** and 
 |---|---|
 | [Direct query data sources](./data-sources.md) | Add a source, configure metadata, format files, and preview tables. |
 | [Upload files](./file-upload.md) | Save a local file as a dataset in your home space from **SQL Studio**. |
-| [Ingest data into the lakehouse](./ingestion.md) | Choose an engine, check the source and destination, configure tables, and share flows. |
+| [Ingest data into the lakehouse](./ingestion.md) | Choose a load goal, check the source and destination, configure tables, and share flows. |
 | [Schedules, checkpoints, and reruns](./ingestion-schedules.md) | Set schedules, monitor watermarks, read logs, and recover from failed runs. |
+
+To run dbt after a successful load, put both Steps in one [Pipeline](../transform/pipelines.md) on the Temporal engine. Check the flow's own schedule to avoid duplicate runs.
 
 ## Next steps
 

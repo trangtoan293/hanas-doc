@@ -31,6 +31,8 @@ Bảng này giải thích các thuật ngữ thường gặp trong tài liệu H
 
 **Checkpoint**: điểm đánh dấu tiến độ của một luồng Ingestion, dùng để chạy tiếp hoặc chạy lại. Xem [Lịch chạy, checkpoint và chạy lại](../connect/ingestion-schedules.md).
 
+**Compaction** là thao tác gộp các file nhỏ của bảng Iceberg để giảm số file phải đọc. Xem [Table Maintenance](../query/table-maintenance.md).
+
 **Compute**: môi trường chạy Spark, PySpark và notebook trên Kubernetes; trong Console là menu **Compute Engine**. Xem [Compute](../transform/compute.md).
 
 **Concept**: khái niệm nghiệp vụ trong mô hình Ontology. Xem [Khái niệm Ontology](../ontology/concepts.md).
@@ -145,6 +147,8 @@ Bảng này giải thích các thuật ngữ thường gặp trong tài liệu H
 
 **Pipeline**: workflow điều phối nhiều bước. Xem [Pipeline](../transform/pipelines.md).
 
+**Platform Health** là chức năng [giám sát](../operate/health-checks.md) trong Hanas Console. Trang **Platform health** hiển thị tài nguyên dịch vụ, kết quả lần chạy và cảnh báo theo quyền của bạn.
+
 **Preflight**: bước kiểm tra cấu hình trước khi chạy luồng Ingestion. Xem [Nạp dữ liệu vào lakehouse](../connect/ingestion.md).
 
 **Profile** (query profile): chi tiết thực thi của một job. Xem [Lịch sử job và profile truy vấn](../query/jobs.md).
@@ -164,6 +168,8 @@ Bảng này giải thích các thuật ngữ thường gặp trong tài liệu H
 **Record**: một đối tượng cụ thể đọc từ dataset đã ánh xạ. Xem [Khái niệm Ontology](../ontology/concepts.md).
 
 **Reflection**: cấu trúc dữ liệu lưu sẵn để tăng tốc truy vấn. Xem [Tăng tốc truy vấn với Reflection](../query/acceleration.md).
+
+**Retention policy** quy định thời gian giữ và số snapshot tối thiểu của bảng Iceberg. Bảng có thể kế thừa chính sách catalog hoặc dùng giá trị riêng.
 
 **Release** là một lần cài chart mang tên riêng do Helm quản lý. Khối `releases` trong bộ cài cho phép ghi đè tên release. Xem [Tham chiếu cấu hình](../operate/configuration.md).
 
@@ -192,6 +198,8 @@ Bảng này giải thích các thuật ngữ thường gặp trong tài liệu H
 **Superset**: công cụ BI mã nguồn mở dùng trong Analytics. Xem [Analytics với Superset](../bi/superset.md).
 
 ## T
+
+**Table Maintenance** là [mô-đun bảo trì bảng Iceberg](../query/table-maintenance.md). Bạn đặt lịch gộp file và dọn snapshot riêng, có thể bật thêm tính năng dọn file mồ côi.
 
 **Tag**: nhãn phân loại gắn lên tài sản dữ liệu. Xem [Glossary, tag và ownership](../govern/glossary-and-tags.md).
 

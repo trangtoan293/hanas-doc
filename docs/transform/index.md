@@ -15,7 +15,7 @@ Bạn có thể bắt đầu bằng model SQL trong dbt Studio, kiểm thử k�
 |---|---|
 | [dbt Studio](dbt-studio.md) | Tạo project, làm việc trong IDE và quản lý mã bằng Git. |
 | [Chạy và lập lịch dbt](dbt-runs.md) | Chọn command, target, selector; xem log, artifacts và lịch chạy. |
-| [Pipeline](pipelines.md) | Menu **Data Pipeline**. Ghép nhiều bước thành đồ thị phụ thuộc và theo dõi từng lần thực thi. |
+| [Pipeline](pipelines.md) | Ghép Ingestion, dbt, SQL và Spark, đặt điều kiện, lịch và thông báo. |
 | [Compute](compute.md) | Menu **Compute Engine**. Chạy PySpark, notebook và pipeline khai báo trên Spark. |
 | [Chuẩn mô hình hóa](modeling-standards.md) | Áp dụng bronze, silver, gold và Data Vault theo nhu cầu dữ liệu. |
 | [Quy ước đặt tên](naming-conventions.md) | Thống nhất tên namespace, model, bảng và cột kỹ thuật. |
@@ -30,7 +30,9 @@ Bạn có thể bắt đầu bằng model SQL trong dbt Studio, kiểm thử k�
 | Xử lý bằng Python/PySpark, thử nghiệm notebook | Compute | Run Spark, kết quả cell và log driver/executor |
 | Thống nhất cấu trúc dữ liệu phục vụ BI | Chuẩn mô hình hóa | Các bảng và view có grain, owner, quy tắc chất lượng |
 
-Pipeline điều phối thứ tự thực thi; model dbt mô tả logic biến đổi và quan hệ dữ liệu giữa các model. Spark có thể đọc, ghi trực tiếp lakehouse theo cấu hình catalog và storage của Compute.
+Pipeline điều phối thứ tự thực thi. Model dbt mô tả logic biến đổi và quan hệ dữ liệu giữa các model. Trong dbt Studio, bạn có thể chạy SQL trên Federated Query hoặc chọn target Compute để chạy dbt trong Spark driver. Spark đọc và ghi trực tiếp lakehouse theo cấu hình catalog và storage của Compute.
+
+Dùng **Quality** trong dbt Studio để xem kết quả test theo target. Trong Compute, bạn có thể kiểm tra lại bảng đã ghi mà không chạy lại pipeline khai báo.
 
 ```mermaid
 flowchart LR
@@ -72,7 +74,7 @@ Với dữ liệu giao dịch, hãy kiểm tra cả bản ghi đến muộn, b�
 
 ## Ranh giới cần hiểu
 
-Workspace dbt hiện được chia sẻ giữa những người có role dbt. Compute có thêm quyền theo project, gồm view, run, edit và manage. Bạn cần chọn mô hình chia sẻ phù hợp trước khi đặt dữ liệu mẫu, SQL hoặc thông tin nhạy cảm trong project.
+Dự án dbt và Compute có bốn mức [chia sẻ](../govern/sharing.md) gồm xem, chạy, sửa và quản lý. Dự án dbt mới mặc định cho mọi người có role dbt quyền xem. Kiểm tra phạm vi chia sẻ trước khi thêm dữ liệu mẫu.
 
 Lineage trong IDE dbt được dựng từ manifest ở cấp model. Lineage cột trong Hanas Catalog phụ thuộc metadata và SQL đã thu thập. Sau khi thay đổi model, hãy chạy lại các bước sinh artifacts và thu thập metadata cần thiết.
 

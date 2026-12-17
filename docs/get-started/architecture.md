@@ -17,8 +17,10 @@ Hanas Data Platform kết hợp truy vấn SQL, lưu trữ lakehouse và các m�
 | Truy vấn | Federated Query | Truy vấn nguồn kết nối và bảng lakehouse, quản lý view, job và Reflection. |
 | Lưu trữ | Apache Iceberg, Iceberg catalog, object storage | Quản lý bảng, metadata bảng, snapshot và data file. |
 | Nạp và biến đổi | Ingestion, dbt runner, Pipeline, hanas-compute và Spark Operator | Nạp dữ liệu, chạy model, điều phối bước xử lý và chạy Spark. |
+| Bảo trì lakehouse | Table Maintenance, bộ lập lịch, optimizer, PostgreSQL | Lưu lịch trong thuộc tính bảng Iceberg, ghi lại file và lưu nhật ký thay đổi. |
 | Quản trị và ngữ nghĩa | Hanas Catalog, Ontology API | Thu thập metadata, quản lý lineage và ánh xạ mô hình nghiệp vụ vào dữ liệu. |
 | Phân tích và AI | Apache Superset, Kapas | Xây dựng dashboard BI và hỏi đáp với các công cụ đã được cấp. |
+| Giám sát | User API, Prometheus, Alertmanager | Cung cấp số liệu tài nguyên, cảnh báo và lịch sử tạm tắt trên [Platform health](../operate/health-checks.md). |
 
 <Diagram name="00-toan-canh" alt="Kiến trúc tổng thể Hanas Data Platform" />
 
@@ -36,11 +38,14 @@ Trong lakehouse, object storage giữ data file, metadata bảng và snapshot c�
 
 Danh sách mô-đun của Helm quyết định thành phần nào được triển khai hoặc kết nối với dịch vụ sẵn có. Console dùng lựa chọn này để giới hạn menu, lối tắt và các trang tương ứng. Cờ tính năng và quyền người dùng tiếp tục áp dụng trong mô-đun đã chọn.
 
+[Table Maintenance](../query/table-maintenance.md) và bộ giám sát cần triển khai riêng. Helmfile chưa nhận `maintenance` trong `modules`.
+
 :::
 
 | Mô-đun | Thành phần và luồng thực thi |
 |---|---|
 | **Ingestion** | Ingestion service quản lý luồng, lịch, log và checkpoint. Console lấy cấu hình nguồn và lakehouse đích từ các kết nối người dùng được phép truy cập. Engine phụ thuộc loại nguồn và chế độ đồng bộ. Ví dụ, OLake hỗ trợ các nguồn database và Kafka tương thích, còn dlt xử lý nguồn REST API. OLake chạy dưới dạng tiến trình của worker hoặc Kubernetes Job, tùy cấu hình. |
+| **Table maintenance** | Dịch vụ kiểm tra quyền qua Federated Query và ghi lịch vào Iceberg catalog hoặc Hive Metastore. Optimizer đọc và ghi file trên object storage. |
 | **dbt Studio** | dbt runner quản lý project, Git và các lần chạy dbt. Model thực thi trên engine đích của kết nối, chẳng hạn Federated Query hoặc Spark khi project được cấu hình dùng Compute Engine. |
 | **Pipeline** | Điều phối các bước và lịch theo dependency. Helm trong cấu hình hiện tại dùng engine tích hợp với dbt runner. Mã nguồn cũng hỗ trợ dịch vụ điều phối riêng dùng Temporal khi dịch vụ đó được triển khai và Console được cấu hình để dùng. |
 | **Compute Engine** | hanas-compute tiếp nhận yêu cầu chạy và tạo tài nguyên SparkApplication. Spark Operator tạo Spark driver và executor trên Kubernetes. Compute dùng hạ tầng project của dbt runner. |
@@ -59,6 +64,8 @@ Danh sách mô-đun của Helm quyết định thành phần nào được tri�
 ## Luồng danh tính
 
 Khi bạn chạy SQL trong Console, Federated Query kiểm tra quyền trên source, table và view theo phiên của bạn. Kapas có thể dùng token Federated Query nhận từ Console. Khi thiếu token này và tích hợp đã được cấu hình, Kapas có thể đổi token Keycloak của bạn lấy token cho Federated Query.
+
+Khi dùng Federated Query có sẵn, Console có thể đăng nhập qua Keycloak bằng PKCE rồi đổi token lấy phiên Federated Query. Proxy của Console chuyển tiếp yêu cầu đến backend HTTPS sau gateway. Compute dùng tiền tố riêng `/compute-api/`.
 
 :::note Điều kiện
 

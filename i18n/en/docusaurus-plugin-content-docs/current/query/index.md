@@ -34,6 +34,7 @@ flowchart LR
 | [SQL Editor](sql-studio.md) | Write and run SQL from the Workspaces menu, context, multiple statements, Save as View. |
 | [Workspaces, folders, and views](spaces-and-views.md) | Organize the semantic layer by bronze, silver, gold, and manage permissions. |
 | [Iceberg tables](iceberg-tables.md) | DDL, DML, maintenance, and time travel. |
+| [Table Maintenance](table-maintenance.md) | Find tables that need attention, schedule compaction and cleanup, and inspect runs. |
 | [Accelerate queries with Reflections](acceleration.md) | Raw and Aggregation Reflections, refresh, monitoring. |
 | [Job history](jobs.md) | Filter jobs, view SQL, timing, and profiles. |
 | [Engines, queues, and workload management](workload-management.md) | Resource management and query routing. |

@@ -13,6 +13,8 @@ A **module** is a group of features and a backend selected when the deployment i
 
 A **feature flag** is a global switch an administrator sets, such as **AI Features** or **Develop**. A flag controls availability within the scope of the deployed modules.
 
+[Platform health](../operate/health-checks.md) shows service resources, runs and alerts within your access scope.
+
 ## Data and queries
 
 A **source** is a connection from Federated Query to an external data system, such as a relational database or object storage. After you add a source, you browse and query the data without copying it. See [Direct-query data sources](../connect/data-sources.md).
@@ -30,6 +32,8 @@ A **job** is one execution of SQL, with a status, timing, and a profile for anal
 An **engine** and a **queue** are the mechanisms for allocating resources and balancing load for queries. See [Engines, queues, and workload management](../query/workload-management.md).
 
 An **Iceberg table** is a lakehouse table in Apache Iceberg format that supports DDL, DML, and time travel. See [Iceberg tables](../query/iceberg-tables.md).
+
+[Table Maintenance](../query/table-maintenance.md) manages two independent schedules. Compaction merges small files to reduce the number of files read. Cleanup expires snapshots by age and minimum count. You can also opt in to orphan file removal.
 
 ## Loading and processing data
 

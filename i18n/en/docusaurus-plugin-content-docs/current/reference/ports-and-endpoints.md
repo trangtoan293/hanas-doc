@@ -51,13 +51,15 @@ Application Services use ClusterIP in the base configuration. Headless Services 
 
 Optional Services are present when the corresponding module or infrastructure switch is enabled and the installer deploys them locally. For services reused through `existing`, find the URL in the deployment configuration. See the [Configuration reference](../operate/configuration.md).
 
+[Table Maintenance](../query/table-maintenance.md) requires a separate deployment. The sample maps the `table-maintenance` API port `8093` to host port `38093`. Keep scheduler REST port `1630`, optimizer Thrift port `1261` and PostgreSQL port `5432` internal.
+
 :::
 
-The commands below use default names. Run the second command when the deployment includes the Iceberg catalog.
+Replace `<catalog-namespace>` with the configured Iceberg catalog namespace.
 
 ```bash
 kubectl -n dataplatform get svc federated-query federated-query-headless federated-query-zookeeper
-kubectl -n hanas-polaris get svc
+kubectl -n <catalog-namespace> get svc
 ```
 
 :::note Requirements
@@ -86,12 +88,16 @@ Hanas Console generates its proxy configuration at container startup. The Helm i
 |---|---|---|---|
 | `/api/`, `/apiv2/`, `/oauth/` | Federated Query | Core | [Federated Query REST API](../develop/federated-query-api.md) |
 | `/user-api/` | User API | Core | [Manage users, groups, and roles](../operate/user-management.md) |
+| `/user-api/api/monitor/` | User API | Prometheus for metrics, Alertmanager for silences | [Platform health](../operate/health-checks.md) |
 | `/catalog-api/` | Hanas Catalog | `governance` | [Hanas Catalog API](../develop/catalog-api.md) |
 | `/ontology-api/`, `/api/chat/` | Ontology API | `ontology` | [Ontology API](../develop/ontology-api.md) |
 | `/api/kapas/` | Kapas | `agent`. APISIX can handle this path. | [Kapas API and SSE](../develop/kapas-api.md) |
 | `/ingest-api/` | Ingestion | `ingestion` | [Data ingestion](../connect/ingestion.md) |
+| `/maintenance-api/` | `table-maintenance` | `maintenance` and `MAINTENANCE_URL` | [Table Maintenance](../query/table-maintenance.md) |
 | `/dbt-runner/` | dbt runner | `dbt`, `pipeline`, or `compute` | [dbt Studio](../transform/dbt-studio.md) |
 | `/compute-api/compute/`, `/compute-api/sse/compute-runs/` | Compute | `compute` | [Compute](../transform/compute.md) |
+
+Console strips `/maintenance-api/` before forwarding. For example, `GET /maintenance-api/maintenance/me` reaches `GET /maintenance/me` on the service. Monitoring uses `status`, `range`, `alerts` and `silences` under `/user-api/api/monitor/`. For HTTPS backends behind a gateway, verify the target Host and SNI.
 
 When a module is disabled, the Hanas Console proxy returns HTTP `503` with `module_not_deployed` for its prefix. For an enabled module, a `503` code ending in `_not_configured` indicates that Hanas Console lacks the backend URL. The gateway can route Kapas if Hanas Console has no Kapas URL.
 
@@ -114,6 +120,7 @@ Call these paths directly on the Service or pod inside the cluster. For Keycloak
 | Kapas | `GET /api/healthz` | 8088 |
 | dbt runner and Compute | `GET /actuator/health/liveness`, `GET /actuator/health/readiness` | 8080, 8081 |
 | Ingestion | `GET /health` | 8090 |
+| Table Maintenance | `GET /health`, `GET /actuator/health` | 8093 |
 | Hanas Catalog API | `GET /catalog-api/health` | 8091 |
 | Iceberg catalog | `GET /q/health/ready`, `GET /q/health/live` | 8182 |
 

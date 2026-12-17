@@ -58,14 +58,15 @@ The Hanas Catalog API does not return transformation SQL when any related datase
 | Source | Relationships it can provide |
 |---|---|
 | Metadata ingestion | Relationships between datasets, jobs, and dashboards when the connector provides the metadata. |
-| dbt | Relationships between models and sources from project artifacts. |
+| dbt | Relationships among sources, models and built tables from project artifacts for the shared target. |
+| Compute | The catalog receives output tables and check results. Tracing inputs requires collected or declared lineage edges. |
 | View and job SQL | Table and column relationships when the catalog can resolve the SQL and schema. |
 | Ingestion | The source table, ingestion flow, and target table, when the destination is linked to Federated Query source. |
 | Manual declaration | Edges added by editors from SQL or through the API. |
 
 ### Beyond Federated Query
 
-On Federated Query dataset's **Lineage** page, the Hanas Catalog lineage panel appears at the upper left of the graph. The panel lists upstream or downstream assets found in the catalog, such as dbt models, ingestion flows, and tables in source systems.
+On a Federated Query dataset’s **Lineage** page, open **Lineage across systems (Data Governance)** at the upper left of the graph. The panel lists upstream and downstream assets beyond Federated Query, including dbt models, ingestion flows and source tables. A source known only through lineage can appear before its full metadata is available.
 
 :::note Requirements
 
@@ -74,6 +75,18 @@ The panel needs the Data Governance module and a matching dataset in Hanas Catal
 :::
 
 Linked entries open the corresponding asset or flow. Select **Open full lineage in Data Governance** to view the catalog graph in the same Hanas Console.
+
+### Find failing checks on input tables
+
+1. Open **Quality** in dbt Studio or **Data quality** in Compute Engine and select a check on the table under investigation.
+2. Review **Failing inputs** for upstream tables with current failures, nearest first. The catalog looks up to three lineage steps back. A dbt node adds no separate step. Tables with warnings alone are excluded.
+3. Select an input to open its **Quality** tab in Data Governance. Compare the failing rule and timestamp with the target table’s run before attributing the failure to that input.
+
+:::note Requirements
+
+Only visible tables are listed. The section is hidden if Data Governance is unavailable, the check lacks a Federated Query table path or the catalog cannot respond. An empty list covers only the known lineage.
+
+:::
 
 ## Current limitations
 

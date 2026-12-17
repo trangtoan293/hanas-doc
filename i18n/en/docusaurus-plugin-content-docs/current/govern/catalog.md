@@ -45,10 +45,22 @@ The available tabs and their contents depend on the asset type and on the metada
 | **Documentation** | A description and related documentation links. |
 | **Lineage** | Upstream and downstream relationships. See [Lineage](lineage.md). |
 | **Properties** | Dataset properties supplied by the source. |
-| **Quality** | Assertions from the source and their result history, when available. |
+| **Quality** | Assertions, dbt test results and Compute checks with their run history. |
 | **Runs** | Jobs that produced this dataset, when the catalog has run records. |
 
 The right-hand panel summarizes owners, tags, terms, and related information. When the catalog can link a dbt model to its target table, the page can show metadata from both records that you have permission to view.
+
+### Table updates and maintenance
+
+For Iceberg tables, **Last Updated** uses the latest snapshot time when available. If you can view the linked ingestion flow, **Loaded by flow** links to the flow and shows its latest run status and time. The two timestamps can differ when another job writes to the table.
+
+:::note Requirements
+
+The **Table maintenance** section in the right panel requires the Table Maintenance module and permission to view the table. The service matches tables by namespace and name. If several catalogs match, check the catalog name before opening a table.
+
+:::
+
+Review the status, issues, data file count, average file size and next scheduled run when available. Select **Open in Table maintenance** for details. If you can edit the table and scheduling is off, choose **Turn on maintenance** to [configure maintenance](../query/table-maintenance.md).
 
 ### Edit metadata
 
@@ -58,9 +70,19 @@ To update multiple descriptions, select **Import descriptions from CSV** on the 
 
 Admins can delete an entity from the catalog after reviewing the preview. The scope can include linked entities and assets within a container. The catalog blocks deletion when the scope includes assets outside the caller's view permissions.
 
-### Assertions
+### Read Quality results
 
-Hanas Catalog displays collected assertions and their results, such as dbt test results. Use **Quality** to review assertion results and **Runs** to inspect the job that produced the dataset when run metadata is available.
+1. Open **Quality** › **Summary** to see the status of each assertion group on the dataset.
+2. In **Assertions**, filter by status and select a check to inspect its history. Use **Runs** to identify the job that produced the data when available.
+3. For dbt tests, an amber **Warning** indicates a low-severity failure, such as a test with `severity: warn`. **Failing** indicates a failed check. A skipped test retains its last actual result, so check the timestamp too.
+
+To compare projects, open **Quality** in dbt Studio or **Data quality** in Compute Engine. The board lists failing checks first and supports searches by name, rule, table or column. Select a check to inspect its history and [failing inputs](lineage.md).
+
+:::note Requirements
+
+In dbt Studio **Quality**, users with the dbt editor role can rerun the selected test alone. In Compute, **Run this table's checks** runs the table’s checks on the same target without rerunning the pipeline and needs project run access. Production targets require project management or administrator privileges.
+
+:::
 
 ## Troubleshooting
 

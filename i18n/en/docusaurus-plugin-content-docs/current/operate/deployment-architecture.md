@@ -9,20 +9,21 @@ Hanas Data Platform packages many services into Helm releases on Kubernetes, wit
 
 ## Modules and deployments
 
-A `modules:` list in the deployment file decides the whole package. Helmfile reads it to enable the matching releases and passes the same list into the `MODULES` variable of Hanas Console.
+Helmfile reads `modules` to enable supported releases and set `MODULES` for Hanas Console.
 
-| Module | Services installed | Console menu |
+| Module | Services | Console menu |
 |---|---|---|
 | `governance` | Hanas Catalog (API, runner, PostgreSQL) | **Data Governance** |
 | `ontology` | Ontology API, graph-worker, PostgreSQL pgvector, Redis | **Ontology** |
 | `agent` | Kapas, PostgreSQL pgvector, Redis | **AI Agent** |
 | `analytics` | Apache Superset, PostgreSQL, Redis, PAT Job | **Analytics** |
 | `dbt` | dbt runner, PostgreSQL, Redis | **dbt Studio** |
-| `pipeline` | dbt runner; the new engine needs an orchestration service | **Pipelines** |
+| `pipeline` | Bundled dbt runner or a separately deployed orchestrator and Temporal | **Pipelines** |
 | `compute` | Compute container in the dbt runner pod, Spark Operator, namespace `hanas-compute` | **Compute Engine** |
 | `ingestion` | Ingestion service and PostgreSQL | **Ingestion Flows** |
+| `maintenance` | Separately deployed `table-maintenance`, scheduler, optimizer and PostgreSQL | **Table maintenance** |
 
-The core is always present: Federated Query, Keycloak, Hanas Console, User API, **Home**, **Connections**, **SQL Studio**, **Engine**, and **Settings**. The standard lite package uses `[governance, ontology, agent, analytics, dbt]`; an empty list means every module.
+The core includes Federated Query, Keycloak, Hanas Console and User API. You can reuse existing core services. Set `modules: []` to retain only the core interface.
 
 The `lite` profile selects `governance`, `ontology`, `agent`, `analytics`, and `dbt`. It excludes Compute, Ingestion, and Pipeline. The profile uses the same chart set and includes overrides for namespaces, hosts, sizing, and the Iceberg catalog management UI image.
 
@@ -31,6 +32,8 @@ A module that is not in the package does not need its services deployed. Hanas C
 :::note Condition
 
 `compute` automatically enables dbt runner and deploys Spark Operator when using the bundled Compute service. Pipeline in dbt runner needs a dbt Studio or Compute project.
+
+Helmfile has no release for `maintenance` and rejects this ID in `modules`. Use [separate Console configuration](configuration.md) after deploying the maintenance services. The monitoring stack for **Platform health** also runs outside helmfile.
 
 :::
 
@@ -79,7 +82,7 @@ The helmfile declares always-installed releases plus those enabled by a module o
 | Query | Master coordinator, coordinator, executor, ZooKeeper, bootstrap | `dataplatform` |
 | Interface | Console UI and User API | `dataplatform` |
 | Object storage | Standalone MinIO | `hanas-minio` |
-| Iceberg catalog | Catalog API, PostgreSQL, and the admin UI | `hanas-polaris` |
+| Iceberg catalog | Catalog API, PostgreSQL and administration UI | Configured catalog namespace |
 | BI | Superset web, worker, Celery beat, PostgreSQL, Redis, PAT Job | `superset-dp` |
 | Ontology | API, graph-worker, migration Job, PostgreSQL pgvector, Redis | `ontology` |
 | AI | Kapas, PostgreSQL pgvector, Redis | `kapas` |
@@ -88,6 +91,12 @@ The helmfile declares always-installed releases plus those enabled by a module o
 | Metadata | Hanas Catalog API, runner, PostgreSQL | `hanas-catalog` |
 | Ingestion | Ingestion service and PostgreSQL | `ingestion` |
 | Gateway | nginx edge for deployments without a gateway | `dataplatform` |
+
+## Maintenance and monitoring services
+
+Console forwards `/maintenance-api/` to `table-maintenance`. The service checks the Federated Query session and writes schedules to table properties through Iceberg REST or Hive Metastore. Optimizers rewrite files in object storage and commit to the catalog. Include scheduler configuration and the PostgreSQL audit log in backups.
+
+For [Platform health](health-checks.md), User API queries Prometheus and manages silences through Alertmanager. Console reads run outcomes directly from module APIs using the viewer’s permissions.
 
 ## Compute in the dbt runner pod
 
@@ -124,7 +133,7 @@ Hanas Console generates all of its nginx proxies at container start from the `MO
 
 Superset and Kapas still need to reach the public Keycloak domain from inside the pod. The installer adds hostAliases via `gatewayIP` for that path, but it does not replace DNS on user machines.
 
-Console and the bootstrap Job pin Federated Query SSO connection to the master coordinator through headless DNS. That routing keeps the OAuth request on the node that issued the state; round-robin can break the sign-in session.
+For a local Federated Query installation, Console and the bootstrap Job use headless DNS to keep OAuth on the coordinator that issued the state. For an existing service, Console signs in through [token exchange](identity.md). For HTTPS gateways, the proxy uses the destination hostname for Host and SNI so the gateway can select the correct route and certificate.
 
 ## Deployment order
 

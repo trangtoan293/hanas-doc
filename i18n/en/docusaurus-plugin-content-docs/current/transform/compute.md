@@ -27,6 +27,14 @@ flowchart LR
     D --> F["Iceberg catalog"]
 ```
 
+In **Files**, use **Add** to create a file by role. Choose **Transformation (Python)** or **Transformation (SQL)** for pipeline code, **Exploration** for an exploratory notebook, **Utility** for shared code, or **Test** for a test. Check the destination folder before creating the file. Notebooks in `explorations/` stay outside the pipeline.
+
+:::note Requirements
+
+If the workspace AI assistant is enabled, put project conventions and data descriptions in `AGENTS.md` at the project root. The assistant receives this content as context. Keep credentials out of the file.
+
+:::
+
 ## Requirements
 
 :::note Requirements
@@ -65,13 +73,21 @@ In the Spark picker, **A new driver for each run** starts a dedicated driver. **
 
 When the cluster quota has insufficient room, a run that needs a new driver can enter **Waiting for room**. The queue prioritizes schedules and Pipelines, followed by interactive runs and table maintenance. Use **Stop** to cancel a waiting run you started. A run larger than the total quota is rejected immediately. If the wait expires, the run ends and the detail page shows why.
 
+Open **Cluster and limits** on the home page to inspect the queue. When runs are waiting, the queue appears above the tabs. Within each priority group, Compute considers requests in arrival order and waits for room for the driver and all executors. Users at their personal limit do not hold up others.
+
+Open the run details to distinguish a quota wait from an admitted driver waiting for a node with enough CPU or memory. Under **Spark sessions**, check each session's project, size, and remaining idle time. Stop unused sessions to release resources.
+
 ### Results, logs, and Spark UI
 
 Open **Runs** and select a run to see its detail page, including who started it, errors, tables written, data quality, and execution details. In the workspace, **Issues** links to source lines when line information is available. **Output** filters logs by level and source. Select **Driver** or **Executor** and download logs if the administrator allows it.
 
 **Run again** uses the project's current code and the recorded run type, file, parameters, and target. For eligible failed pipelines, **Refresh failed tables** limits the rerun to failed tables. **Spark UI** opens the interface for the running driver, including the session driver for a run on a Spark session. After the driver stops, Spark history depends on the Spark History Server configuration.
 
+Open **Spark UI** directly from a running session in **Spark sessions** or an active job in **Streaming jobs**. Compare jobs, stages, and executors with the running code to locate slow operations.
+
 ## Notebooks
+
+Add a **Code** or **Text** cell and choose **Python** or **SQL** for code. Under **More cell actions**, add a title, split a cell at the cursor, or select **Skip cell** to omit it from batch execution. Use **Contents** to jump between sections.
 
 1. Open or create an `.ipynb` file in **Files**.
 2. Select **Connect** to open your Spark session. The notebook provides a `spark` object.
@@ -87,12 +103,21 @@ Tab avatars show who has the same file open. Text files support simultaneous cha
 
 Define datasets with `@dp.materialized_view`, `@dp.table`, or a SQL file in the transformation folder. In Python, the function name becomes the dataset name. A reference such as `spark.table("dataset")` identifies a dependency.
 
-Open the dataset details and select **Add check** if you have edit access. Compute saves the condition in `expectations.yml`. You can also edit the file directly, for example to check `account_id` in the `daily_balance` dataset.
+**Pipeline graph** infers layers from prefixes, starting with `prep_`, followed by `dim_`, `fct_`, `map_`, and `bdg_`, then `mart_` and `rpt_`. For example, if `fct_transaction` reads `mart_balance`, the graph suggests reviewing the names and dependency direction. The suggestion does not block execution.
+
+In dataset details, editors can select **Add check**. Use a condition for individual rows or choose **Whole table (metric)** for an aggregate expression with at least one upper or lower bound. Compute saves the rules in `expectations.yml`.
+
+This example requires at least one row. For row conditions, `mostly` sets the minimum passing fraction, greater than zero and at most one. Here, if at least 99% of rows have an account ID, the check records the missing IDs as tolerated violations.
 
 ```yaml
 daily_balance:
+  has_rows:
+    metric: count(*)
+    min: 1
+    on_fail: fail
   account_id_present:
     expect: account_id IS NOT NULL
+    mostly: 0.99
     on_fail: fail
 ```
 
@@ -109,6 +134,16 @@ Rollback happens after the write, one table at a time. Streaming tables keep the
 :::
 
 In a partial refresh, a violation in a table which Compute can establish was untouched only produces a warning. An error evaluating a `fail` check, such as an invalid column name, still fails the run.
+
+### Recheck an existing table
+
+On the **Compute Engine** home page, select the **Failing checks** tile to open the **Data quality** board, then select a check to inspect results by run, including violations or the measured value. Enable **Include dev runs** if you need development results. Use the rerun action in the details panel to evaluate all checks for the table on the same target. This reads existing data without running the pipeline or rewriting the table. Compare the result with the previous run to verify a data correction.
+
+:::note Requirements
+
+You need Compute run privileges and **Can run** on the project. Rechecking production tables requires project management access or Compute administration privileges.
+
+:::
 
 ## Streaming jobs
 
@@ -133,9 +168,11 @@ To run dbt on Spark, a dbt administrator attaches a **Compute Engine (Spark)** c
 
 :::
 
-Commands such as `dbt build` run in a dedicated Spark driver. **Compile**, **Preview**, queries, **Explain query plan**, and docs generation wait for the caller's Spark session. The `prod` and `production` targets use the main namespace. Other targets use a namespace with the `__dev` suffix. See [dbt Studio](dbt-studio.md) to configure connections and targets.
+dbt Studio sends commands to a Spark driver. Interactive `dev` commands on the **Working copy** can use your Spark session. **Compile**, **Preview**, queries, **Explain query plan**, and docs generation wait for the session. HEAD and production runs use dedicated drivers. The `dev` target writes to a namespace ending in `__dev`, while `prod` and `production` use the main namespace. See [dbt Studio](dbt-studio.md).
 
-**Schedule** creates a Pipeline with a Spark step that runs a declarative pipeline or file in production. Check the time zone and next runs in the dialog. The Spark step runs under the Pipeline owner's identity. In the Compute dialog, the schedule owner or a `dbt-admin` can change, pause, or delete it. Open the Pipeline to edit a schedule with multiple Spark steps for the same project.
+**Schedule** creates a [Pipeline](pipelines.md) with a Spark Step that runs a declarative pipeline, file, or notebook in production. Check the time zone and next runs in the dialog. The Spark step runs under the Pipeline owner's identity. In the Compute dialog, the schedule owner or a `dbt-admin` can change, pause, or delete it. Open the Pipeline to edit a schedule with multiple Spark steps for the same project.
+
+For notebooks, supply widget values when scheduling. Check the last result on the schedule card or open **Pipelines** to follow runs. For a legacy standalone schedule, **Move to Pipelines** creates a Pipeline under your identity and removes the old schedule after migration.
 
 **Usage** gives Compute administrators a cluster-wide view and project managers a view of their projects. It calculates core-hours and GiB-hours from requested resources and run duration, with a CSV export. When rates are configured, the report adds estimated costs.
 

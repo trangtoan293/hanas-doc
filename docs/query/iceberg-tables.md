@@ -77,6 +77,8 @@ ALTER TABLE Lakehouse.silver_retail.account
 
 Mỗi lần ghi tạo thêm file dữ liệu và snapshot. Bảo trì định kỳ giúp giữ truy vấn nhanh và dung lượng gọn. Đây là việc dọn file và snapshot, khác với [Reflection](acceleration.md).
 
+Nếu đã triển khai [Table Maintenance](table-maintenance.md), hãy đặt lịch gộp file và dọn snapshot trong Hanas Console. Các lệnh sau dùng cho thao tác thủ công. Kiểm tra lịch hiện có để tránh hai tiến trình cùng ghi lên bảng.
+
 ```sql
 -- Gộp file nhỏ
 OPTIMIZE TABLE Lakehouse.silver_retail.transaction

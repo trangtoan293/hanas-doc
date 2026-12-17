@@ -2,16 +2,15 @@
 title: Action và yêu cầu thay đổi
 sidebar_label: Action
 sidebar_position: 6
-description: Luồng action request với maker-checker và bộ xử lý bên ngoài, hộp thư phê duyệt, cùng giới hạn hiện tại về writeback trực tiếp.
+description: Gửi và duyệt action request, theo dõi worker xử lý và phân biệt với external action gọi API nghiệp vụ.
 ---
 
 Trong Hanas Data Platform, action mô tả thay đổi đề xuất trên một record, ví dụ cập nhật hạn mức. Trang này hướng dẫn gửi yêu cầu, phê duyệt và theo dõi kết quả xử lý.
 
-:::caution Giới hạn hiện tại
-
-Writeback trực tiếp từ action vào record hiện bị chặn. Endpoint thực thi action kiểu cũ trả lỗi và yêu cầu dùng luồng request. Ontology ghi nhận đề xuất và phê duyệt; việc thay đổi hệ thống nguồn do bộ xử lý bên ngoài đảm nhận. Hanas Data Platform chưa cung cấp connector ghi sẵn vào hệ thống lõi.
-
-:::
+| Nhu cầu | Luồng xử lý |
+|---|---|
+| Đề xuất sửa một record và chờ duyệt | Gửi action request từ record. Worker bên ngoài (tài khoản máy có role `ontology-action-worker`, do bên tích hợp triển khai) nhận yêu cầu đã duyệt và báo kết quả. |
+| Gọi API của hệ thống nghiệp vụ | External action (Preview) cần dịch vụ writeback riêng. Bản Console hiện tại chưa bật thực thi. |
 
 ## Khái niệm
 
@@ -69,6 +68,16 @@ Hộp thư chỉ hiện các yêu cầu khớp role và phạm vi Maker-Checker 
 :::
 
 Nếu yêu cầu đã đổi phiên bản hoặc đã được xử lý, Console báo **The request has changed**. Làm mới danh sách và xem lại yêu cầu còn chờ trước khi quyết định.
+
+## External action (Preview)
+
+External action mô tả lệnh gọi API nghiệp vụ có kiểm soát, chẳng hạn gửi yêu cầu cập nhật thông tin liên hệ. Component trên [Dashboard](dashboard.md) có thể khai báo tên action. Việc lưu component chỉ kiểm tra khai báo, không gửi dữ liệu sang hệ thống nghiệp vụ.
+
+:::note Điều kiện
+
+Cần triển khai dịch vụ writeback riêng và cấu hình kết nối từ Ontology. Action phải được phát hành, đang bật, đúng workspace và cho phép người gọi thực hiện. Bản Hanas Console hiện tại chưa bật chạy external action từ record hoặc tile. Bạn vẫn có thể gửi action request theo quy trình ở trên.
+
+:::
 
 ## Dành cho nhà phát triển
 

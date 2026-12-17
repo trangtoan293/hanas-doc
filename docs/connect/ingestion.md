@@ -2,7 +2,7 @@
 title: Nạp dữ liệu vào lakehouse (Ingestion)
 sidebar_label: Ingestion
 sidebar_position: 3
-description: Tạo luồng nạp vào bảng Iceberg, chọn engine, kiểm tra nguồn và đích, rồi cấu hình quyền chia sẻ.
+description: Tạo luồng nạp vào bảng Iceberg, chọn mục tiêu nạp, kiểm tra nguồn và đích, rồi cấu hình quyền chia sẻ.
 ---
 
 Ingestion của **Hanas Data Platform** đọc dữ liệu từ hệ thống nguồn và ghi vào bảng Apache Iceberg. Trang này hướng dẫn data engineer tạo luồng nạp trong **Hanas Console** và chọn cách đọc, cách ghi cho từng bảng.
@@ -15,7 +15,9 @@ Ingestion của **Hanas Data Platform** đọc dữ liệu từ hệ thống ngu
 | Stream | Một đơn vị nạp có cấu hình riêng, chẳng hạn bảng database, collection, topic Kafka hoặc endpoint REST. |
 | Run | Một lần thực thi luồng. Xem [Lịch chạy, checkpoint và chạy lại](./ingestion-schedules.md). |
 
-## Engine và chế độ nạp
+## Chọn mục tiêu nạp
+
+Wizard đề xuất engine theo nguồn và mục tiêu bạn chọn. Kiểm tra chế độ thực tế của từng bảng, nhất là những bảng có nhãn **Differs from default**. Nếu bảng thiếu khóa hoặc không hỗ trợ mục tiêu chung, wizard có thể đề xuất chế độ khác.
 
 | Nguồn | Engine | Chế độ |
 |---|---|---|
@@ -26,9 +28,9 @@ Ingestion của **Hanas Data Platform** đọc dữ liệu từ hệ thống ngu
 | REST API | dlt | Full refresh hoặc incremental. Incremental dùng upsert nếu có khoá và append nếu thiếu khoá. |
 | Kafka T24 | T24 | Đọc thay đổi từ topic theo tệp mapping của từng stream. |
 
-**Full refresh** đọc lại toàn bảng. **Incremental** dùng cursor để đọc dữ liệu mới hoặc đã cập nhật. Cursor cần thay đổi khi dòng được cập nhật. Incremental dựa trên cursor không phát hiện thao tác xoá ở nguồn.
+**Copy everything each run** đọc lại toàn bảng. **New and changed rows** dùng cursor để đọc dữ liệu mới hoặc đã cập nhật. Cursor cần thay đổi khi dòng được cập nhật. Incremental dựa trên cursor không phát hiện thao tác xoá ở nguồn.
 
-**CDC** đọc nhật ký thay đổi, gồm thao tác xoá. Với OLake trên database, **CDC only** bắt đầu từ cuối nhật ký tại lần đầu và bỏ qua dữ liệu đã có. Chọn chế độ này trong cấu hình từng bảng nếu bảng hỗ trợ.
+**Follow the change log (CDC)** đọc nhật ký thay đổi, gồm thao tác xoá. Với OLake trên database, **New changes only (CDC only)** bắt đầu từ cuối nhật ký tại lần đầu và bỏ qua dữ liệu đã có. Chọn chế độ này trong cấu hình từng bảng nếu bảng hỗ trợ.
 
 :::note Điều kiện
 
@@ -50,25 +52,50 @@ Luồng OLake còn checkpoint cũ có thể tiếp tục ghi decimal dưới d�
 
 :::note Điều kiện
 
-Theo cấu hình Helm hiện tại, OLake chạy trong pod của worker. Để chạy bước đồng bộ OLake bằng Kubernetes Job riêng, cần bật `KUBERNETES_JOBS`, cấp quyền cho worker quản lý Job và đọc pod, log, đồng thời cấp vùng làm việc dùng chung `ReadWriteMany`. Chart Helm hiện tại chưa đóng gói chế độ này.
+Mặc định, worker chạy OLake trong tiến trình con. Để chạy đồng bộ bằng Kubernetes Job riêng, bật `KUBERNETES_JOBS`, cấp vùng làm việc chung `ReadWriteMany` và quyền quản lý Job, đọc pod và log cho worker. Chart Helm chưa đóng gói chế độ này.
 
 :::
 
 ## Tạo luồng nạp
 
+Dùng nút **?** trên trang danh sách luồng để mở hướng dẫn từng bước của màn hình này.
+
 1. Mở **Ingestion Flows** và chọn **New ingestion**.
-2. Trong **Source**, chọn source tương thích mà tài khoản của bạn thấy trong **Connections**. Với Kafka, REST API hoặc T24, chọn **Kafka / REST API / T24** để tạo kết nối trong wizard.
-3. Trong **Destination**, chọn Iceberg REST Catalog hoặc catalog Iceberg qua Hive Metastore từ **Connections**.
+2. Trong **Read from**, chọn source tương thích mà tài khoản của bạn thấy trong **Connections**. Với Kafka, REST API hoặc T24, chọn **Kafka / REST API / T24** để tạo kết nối trong wizard.
+3. Trong **Write to the lakehouse**, chọn Iceberg REST Catalog hoặc catalog Iceberg qua Hive Metastore từ **Connections**.
 4. Nhập **Namespace**, chẳng hạn `bronze_payments`. Namespace và tên bảng đích dùng chữ thường, chữ số và dấu gạch dưới. Mỗi tên bắt đầu bằng chữ cái và dài tối đa 63 ký tự.
-5. Trong **Tables and load method**, chọn mục tiêu nạp chung rồi đánh dấu bảng cần nạp. Nếu vào từ **Load into Lakehouse**, kiểm tra bảng đã chọn.
-6. Mở **Customize** để chỉnh chế độ nạp, tên bảng đích, cursor hoặc tuỳ chọn bảng mà engine cung cấp.
-7. Trong **Settings and checks**, nhập **Name** và xem kết quả kiểm tra tự động. Xử lý mục chặn rồi chạy lại **Run checks**.
-8. Kiểm tra **Run schedule** và **Start the first run now**. Luồng mới mặc định **Manual only**; chọn **Start the first run now** nếu muốn nạp ngay sau khi tạo.
+5. Chọn mục tiêu nạp và các bảng. Nếu đến từ **Load into Lakehouse**, kiểm tra bảng được chọn sẵn.
+6. Chọn **Customize** để kiểm tra **Load method** và tên **Iceberg table**. Với incremental, chọn **Tracking column** thay đổi mỗi khi cập nhật dòng. Với OLake, chọn thêm cột dự phòng cho dòng thiếu cursor nếu cần.
+7. Nhập **Name** và xem **Preflight**. Đọc **How to fix** ở mục **Blocking**, sửa cấu hình rồi chọn **Run checks**. Xem riêng các mục **Warning** và **Not checked** trước khi tiếp tục.
+8. Kiểm tra **Run schedule**. Luồng mới dùng **Manual only** và chọn sẵn **Start the first run now**. Bỏ chọn nếu muốn lưu mà chưa nạp.
 9. Chọn **Create ingestion** để lưu luồng.
 
-Khi duyệt, wizard đọc cấu hình qua phiên Federated Query của bạn. Nếu thiếu thông tin bị che, bổ sung và lưu trong hộp thoại kết nối. Run dùng bản sao đã lưu. Sau khi đổi source trong **Connections**, chủ kết nối có thể mở kết nối từ **Configuration**, kiểm tra các trường và lưu lại.
+Wizard dùng phiên Federated Query của bạn để đọc danh sách bảng và kiểm tra đích từ bản nháp chưa lưu. Nếu thiếu trường bị che, bổ sung và lưu trong hộp thoại kết nối. Khi tạo luồng, Ingestion lưu hoặc cập nhật bản sao dùng cho các lần chạy. Sau khi thay đổi source, chủ kết nối cần rà soát bản sao trong **Configuration**. Nếu nhiều luồng dùng chung kết nối, kiểm tra danh sách bị ảnh hưởng trước khi lưu.
 
 Kiểm tra đích xác minh catalog phản hồi và thử đọc namespace. Với Hive Metastore, warehouse phải dùng `s3a://`. Nếu namespace chưa tồn tại, lần chạy đầu mới thử tạo namespace và xác nhận quyền ghi trên thực tế.
+
+## Đọc phản hồi REST API
+
+Ví dụ, khai báo endpoint `accounts:/accounts` và chọn **Authentication**. Trong **Advanced settings**, đặt **Records path (JSONPath)** là `data.items` nếu phản hồi chứa danh sách tại đó. Nếu `items` là object có khóa là mã tài khoản, dùng `data.items.*`.
+
+Nếu API nhận tham số `page` từ 1 và trả tổng số trang ở `paging.total_page`, nhập cấu hình sau vào **Pagination (dlt paginator, JSON)**.
+
+```json
+{
+   "type": "page_number",
+   "base_page": 1,
+   "page_param": "page",
+   "total_path": "paging.total_page"
+}
+```
+
+Các quy tắc áp dụng cho mọi endpoint của kết nối khi dò schema và nạp dữ liệu. Với cursor số nguyên như epoch, nhập số ở **First cursor value**, chẳng hạn `0`.
+
+:::caution Giới hạn hiện tại
+
+Nếu bỏ trống quy tắc, dlt tự nhận diện phản hồi và có thể chỉ đọc trang đầu khi không nhận ra kiểu phân trang. Đối chiếu số dòng sau lần nạp đầu. **Extra headers** lưu từng dòng `Name: value` không mã hóa và từ chối tên header có dấu hiệu chứa thông tin xác thực. Đặt token trong **Authentication**.
+
+:::
 
 ## Cấu hình bảng OLake
 
@@ -76,15 +103,15 @@ Kiểm tra đích xác minh catalog phản hồi và thử đọc namespace. V�
 |---|---|
 | **Current state (merge)** | Giữ phiên bản mới nhất theo khoá. Với CDC từ database, dòng xoá có dấu `_op_type = 'd'`. |
 | **Change history (append)** | Ghi từng thay đổi thành một dòng. Một khoá có thể có nhiều dòng, gồm sự kiện xoá. |
-| **Iceberg partitioning** | Chọn cột và phép biến đổi cho từng cấp. Trình chọn hỗ trợ `identity`, `year`, `month`, `day`, `hour`. Cấu hình có `bucket[N]` hoặc `truncate[N]` được hiển thị dưới dạng văn bản. |
+| **Iceberg partitioning** | Dùng **Add a partition level** rồi chọn **Partition column** và **Split by**. Trình chọn hỗ trợ `identity`, `year`, `month`, `day`, `hour`. Cấu hình có `bucket[N]` hoặc `truncate[N]` được hiển thị dưới dạng văn bản. |
 | **Data filter** | Tối đa hai điều kiện nối bằng AND hoặc OR. Cần bật **Split into columns**. |
 | Chọn cột | Giữ các cột khoá và cursor cần thiết. Có thể cấu hình việc nạp cột mới từ nguồn. |
 
-Tuỳ chọn merge và append xuất hiện ngoài chế độ full refresh. Dùng **Bulk configure** trong **Tables** để sửa nhiều bảng OLake cùng lúc. Kiểm tra danh sách bảng được đánh dấu nạp lại trước khi lưu.
+Kiểm tra cách ghi cho từng bảng theo tên đích. Ngoài full refresh, OLake mặc định dùng merge cho bảng database và append cho Kafka. Khi chọn merge cho Kafka, kiểm tra **Dedup keys**. Dùng **Bulk configure** trong **Tables** để sửa nhiều bảng OLake cùng lúc. Kiểm tra danh sách bảng được đánh dấu nạp lại trước khi lưu.
 
 ## Chia sẻ và quản lý luồng
 
-Chủ luồng và người có role `ingest-admin` có **Manage**. Để cấp quyền theo luồng, mở **Share**, thêm người dùng theo email hoặc nhóm Keycloak, chọn mức quyền và lưu.
+Chủ luồng và người có role `ingest-admin` có **Can manage**. Để cấp quyền theo luồng, mở **Share**, thêm người dùng theo tên đăng nhập, email hoặc nhóm Keycloak, chọn mức quyền và lưu.
 
 | Quyền | Thao tác bổ sung |
 |---|---|
@@ -95,23 +122,33 @@ Chủ luồng và người có role `ingest-admin` có **Manage**. Để cấp q
 
 :::note Điều kiện
 
-Người nhận cần mở Ingestion ít nhất một lần để dịch vụ biết email của họ. Chia sẻ nhóm cần claim `groups` của Keycloak. Kết nối vẫn thuộc chủ kết nối và quản trị viên Ingestion. Quyền luồng cũng độc lập với [quyền truy vấn bảng](../govern/access-control.md).
+Người nhận cần mở Ingestion ít nhất một lần để xuất hiện trong gợi ý. Chia sẻ nhóm cần claim `groups` của Keycloak. Kết nối vẫn thuộc chủ kết nối và quản trị viên Ingestion. Quyền luồng cũng độc lập với [quyền truy vấn bảng](../govern/access-control.md).
 
 :::
 
-Trong **Configuration**, đặt **Failure webhook (optional)** để nhận JSON khi run lỗi dứt điểm hoặc khi run chờ quá 5 phút vì thiếu worker phục vụ lane. Dùng URL HTTP(S) mà dịch vụ truy cập được. Xoá giá trị và lưu để tắt webhook riêng.
+Trong **Configuration**, đặt **Failure webhook (optional)** để [nhận thông báo lỗi](./ingestion-schedules.md). Chủ luồng dùng **Clone ingestion** để đổi nguồn, đích hoặc namespace trên bản sao.
 
-Dùng **Clone ingestion** để thay nguồn, đích, engine hoặc namespace. Kiểm tra bảng đích và lịch được điền sẵn trước khi tạo. Khi xoá, tuỳ chọn **Also permanently delete the Iceberg tables and their data** mặc định tắt và giữ lại bảng cùng dữ liệu. Nếu bật, dịch vụ xoá luồng trước, sau đó purge bảng đích và xoá namespace nếu nó trống. Console báo kết quả khi có mục bị giữ lại hoặc xoá lỗi.
+### Xóa luồng và bảng Iceberg
+
+1. Kiểm tra Pipeline liên quan và hủy lần chạy đang thực thi. Mở **More actions** → **Delete**.
+2. Kiểm tra danh sách bảng. Mặc định, xóa luồng vẫn giữ dữ liệu. Chỉ chọn **Also permanently delete the Iceberg tables and their data (and the namespace if empty)** nếu muốn xóa vĩnh viễn cả bảng và dữ liệu.
+3. Xác nhận và đọc báo cáo từng bảng. Dịch vụ giữ bảng nếu phát hiện luồng khác cùng ghi và chỉ xóa namespace trống khi catalog hỗ trợ.
+
+:::caution Giới hạn hiện tại
+
+Dịch vụ xóa luồng trước khi xóa bảng. Lỗi ở catalog có thể để lại một số bảng sau khi luồng đã bị xóa. Kiểm tra các tác vụ đọc bảng trước khi quyết định xóa dữ liệu.
+
+:::
 
 ## Lineage trong Hanas Catalog
 
 :::note Điều kiện
 
-Cần triển khai Hanas Catalog và cấp client role `ingest-changes-reader` cho tài khoản dịch vụ của runner thu thập metadata. Với Helm hiện tại, cần bổ sung biến `INGESTION_SERVICE_URL` trỏ tới dịch vụ Ingestion cho runner của catalog.
+Runner thu thập metadata của Hanas Catalog cần kết nối đến Ingestion và client role `ingest-changes-reader`.
 
 :::
 
-Sau run thành công, Ingestion ghi yêu cầu làm mới metadata và lineage cho đích liên kết với **Connections**. Hanas Catalog đọc yêu cầu theo kỳ và xử lý các bảng thuộc phạm vi thu thập. Xem [Lineage](../govern/lineage.md) và [Thu thập metadata](../govern/metadata-ingestion.md).
+Sau lần chạy thành công, Ingestion ghi danh sách bảng đã ghi ở đích liên kết với **Connections** và thông tin nguồn. Hanas Catalog định kỳ đọc thay đổi để cập nhật [lineage](../govern/lineage.md). Khi xác định được tên đăng nhập, chủ luồng là chủ các bảng mới trong catalog.
 
 ## Xử lý sự cố
 

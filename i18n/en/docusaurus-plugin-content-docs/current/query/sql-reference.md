@@ -1,7 +1,7 @@
 ---
 title: SQL reference
 sidebar_label: SQL reference
-sidebar_position: 7
+sidebar_position: 8
 description: Overview of Federated Query's SQL command groups, function groups, and data types, with common examples.
 ---
 

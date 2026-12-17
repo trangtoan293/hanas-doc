@@ -17,8 +17,10 @@ Hanas Data Platform combines SQL queries, lakehouse storage, and modules for pro
 | Query | Federated Query | Query connected sources and lakehouse tables, and manage views, jobs, and Reflections. |
 | Storage | Apache Iceberg, Iceberg catalog, object storage | Manage tables, table metadata, snapshots, and data files. |
 | Ingestion and transformation | Ingestion, dbt runner, Pipeline, hanas-compute, and Spark Operator | Load data, run models, orchestrate steps, and run Spark. |
+| Lakehouse maintenance | Table Maintenance, scheduler, optimizer, PostgreSQL | Store schedules in Iceberg table properties, rewrite files and record changes. |
 | Governance and semantics | Hanas Catalog, Ontology API | Collect metadata, manage lineage, and map business models to data. |
 | Analytics and AI | Apache Superset, Kapas | Build BI dashboards and answer questions using the available tools. |
+| Monitoring | User API, Prometheus, Alertmanager | Supply resource data, alerts and silence history for [Platform health](../operate/health-checks.md). |
 
 <Diagram name="00-toan-canh" alt="Hanas Data Platform architecture" />
 
@@ -36,11 +38,14 @@ In the lakehouse, object storage holds Apache Iceberg data files, table metadata
 
 The Helm module list determines which components are installed or connected to existing services. Console uses the selection to limit menus, shortcuts, and associated pages. Feature flags and user permissions still apply within a selected module.
 
+[Table Maintenance](../query/table-maintenance.md) and monitoring require separate deployment. Helmfile does not yet accept `maintenance` in `modules`.
+
 :::
 
 | Module | Components and execution flow |
 |---|---|
 | **Ingestion** | Ingestion service manages flows, schedules, logs, and checkpoints. Console obtains source and destination lakehouse configuration from connections the user can access. The engine depends on the source type and sync mode. For example, OLake supports compatible database and Kafka sources, and dlt handles REST API sources. OLake runs as a worker process or a Kubernetes Job, depending on configuration. |
+| **Table maintenance** | The service checks Federated Query access and writes schedules through the Iceberg catalog or Hive Metastore. Optimizers read and write files in object storage. |
 | **dbt Studio** | The dbt runner manages projects, Git, and dbt runs. Models execute on the target engine of the connection, such as Federated Query or Spark for projects configured to use Compute Engine. |
 | **Pipeline** | Orchestrates steps and schedules by dependency. The current Helm configuration uses the engine integrated with the dbt runner. The source also supports a separate orchestration service backed by Temporal when that service is deployed and Console is configured to use it. |
 | **Compute Engine** | hanas-compute accepts run requests and creates SparkApplication resources. Spark Operator creates Spark drivers and executors on Kubernetes. Compute uses the dbt runner's project infrastructure. |
@@ -59,6 +64,8 @@ The Helm module list determines which components are installed or connected to e
 ## Identity flow
 
 When you run SQL in Console, Federated Query checks source, table, and view permissions against your session. Kapas can use a Federated Query token from Console. When that token is unavailable and the integration is configured, Kapas can exchange your Keycloak token for a Federated Query token.
+
+When reusing Federated Query, Console can sign in through Keycloak with PKCE and exchange the token for a Federated Query session. The Console proxy can reach HTTPS backends behind a gateway. Compute uses its own `/compute-api/` prefix.
 
 :::note Requirements
 

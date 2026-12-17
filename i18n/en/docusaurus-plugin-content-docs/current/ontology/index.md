@@ -75,7 +75,7 @@ Developers use the API to read definitions, query records, aggregate data, or tr
 
 :::caution Current limitations
 
-Direct writeback from actions to records is currently blocked. The action request flow can record proposals and approvals; changing the source system requires an external processor.
+For [action requests](actions.md), an external worker that you deploy processes the change after approval. Hanas does not ship a ready-made connector that writes to core systems. External actions (Preview) use a separate writeback service for business API integration. This Console release disables external action execution from records and dashboards.
 
 :::
 

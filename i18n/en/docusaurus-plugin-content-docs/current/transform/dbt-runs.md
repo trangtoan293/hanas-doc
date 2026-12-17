@@ -75,7 +75,7 @@ New schedules and dbt steps default to HEAD. The form switches to **Working copy
 
 :::caution Current limitations
 
-Use **Working copy** for DuckDB and **Compute Engine (Spark)**. These targets do not support HEAD execution through this mechanism yet.
+For DuckDB, choose **Working copy** because the database file lives in the workspace. **Compute Engine (Spark)** supports HEAD and runs committed code on a dedicated driver.
 
 :::
 
@@ -90,6 +90,8 @@ Under **Orchestrate** → **Runs**, filter by project, status, command, or date 
 | **Logs** | Run logs, updated live while the run is active. |
 | **run_results.json** | The results artifact if the run produced it. |
 
+When **Runs** detects that a listed run succeeded, was cancelled, or failed, the bell shows a notification unless you are already viewing that run. Notifications appear only while the **Runs** page is open.
+
 Select **Cancel run** while a run is active. You can enter a reason before confirming. Cancelled run details show who cancelled it and the recorded reason, when available. A failure or cancellation can leave data already written. Check successful nodes before rerunning. A Pipeline dbt step may create another run if it resends the request before recording the run ID. Check run history before retrying.
 
 ## Create a dbt schedule
@@ -97,25 +99,43 @@ Select **Cancel run** while a run is active. You can enter a reason before confi
 1. Open **dbt Studio** → **Orchestrate** → **Schedules**, then select **New schedule**.
 2. Enter a **Schedule name** and select the **Project**, **Command**, **Target environment**, and **Model selector** for the workload.
 3. Choose **Code to run**. Check that the target supports the selected mode.
-4. Enter a UTC **Cron expression** and check the upcoming times. For example, `0 2 * * *` corresponds to 09:00 in Vietnam.
+4. Choose **Time zone** and enter a **Cron expression**. In the default `Asia/Ho_Chi_Minh` zone, `0 9 * * *` runs daily at 09:00. Check the upcoming times, especially on older UTC schedules.
 5. Enter a **Webhook URL** to receive a POST when a scheduled run ends unsuccessfully.
 6. Enable **Active**, select **Create schedule**, and check the first automatic run.
 
-A new schedule fires at the next matching cron time after the runner picks it up. **Run now** uses the saved command, selector, and target with the **Working copy** and the current user's identity. Check an automatic run to verify HEAD and background access. When pausing or enabling a HEAD schedule again, change **Active** in **Edit schedule** and check **Code to run** before saving. The **Pause** and **Resume** buttons on the card can reset the code mode.
+If you leave the target blank, schedules and Pipeline dbt Steps prefer `prod`, then `production`. If neither exists, check the profile's default target.
 
-:::note Requirements
+A new schedule starts at the next matching cron time after the runner picks it up. **Run now** uses the saved command, selector, target, and **Code to run** under your identity. The card records this as the last run and keeps the next cron time. Check an automatic run to verify the creator's background access.
 
-When the deployment includes the Pipeline engine, use **Schedule with a Pipeline** to combine dbt with ingestion, SQL, or Compute on one schedule.
+:::caution Current limitations
+
+**Pause** and **Resume** on the card can reset the code mode. For HEAD schedules, change **Active** in **Edit schedule** and verify **Code to run** before saving.
 
 :::
 
-## Optimization and metadata collection
+:::note Requirements
 
-The runner can skip nodes it proves unchanged. For Iceberg tables, the decision also uses snapshot metadata when it is available. Use `--rebuild-unchanged` to request a rebuild or `--full-refresh` when you need a full refresh.
+When the deployment includes the Pipeline engine, use [**Schedule with a Pipeline**](pipelines.md) to combine dbt with ingestion, SQL, or Compute on one schedule.
+
+:::
+
+## When dbt skips a model
+
+`dbt run` and `dbt build` compare each node with its last successful build. For views and seeds, the runner checks the definition, including relevant configuration and macros. For tables, incremental models, and snapshots on Federated Query, it also compares input and output Iceberg snapshots. If a snapshot is unavailable, an input changes, or a dependency is rebuilt, the runner builds the node.
+
+`dbt build` still tests unchanged models before building their dependents. **Run** on a single model in the IDE always requests a rebuild. In **Terminal**, use `--rebuild-unchanged` to bypass this optimization or `--full-refresh` for a full refresh.
+
+## Review data quality
+
+The Data Vault template includes `dbt_expectations` tests for row counts, formats, and allowed values. Adjust the thresholds for your tables, then run `dbt test` or `dbt build`.
+
+1. Open **dbt Studio** → **Quality** for the latest result of each test by project and target. Enable **Include dev runs** to see `dev` when the project also uses another target.
+2. Open a failing test to compare results across runs. Check the column, failure count, and message against the test SQL.
+3. Correct the data or rule and rerun that test on the same target if you have the dbt editor role. Use the notification bell to open a failed run and check whether a later run resolved it.
 
 :::note Requirements
 
-When the dbt runner connects to Hanas Catalog, a command that writes data can request a metadata refresh after the run. The background request uses successful node results to identify Federated Query relations for collection. Look up the tables in the catalog after the request is processed.
+With Hanas Catalog integration, only runs on `prod` or `production` request metadata updates. The runner reports tables built successfully on Federated Query. Tests that ran, including failures, also trigger a refresh of project assertions. Synchronization runs in the background.
 
 :::
 
@@ -130,7 +150,7 @@ The schedule's `publish_schema` field does not publish Iceberg tables yet. Set t
 | Symptom | What to check |
 |---|---|
 | A schedule uses older code | Compare the commit in the log with HEAD of the current workspace branch. |
-| A schedule does not run or fails authentication | Check **Active**, the UTC cron, the next run time, and the creator's credentials. |
+| A schedule does not run or fails authentication | Check **Active**, the cron and time zone, the next run time, and the creator's credentials. |
 | A run waits or is rejected under load | Check active runs and the runner or Compute concurrency limit. |
 
 ## Next steps

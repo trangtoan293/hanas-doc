@@ -21,30 +21,38 @@ The levels build on each other in this order: `view`, `run`, `edit`, and `manage
 |---|---|---|---|---|
 | **Can view** | View files, Git, docs, and run history. | View settings, runs, and logs. | View the definition, schedule, runs, and logs. | View code, runs, and results. |
 | **Can run** | Run dbt commands and Python. | Run now, cancel runs, and pause the flow. | Run, cancel, rerun, and backfill. | Run files, pipelines, and notebooks with the required Compute role. |
-| **Can edit** | Edit files, work with Git, and configure schedules. | Change flow settings and tables. | Take ownership to edit the Pipeline. | Edit files and schedules you own. |
-| **Can manage** | Manage sharing and move the project to the Trash. | Manage sharing and delete the flow. | Manage sharing. Deletion also requires ownership or administrator access. | Manage project sharing. |
+| **Can edit** | Edit files, work with Git, and configure schedules. | Change flow settings and tables. | Edit, test, and publish the draft. | Edit files and schedules you own. |
+| **Can manage** | Manage sharing and move the project to the Trash. | Manage sharing and delete the flow. | Share, take ownership, or change the owner. | Manage project sharing. |
 
 1. Open a project in dbt Studio or Compute, a flow in **Ingestion**, or a Pipeline in **Pipelines**.
 2. Choose **Share** in the header. If you can only view the access list, open **Access**.
-3. Select **User** and enter an email address, or select **Group** and enter a Keycloak group name.
+3. Select **User** and enter a username or email address. Pick the right person from the suggestions. For a group grant, select **Group** and enter the Keycloak group name.
 4. Choose an access level and select **Add**.
 5. Choose **Save** to apply the grant. To change or revoke access, edit the level or choose **Remove** on its row, then save.
 
-Ask the recipient to open the relevant module at least once before you add them by email. Group grants match the group information in the recipient's Keycloak session.
+Ask the recipient to open the relevant module at least once before you add them to the list. Group grants match the group information in the recipient's Keycloak session.
 
-dbt projects and Pipelines can also grant access to everyone with a module role, up to **Can edit** in the dialog. New Pipelines grant **Can edit** to **Everyone with a Pipelines role** by default, subject to each person's role. To restrict a Pipeline to a team, replace this grant with the team group in **Share**.
+New dbt projects default to **Can view** for **Everyone with a dbt role**. New Pipelines default to **Can run** for **Everyone with a Pipelines role**. To limit access to a team, replace the general grant with the team group in **Share**. Adding the group alone leaves everyone else's access intact.
 
-When you share a Pipeline, the option to also grant view access to items used by its Steps is selected by default. It grants **Can view** on dbt projects and ingestion flows you manage and preserves existing grants. If an item grant fails, check access on each item. The Pipeline grant may already be saved. When you revoke Pipeline access, check and remove the grants on those items separately.
+When you share a Pipeline, the option to also grant view access to items used by its Steps is selected by default. It grants **Can view** on dbt projects and ingestion flows you manage and preserves existing grants. Ingestion flows only receive grants for named users and groups. If an item grant fails, check access on each item. The Pipeline grant may already be saved. When you revoke Pipeline access, check and remove the grants on those items separately.
 
-## Take ownership of a Pipeline
+## Change a Pipeline owner
 
-A collaborator with **Can edit** and the editor role can choose **Take ownership** on the Pipeline page. The change appears in **Activity**. With **Runs as** set to **Pipeline owner**, later runs use the new owner's identity. A run in progress keeps the previous identity. If the new owner can use the selected service account, the Pipeline keeps that account. Otherwise, **Runs as** returns to **Pipeline owner**.
+Only the owner and administrators can change schedules, notifications, or **Runs as**, or delete the Pipeline. An editor with **Can manage** can choose **Take ownership** to become the owner. The owner, a manager, or an administrator can also transfer ownership to someone else.
+
+1. Select **Change owner…** from the Pipeline menu and enter the new owner's email or username.
+2. Select **Check** to verify roles and access to items used by the Pipeline. Resolve warnings before confirming with **Change owner**.
+3. Review **Activity**, **Runs as**, and the notification recipients. The original creator stays on record.
+
+Active runs keep their original identity. Subsequent runs use the new owner's permissions when **Runs as** is **Pipeline owner**. If the new owner cannot use the selected service account, the Pipeline switches back to **Pipeline owner**.
 
 ## Review failed runs
 
-Open the **Notifications** bell to see the most recent failure for each job you can access in a 24-hour window. The list draws from the enabled modules, including dbt Studio, Ingestion, Compute, and Pipelines using Temporal. Select an entry to open the corresponding run or flow.
+Open the **Notifications** bell to see each tracked job's latest failure in the past 24 hours. Select an entry to open its run or flow. Alongside Ingestion and Compute, the bell includes Pipelines you own (with the Temporal Pipeline engine) and dbt runs you started, scheduled, or own through a project. Administrators can widen the dbt scope. Interactive commands such as `compile` and `parse` are excluded from this failure list.
 
-When a run succeeds after a failure, the failure entry stays in the window with a recovery time based on the data available to Console. Opening the bell marks the entries currently shown as seen in this browser. Use the run history for a fuller record.
+**Home** uses the same data and shows only unresolved failures. If a failure disappears from **Home**, check the bell for a recovery time.
+
+When the same job succeeds after a failure, the failure entry stays in the window with a recovery time based on the data available to Console. Opening the bell marks the entries currently shown as seen in this browser. Use the run history for a fuller record.
 
 ## Set Pipeline recipients
 
@@ -79,7 +87,7 @@ The orchestration service encrypts URLs at rest when the administrator has confi
 
 | Symptom | Resolution |
 |---|---|
-| **Add** reports an unknown email | Ask the recipient to open the relevant module, then check the email address. |
+| **Add** cannot find the recipient | Verify the username or email and ask the recipient to open the relevant module once. |
 | A recipient can open an item but cannot perform an action | Check their access level and module role. |
 | Email or webhook notification is missing | Check the event, recipient, and **Recent deliveries**. Ask an administrator to check SMTP or use **Send test** for a webhook destination. |
 

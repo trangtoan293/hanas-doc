@@ -57,21 +57,24 @@ Catalog and Ontology serve different needs. Catalog describes data assets; Ontol
 
 **Apache Iceberg on object storage** is the lakehouse table storage layer, consisting of data files, metadata, and snapshots. Object storage can be MinIO or a compatible service, depending on the environment configuration. The Iceberg catalog manages table lookup; Hanas Catalog serves business and governance metadata.
 
+[Table Maintenance](../query/table-maintenance.md) helps data engineers find small files, compact tables and retain snapshots by policy. In [Platform health](../operate/health-checks.md), data engineers and administrators compare failed runs with service utilization and alerts.
+
 ## Deployment modules
 
 Each deployment selects the modules it needs. The installer can deploy services for a module or use existing services.
 
-| Module | Components installed | Console menus |
+| Module | Components | Console menus |
 |---|---|---|
 | Core (always present) | Federated Query, Keycloak, Console, User API | Home, Connections, SQL Studio; Overview, Engine, and Settings for administrators |
 | `governance` | Hanas Catalog | Data Governance |
 | `ontology` | Ontology API, with an optional graph worker | Ontology |
-| `agent` | Kapas | AI panel (Kapas) |
+| `agent` | Kapas | **AI Agent** |
 | `analytics` | Apache Superset | Analytics |
 | `dbt` | dbt runner | dbt Studio |
-| `pipeline` | dbt runner or separate orchestration service | Pipelines |
+| `pipeline` | dbt runner or a separately deployed orchestrator and Temporal | **Pipelines** |
 | `compute` | hanas-compute, Spark Operator, and the dbt runner | Compute Engine |
 | `ingestion` | Ingestion service | Ingestion Flows |
+| `maintenance` | Separately deployed `table-maintenance`, scheduler, optimizer and PostgreSQL | **Table maintenance** |
 
 Administrators use flags such as **AI Features** and **Develop** to control features in deployed modules. Account roles determine which work areas and actions a user can access.
 
@@ -84,6 +87,8 @@ Your organization needs to prepare the network, domain names, TLS, storage, and 
 :::note Requirements
 
 The modules in the table must be selected for the deployment and configured before use. Compute additionally needs Spark Operator, a Spark image, a catalog connection, and the corresponding permissions. Kapas needs an AI model and valid credentials for the enabled integrations.
+
+Helmfile does not yet accept `maintenance` in `modules`. [Deploy the service separately](../operate/install.md) before enabling its Console entry. **Platform health** requires a monitoring-capable User API and Prometheus.
 
 :::
 

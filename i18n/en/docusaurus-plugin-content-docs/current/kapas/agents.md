@@ -22,27 +22,48 @@ You can see and use only the tools enabled in an agent's template. One agent doe
 
 | Screen | Initial agent | Work |
 |---|---|---|
-| **SQL Studio** | SQL Copilot | Write, explain, and check SQL using editor context. |
-| **dbt Studio**, **Compute Engine** | Project Copilot | Work with dbt or Compute projects using project context. |
-| **Analytics** | Dashboard Copilot | Validate a spec and apply it to a draft dashboard in Apache Superset. |
-| **Ontology Workspace** | Ontology Assistant | Edit workspace files, validate configuration, and run authorized steps. |
+| **SQL Studio** | SQL Agent | Write, explain, and check SQL using editor context. |
+| **dbt Studio** | Data Modeling Agent | Read and edit files and check models in the dbt project. |
+| **Home** | Hanas All Mighty | Explain how to use Hanas from the interface map. |
+| **Pipelines** | Pipeline Agent | Explain runs and schedules and edit the open draft. Needs the Temporal Pipeline engine. |
+| **Analytics** | Dashboard Agent | Validate a spec and apply it to a draft dashboard in Apache Superset. |
+| Ontology Workspace IDE | Ontology Assistant | Edit workspace files, validate configuration, and run authorized steps. |
 | **Ontology** › **Dashboard** | Ontology Dashboard | Create and edit components for an [Ontology dashboard](../ontology/dashboard.md). |
 | Other screens | Hanas Analyst or the configured default agent | Ask for figures, find tables, and run read queries with your access. |
 
-With routing configured, Kapas can suggest an agent for the first turn of a new chat. The router selects among Hanas Analyst, SQL Copilot, Project Copilot, and Dashboard Copilot based on the question and screen. When it is unsure, the panel offers a list of agents for you to pick and lets you change agent on the first turn. Ontology Workspace and Ontology Dashboard keep their assigned agents.
+The panel waits for the Kapas agent list before sending the first message to the screen’s agent. Check the name at the top of the panel. On screens without a dedicated agent, such as **Compute Engine**, the panel tells you when the default agent lacks screen context.
+
+### Ask how to use Hanas
+
+Ask “Where do I create a schedule?” or paste an exact error message. Hanas All Mighty looks up menus, button labels, permissions and visibility conditions. It gives menu paths without exposing internal addresses and cannot operate the interface for you. Hanas Analyst can also consult this map for platform questions.
+
+:::note Requirements
+
+Administrators can use the question mark labelled **Ask how to use Hanas (Hanas All Mighty)** in the panel to start a guide chat from another screen. Choose **New chat** to return to the screen’s agent.
+
+:::
+
+### Work with Pipeline Agent
+
+1. Open **Pipelines** and select a pipeline or run. The agent reads the screen when you send the question and can navigate to a requested pipeline or run.
+2. Ask “Which step caused the failure?” to distinguish the root error from skipped steps. The agent consults the pipeline knowledge pack to explain status codes, error types and warnings about retrying.
+3. For a Condition step, ask why it chose a branch. Compare the value read from the previous step with the other operand. A missing field differs from a zero value. Check the step note if the rules were skipped.
+4. Ask about a date range to distinguish skipped, rescheduled and waiting runs. You can also ask which pipelines are failing, schedules are paused or pools are full.
+
+To request an edit, save or discard pending changes and give a specific instruction such as “Add a step after validation”. With your permissions, the agent can edit settings and add or remove steps and arrows in the open draft. It requests a reload after saving. Review, publish and run the [pipeline](../transform/pipelines.md) yourself.
 
 ## Agents filtered by module
 
 :::note Requirements
 
-The panel filters the agent list and routing suggestions using mapped template IDs. When no suggested agent is available, it uses the screen agent or the default. Each agent needs a connection to the service its tools call.
+The panel filters agents by template ID and deployed module. Each tool needs access to its target service.
 
 :::
 
 | Filtered agents | Required module |
 |---|---|
-| Project Copilot | dbt Studio or Compute Engine |
-| Dashboard Copilot, Analytics Studio Copilot | Analytics |
+| Data Modeling Agent | dbt Studio |
+| Dashboard Agent | Analytics |
 | Ontology Assistant, Concept Copilot, Concept Mapping Copilot | Ontology |
 
 Agents created by your organization depend on their own configuration. For Catalog Steward, verify which metadata service the agent is configured to call.
@@ -87,6 +108,8 @@ Write tools (creating charts, editing metadata, writing dbt files) change real s
 Use the control below the message box to view the chat's approval level. If the chat has no selected level, the panel shows the agent's default. See [Safety and access control](safety.md) before using an agent with write tools.
 
 ## Skills
+
+The templates work across industries. Include your business terminology, units and reporting period in the question.
 
 Skills attached to an agent provide domain guidance, such as how to choose a chart type by purpose and data shape, the 12-column layout, how to answer questions about project data, and how to read and edit ontology files. Administrators view and enable skills for each agent in Kapas Console. A skill existing in the system does not mean every agent is using it.
 

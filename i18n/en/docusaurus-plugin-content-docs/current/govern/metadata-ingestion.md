@@ -40,7 +40,7 @@ Other source types depend on which connectors the image contains and which the d
 
 :::note Requirements
 
-The Superset source requires the Analytics module, a configured Superset address, and an enabled connector. Without an address, the source type disappears from the creation list and runs of that type are blocked.
+The Superset source needs Analytics and an enabled connector. If the deployment has no Superset address, Hanas Catalog automatically disables this source type even if the connector is allowed. You cannot create, edit or run a Superset source in that case.
 
 :::
 
@@ -85,7 +85,7 @@ Other connectors can return different test results. For a source that selects a 
 
 ### dbt source
 
-When a source selects a dbt Studio project, the catalog downloads the existing artifacts first. The collection run attempts `dbt docs generate` and then downloads the manifest, catalog, and sources again. Test results use the earlier `run_results.json` if that file is available. If generation or the second download fails, the catalog records a warning and uses the fallback. The manifest is required.
+For a dbt Studio project, the catalog downloads existing artifacts, tries `dbt docs generate` on the shared target and reloads the manifest, catalog and source information. It reads tests from the latest shared run’s `shared_run_results.json` when available. If generation or reloading fails, the catalog issues a warning and uses the fallback. The manifest is required.
 
 :::note Requirements
 
@@ -106,28 +106,38 @@ Scheduled Hanas source runs require a Federated Query service PAT. Manual runs u
 
 ## Event-driven metadata refresh
 
-After a run with eligible results, dbt Studio sends a refresh request with the project and Federated Query tables it wrote successfully. After a successful load to a destination linked to Federated Query, Ingestion records the target tables and lineage; Hanas Catalog periodically reads these changes from Ingestion.
+| Source | How metadata reaches Hanas Catalog |
+|---|---|
+| Ingestion | After a successful load to a destination linked to Federated Query, Ingestion records tables, available schemas and lineage from source through flow to target. The catalog runner polls for changes. |
+| Compute | The catalog runner periodically retrieves output tables, schemas and `expectations.yml` check results from runs using a linked catalog. |
+| dbt Studio | For `prod` or `production`, the dbt runner reports the project and successfully built models, seeds and snapshots in Federated Query. A test that ran also triggers an update even if it failed. Development runs do not send this request. |
 
-```mermaid
-flowchart LR
-  DBT["dbt Studio"] -->|"Sends a refresh request"| CAT["Hanas Catalog"]
-  CAT -->|"Periodically reads changes"| LOAD["Ingestion"]
-  CAT -->|"Reads metadata within the approved scope"| QE["Federated Query"]
-```
+Target tables must fall within a configured Hanas source container. When Ingestion or Compute supplies the source name and columns, the catalog can create basic metadata for new tables without a Federated Query PAT. For Ingestion, the flow owner can be recorded as the new table’s technical owner.
 
-The catalog refreshes only tables inside the configured containers of a Hanas source. A refresh usually reads from the parent folders of the reported tables, and uses the whole source scope when there are too many folders. The catalog groups requests, limits frequency per source, and skips recently refreshed tables; an event-driven run skips stale-metadata cleanup.
-
-If a dbt project has no corresponding metadata source, the catalog can create one when it processes an eligible request. The catalog waits for an in-progress Hanas source refresh before running the dbt source.
+This update preserves the schema of existing tables. Run a full Hanas source scan to refresh columns, enrich metadata or collect tables reported without column details. For a dbt project with no metadata source, the catalog can create an unscheduled source and group requests by project.
 
 :::note Requirements
 
-Enable the Hanas Catalog scheduler and configure a service PAT for event-driven Hanas collection. For dbt, the runner needs access to Hanas Catalog, and the catalog service account needs project read access in dbt Studio. For Ingestion, the catalog needs access to the Ingestion service, and the service account token needs the `ingest-changes-reader` client role. Verify your deployment configuration before relying on automatic refresh.
+Enable the scheduler and configure a service account for the catalog runner. Reading Ingestion and Compute changes requires connectivity to each service and the respective client roles `ingest-changes-reader` and `compute-changes-reader`. The dbt runner needs access to Hanas Catalog. The catalog service account needs read access to the dbt project.
 
 :::
 
+### When automatic updates stop
+
+Open **Data Governance** › **Metadata ingestion** › **Automatic updates**. If **Metadata sources** shows a warning, select **See why**. Compare the last success, latest check and error details for each service.
+
+| Status | What to check |
+|---|---|
+| **Working** | Check **Update queue** and source coverage if a table is missing. |
+| **Off** | Check the service address and runner service account configuration. |
+| **No report** | Check whether the runner has started. For dbt, verify a shared-target run and connectivity from dbt Studio to the catalog. |
+| **Failing** | Read the connection or authentication error. Check the Keycloak realm for rejected tokens and client roles for denied access. |
+
+**Update queue** shows the request count by type and the age of the oldest request. After a request waits more than 15 minutes, check the hint on its row. Select **Refresh** after addressing the cause.
+
 ## Run History
 
-Open **Run History** and select an execution to review its status, timing, log, and collection report. Event-driven executions are labeled **After an ingestion/dbt run**. A refresh request waiting to be processed may have no run record yet.
+Open **Run History** and select an execution to review its status, timing, log and report. Event-triggered executions carry the label **After an ingestion/dbt run**. Direct updates to basic table metadata do not create a separate Hanas source run.
 
 ## Secrets
 
@@ -151,7 +161,7 @@ In **Secrets**, create a value before referencing it as `${SECRET_NAME}` in a re
 | **Test Connection** fails | Read the reported reason, then check the address, session, and relevant read permissions. |
 | The Superset source is missing | Check the Analytics module, Superset address, and enabled connector list. |
 | A new dataset is missing | Check the Hanas source scope, service credentials, and run report. Run the source manually if needed. |
-| A refresh is missing from **Run History** | Check service connectivity, change-reader access, and scheduler status. |
+| Missing dbt test result | Check the target, test status and **Automatic updates**. Skipped tests retain their last actual result. |
 
 ## Next steps
 

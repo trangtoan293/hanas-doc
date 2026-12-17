@@ -18,13 +18,24 @@ Trong manifest, metric khai báo `kind` là `simple` hoặc `advanced`.
 | `simple` | Một phép tổng hợp trên cột của bảng nguồn: đếm, tổng, trung bình, nhỏ nhất, lớn nhất, hoặc đếm giá trị khác nhau. | Tổng số dư của các tài khoản tiền gửi. |
 | `advanced` | Biểu thức ANSI SQL trên các cột đã cấu hình, hoặc dạng so sánh theo kỳ. | Dư nợ nhóm 3 trở lên chia tổng dư nợ. |
 
-Các loại cũ `ratio` và `derived` vẫn đọc được nhưng được chuyển thành `advanced`, vì trước đây chúng tạo ra hai định nghĩa cho cùng một metric và chỉ một định nghĩa có hiệu lực. Nay biểu thức là nguồn sự thật duy nhất.
+Khi đọc manifest cũ, hệ thống chuyển `ratio` và `derived` thành `advanced`.
 
 Với dạng **so sánh theo kỳ** (`Period comparison`), biểu thức phải có dạng `X / LAG(X) OVER (PARTITION BY … ORDER BY <cột thời gian>) - 1`. Hệ thống chỉ nhận đúng dạng này và cần khai báo time policy.
 
+## Biểu thức theo dòng
+
+Với `advanced`, bạn có thể tính giá trị trên từng dòng trước khi tổng hợp. Ví dụ sau cộng số tiền giao dịch đã hoàn tất sau khi trừ phí. Phí trống được tính bằng 0.
+
+```sql
+SUM(CASE WHEN payments.status = 'settled'
+         THEN payments.amount - COALESCE(payments.fee, 0) END)
+```
+
+Điều kiện có thể kết hợp `AND`, `OR`, `NOT`, `IN`, `BETWEEN` và `IS NULL`. Khi thiếu `ELSE`, dòng không khớp trả `NULL`. Không lồng aggregate như `SUM(SUM(amount))`. Với nhiều nguồn, tính từng aggregate trên một nguồn rồi kết hợp theo grain chung. Metric Studio theo dõi cả cột trong điều kiện và trong hàm như `COALESCE` khi tìm property phụ thuộc.
+
 ## Additivity
 
-Additivity cho biết có thể cộng metric theo một chiều phân nhóm hay không. Đây là giá trị **hệ thống suy ra**, không phải trường nhập tay: bản manifest mới bỏ qua giá trị `additivity`, `time_aggregation` và `time_dimension` do người viết khai, vì chúng từng mâu thuẫn với cấu hình thực thi ở phần lớn metric.
+Hệ thống suy ra khả năng cộng dồn từ công thức và chính sách thời gian khi biên dịch metric.
 
 | Giá trị | Ý nghĩa |
 |---|---|
@@ -32,9 +43,13 @@ Additivity cho biết có thể cộng metric theo một chiều phân nhóm hay
 | `semi_additive` | Cộng được theo chiều nghiệp vụ nhưng không cộng theo thời gian; lấy giá trị cuối kỳ, đầu kỳ hoặc trung bình. |
 | `non_additive` | Không cộng được, ví dụ trung bình, đếm duy nhất và tỷ lệ. |
 
-Khi compile, count, sum, min, max thường và aggregate có điều kiện được xếp là additive theo chiều nghiệp vụ. Average, distinct count, phép tính số học, so sánh kỳ và tỷ lệ được xếp là non-additive. Nếu time policy chốt một mốc thời gian (`latest`, `selected_date`, `period_end`), nhóm additive trở thành semi-additive với cách gộp thời gian là `last`.
+`SUM` và `COUNT` không có `DISTINCT` giữ tính cộng dồn khi cộng, trừ, đổi dấu, nhân với hằng số hoặc chia cho hằng số khác 0. Ví dụ, bạn có thể cộng `SUM(amount) - SUM(fee)` của các nhóm không trùng nhau. Với `latest`, `selected_date` hoặc `period_end`, kết quả trở thành `semi_additive`.
 
-Đừng cộng các cửa sổ chồng lấn như MTD và YTD, và đừng coi min hoặc max là phép cộng.
+Tỷ lệ, tích hai aggregate và phép cộng thêm một hằng số khác 0 cần tính lại theo nhóm. `MIN` và `MAX` đứng riêng có thể mang nhãn `additive`, nhưng khi gộp nhóm phải lấy cực trị. Đừng cộng các khoảng MTD và YTD chồng lấn.
+
+### Chiều không cộng dồn của dataset
+
+Một dataset có thể lưu cả số tháng và số luỹ kế trong cột số tiền. Khai báo `period_type` trong `metric_contexts.<dataset>.non_additive_dimensions` để tránh đếm trùng. Với mỗi chiều, hãy nhóm theo cột đó hoặc lọc đúng một giá trị. Nếu không có bộ lọc hay nhóm, hệ thống dùng `default` đã khai báo. Thiếu mặc định hoặc lọc nhiều giá trị sẽ gây lỗi `metric_dimension_unpinned`. Nếu công thức đã đặt điều kiện trên cột này, công thức tự quyết định phạm vi.
 
 ## Time semantics
 
@@ -88,7 +103,6 @@ Phần **Cấu hình dùng chung** của Metrics áp một ngày chốt sổ m�
 :::caution Giới hạn hiện tại
 
 - Dimension chỉ lấy cột của chính bảng nguồn; chưa mô hình hoá dimension đi qua join hoặc phân cấp.
-- Khi chia, mẫu số có thể bằng 0 thì phải tự bọc `NULLIF` trong biểu thức advanced.
 - Metric chưa chạy được vẫn hiện trong catalog kèm lý do; nó không tự sửa công thức.
 
 :::

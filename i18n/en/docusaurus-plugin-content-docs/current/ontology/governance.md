@@ -66,6 +66,8 @@ These gates rest on roles and release checks. They do not sync classifications f
 
 In the Project IDE's **Publish** dialog, an admin reviews the live datasets, fields, and relationships the draft would remove. If removal is the only blocker, acknowledge the list to continue. Fix any other blockers in the draft and reopen the preview. Use **Version history** to compare and inspect earlier revisions.
 
+Before selecting **I have read the list and agree to remove these resources**, check dependent record lookups, metrics and relationships. For an unintended removal, close the dialog and restore the resources in the draft.
+
 ## Audit
 
 The audit log records tenant, actor, action, resource, and details. Key operations — submit, reject, import, publish, activate, and action requests — are all recorded. An admin reads the audit log through the UI or the API.
@@ -84,12 +86,12 @@ You can export definitions as a ZIP package and import them into another workspa
 
 Export prefers the approved revision, then the serving revision, then the draft. A package holds no records, action approvals, deployment state, or credentials; the system scans and blocks secret-like keys, but that is a key-name check, not a guarantee against leakage in free-text descriptions.
 
-Import runs in stages:
+In Workbench, check **Current project** and open **Import & Export**. Export remains available while a draft awaits review. To import changes, withdraw the submission under **Check & publish** if authorized.
 
 1. Upload the package into an import session; nothing changes in the runtime yet.
 2. The system matches resources by canonical identity, not display label.
 3. For each resource choose `CREATE_NEW`, `MATCH_EXISTING`, or `SKIP`; decisions can be applied in bulk.
-4. Resolve blockers, then apply the import to the draft. The write is atomic.
+4. Resolve blockers, then apply the import to the draft. All changes are written in one transaction.
 5. Validate, review, and publish as usual.
 
 You can also import a canonical YAML or JSON document straight into a draft. Files must be UTF-8 and at most 5 MiB. ZIP packages are at most 20 MiB compressed and 50 MiB uncompressed.

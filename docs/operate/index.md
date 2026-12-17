@@ -7,11 +7,11 @@ description: Triển khai, cấu hình và duy trì Hanas Data Platform trên Ku
 
 Hanas Data Platform được triển khai trên Kubernetes bằng một helmfile duy nhất, với cấu hình tập trung cho image, môi trường và từng bản triển khai. Mục này dành cho quản trị viên nền tảng, đội hạ tầng và người phụ trách vận hành dịch vụ.
 
-Bạn sẽ tìm thấy quy trình cài đặt, cấu hình gateway, quản lý danh tính, nâng cấp và phục hồi dữ liệu. Bộ cài hợp nhất thay cho việc ghép riêng từng thành phần như trước đây.
+Phần này hướng dẫn cài đặt, cấu hình gateway, quản lý danh tính, nâng cấp và phục hồi dữ liệu.
 
 :::note Phạm vi
 
-Nội dung được đối chiếu với bộ cài tại thời điểm 01/12/2026. Các thông số mô tả cấu hình khai báo; trạng thái triển khai thực tế cần được kiểm tra tại môi trường của bạn.
+Tài liệu đối chiếu với bộ cài và Hanas Console ngày 17/12/2026. Image ghim trong bộ cài đã có màn hình Table Maintenance và Platform health; các dịch vụ phía sau hai màn hình này triển khai riêng.
 
 :::
 
@@ -29,8 +29,14 @@ Nội dung được đối chiếu với bộ cài tại thời điểm 01/12/20
 | [Cấu hình mô hình AI](ai-models.md) | Provider, model mặc định và endpoint cho Kapas. |
 | [Nâng cấp và rollback](upgrade.md) | Đổi image, xử lý migration và quay về phiên bản trước. |
 | [Sao lưu và khôi phục](backup-recovery.md) | Phạm vi backup, khoá mã hoá và trình tự phục hồi theo phụ thuộc. |
-| [Kiểm tra sức khỏe và giám sát](health-checks.md) | Smoke test, sự kiện log, metrics và tín hiệu vận hành cần theo dõi. |
+| [Kiểm tra sức khỏe và giám sát](health-checks.md) | Smoke test, Platform health, cảnh báo Prometheus và chẩn đoán dịch vụ. |
 | [Xử lý sự cố](troubleshooting.md) | Triệu chứng đã biết, nguyên nhân và hướng xử lý tương ứng. |
+
+:::note Điều kiện
+
+[Table Maintenance](../query/table-maintenance.md) cần dịch vụ bảo trì, bộ lập lịch, optimizer và PostgreSQL triển khai riêng. Helmfile chưa nhận `maintenance` trong `modules`. Để theo dõi tài nguyên trên **Platform health**, kết nối User API với Prometheus. Xem [Cài đặt](install.md).
+
+:::
 
 ## Ba lớp cấu hình
 
@@ -80,7 +86,7 @@ Hãy chỉ định người chịu trách nhiệm cho từng phạm vi trước 
 
 :::caution Giới hạn hiện tại
 
-Cấu hình mẫu chạy một replica cho hầu hết thành phần và dùng MinIO standalone. Bộ cài chưa cung cấp runbook HA, backup/restore hoặc monitoring tập trung đã được kiểm chứng cho toàn nền tảng.
+Cấu hình mẫu chạy một replica cho hầu hết thành phần và dùng MinIO standalone. Hãy kiểm thử phương án HA, sao lưu và khôi phục trong môi trường triển khai.
 
 :::
 

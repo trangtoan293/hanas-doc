@@ -15,7 +15,7 @@ Internal and public URLs are derived from `hosts`, `scheme`, release names, and 
 
 ## Modules
 
-`modules` decides both installed releases and Console menus. Valid ids: `governance`, `ontology`, `agent`, `analytics`, `ingestion`, `pipeline`, `dbt`, `compute`. An empty list means core only.
+Helmfile uses `modules` to select releases and Console menus. It accepts `governance`, `ontology`, `agent`, `analytics`, `ingestion`, `pipeline`, `dbt` and `compute`. Configure `maintenance` separately in Console.
 
 | Id | Releases installed | Notes |
 |---|---|---|
@@ -27,6 +27,7 @@ Internal and public URLs are derived from `hosts`, `scheme`, release names, and 
 | `pipeline` | dbt runner | Helm does not install the orchestration service; the legacy engine in the dbt runner is used. |
 | `compute` | dbt runner, Compute container, Spark Operator, and Spark namespace | Enables dbt runner automatically and requires the Spark and Compute images. |
 | `ingestion` | Ingestion service, PostgreSQL | Requires the image, encryption key, and database password. |
+| `maintenance` | No release | Deploy `table-maintenance`, scheduler, optimizer and PostgreSQL separately. |
 
 When `modules` is present, helmfile derives the corresponding module switches in `features`. The three infrastructure features listed below keep their configured values.
 
@@ -38,6 +39,24 @@ The installer does not deploy the orchestration service or Temporal. Pipeline in
 
 :::
 
+### Configuration outside helmfile
+
+:::note Conditions
+
+Helmfile rejects `maintenance` in `modules`. After [deploying the services separately](install.md), set these variables. On Helm installs, the chart regenerates the Console `MODULES` value on every sync, so set it through `valueOverrides.console` in the environment file instead of editing the container by hand.
+
+:::
+
+| Component | Variable | Setting |
+|---|---|---|
+| Console | `MODULES` | Include `maintenance` in the comma-separated list, for example `governance,ingestion,maintenance`. An empty variable enables all modules. Helmfile translates `modules: []` to `none` for the core only. |
+| Console | `MAINTENANCE_URL` | Maintenance API root URL. Omit `/maintenance-api` when pointing directly to the service. |
+| Console | `COMPUTE_SERVICE_URL` | Compute base URL. Retain `/compute-api` when using another Console gateway. |
+| Console | `ORCHESTRATOR_ENABLED`, `ORCHESTRATOR_URL` | Set `true` and the service URL for standalone Pipelines with Temporal. Keep `DBT_RUNNER_URL` configured. |
+| User API | `PROMETHEUS_URL` | Prometheus URL for [Platform health](health-checks.md). Leave empty when monitoring is unavailable. |
+| Table Maintenance | `INVENTORY_INTERVAL` | Full scan interval, default `PT30M`. Selecting a namespace reads the list directly. |
+| Local optimizer | `OPTIMIZER_PARALLELISM`, `OPTIMIZER_MEMORY`, `OPTIMIZER_MEM_LIMIT` | Parallel tasks, heap in MB and container memory limit in the Compose configuration. |
+
 ## Infrastructure features
 
 Infrastructure features are not modules and always live under `features`.
@@ -48,12 +67,11 @@ Infrastructure features are not modules and always live under `features`.
 | Iceberg catalog | Disabled | Installs the catalog and its PostgreSQL database. The bootstrap Job registers a source in the local Federated Query deployment. |
 | `apisixRoutes` | `false` | Runs the Job that creates APISIX upstreams and routes. Needs `apisix.adminUrl` and `apisix.adminKey`. |
 
-YAML keys for the infrastructure features:
+Partial infrastructure configuration. The Iceberg catalog defaults to disabled.
 
 ```yaml
 features:
   minio: true
-  polaris: false
   apisixRoutes: false
 ```
 
@@ -128,10 +146,9 @@ If you enable `compute` and reuse dbt runner, also set `existing.compute`. You c
 | Kapas web | 1 replica, RWO PVC | Holds shared state; do not raise replicas casually. |
 | Kapas mode, cookie secure, TLS acknowledgement | `development`, `false`, `false` | Must change together for HTTPS production. |
 
-Example settings for Iceberg catalog and Federated Query Jobs:
+Child keys of the Iceberg catalog section used by the Federated Query bootstrap Job. See the installer's sample environment file `environments/deployments/example.yaml` for the section name and placement.
 
 ```yaml
-polaris:
   catalog: lakehouse
   bucket: lakehouse
   federatedQuerySource: Lakehouse
@@ -201,14 +218,14 @@ dbtRunner: [appEncryptionKey, postgresPassword, postgresAdminPassword, redisPass
 # Hanas Catalog
 hanasCatalog: [databasePassword, appEncryptionKey, federatedQueryServicePat, dbtStudioClientSecret]
 # Iceberg catalog
-polaris: [databasePassword, rootClientSecret, tokenSecret]
+# databasePassword, rootClientSecret, tokenSecret
 # Ingestion
-ingestion: [databasePassword, appEncryptionKey, datahubToken]
+ingestion: [databasePassword, appEncryptionKey]
 # APISIX
 apisix: [adminKey]
 ```
 
-The groups map to client credentials, Keycloak, Federated Query and S3, Ontology, Superset, Kapas, dbt, Hanas Catalog, the Iceberg catalog, Ingestion, and the gateway.
+These groups cover client credentials, Keycloak, Federated Query and S3, Ontology, Superset, Kapas, dbt, Hanas Catalog, the Iceberg catalog, Ingestion and the gateway. Also check the Hanas Catalog token in the Ingestion secret configuration.
 
 Some keys are needed only with the matching feature, such as the Hanas Catalog PAT for scheduled sources or `kapas.defaultModelApiKey` when a default model is set. Conversely, helmfile checks `clientSecrets` for every declared client, so do not delete a whole group without checking.
 

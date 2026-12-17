@@ -5,14 +5,14 @@ sidebar_position: 1
 description: How to ask about figures, KPIs, and SQL with Kapas in the AI panel, the processing flow behind it, how to read results, and how to paste images.
 ---
 
-This page shows you how to ask questions about data with Hanas Analyst and SQL Copilot, how Kapas processes a question, and how to verify the results you get.
+In Hanas Data Platform, you can ask Hanas Analyst about figures or have SQL Agent check a query. This guide shows you how to choose a workspace and verify the results.
 
 ## Concepts
 
 - **AI panel**: the chat frame on the right edge of Console, opened with the **AI Agent** tab. The panel switches agent to match the screen and keeps the conversation history.
 - **Hanas Analyst**: the agent that answers data questions. It finds suitable tables and columns, calls a query or metric, and answers in Vietnamese.
 - **Metric**: an indicator declared and published in the Ontology. When a suitable metric exists, Kapas builds SQL from the metric definition instead of letting the model write the formula itself.
-- **SQL Copilot**: the agent that helps write, fix, explain, and check SQL, used automatically while you are in **SQL Studio**.
+- **SQL Agent**: the agent that helps write, fix, explain, and check SQL, used automatically while you are in **SQL Studio**.
 
 ## Requirements
 
@@ -20,6 +20,12 @@ This page shows you how to ask questions about data with Hanas Analyst and SQL C
 - The deployment includes the `agent` module and the **AI Features** flag is on.
 - Data read permission in Federated Query. Kapas queries with your permissions; see [Safety](safety.md).
 - For metric-based questions: a published Ontology workspace with relevant metrics.
+
+## Choose the chat workspace
+
+Check the agent name in the panel header and **Ontology** below it. Hanas Analyst automatically selects the only published workspace. If several are available, check the current selection or use **Choose an ontology** before sending. Kapas scopes ontology reads to that workspace even if your message mentions another project.
+
+SQL Agent and Dashboard Agent also offer **No ontology**. Adding, removing or changing a workspace after the first message starts a new chat. In the IDE, Ontology Assistant uses the open workspace. Switching workspaces also changes the IDE chat history.
 
 ## Steps
 
@@ -29,6 +35,8 @@ This page shows you how to ask questions about data with Hanas Analyst and SQL C
 4. Follow the streaming response. Tool call steps appear directly in the chat panel; select one to see its details.
 5. Read the answer, which includes source tables, filters, units, and notes. Open the citation to check the original query.
 6. Use **Stop** to end a running turn. The agent stops at a safe boundary; some tools already called may still finish.
+
+If you close the panel while the agent is responding, Hanas Console notifies you when the turn finishes. Open the notification to return to the panel.
 
 ## Processing flow
 
@@ -71,14 +79,14 @@ Hanas Analyst is instructed to distinguish period figures from balances at a poi
 You can paste an image straight into the AI panel's input, for example a screenshot of figures to compare against or of an error message.
 
 1. Copy the image to the clipboard, then paste it into the chat box.
-2. Check the preview; one message takes up to four images. Select the close icon on an image to remove it.
+2. Review the preview. Each message accepts up to four images. Remove any unwanted or sensitive images before sending.
 3. Send it with your question as usual.
 
 Images are scaled down before sending to fit the model's limits. If an upload fails, the panel reports the error and keeps the question so you can retry; the failed turn's images are sent again when you retry. This only works when the configured model accepts image input.
 
 ## Q&A in SQL Studio
 
-When you open the AI panel in **SQL Studio**, the agent is SQL Copilot. It receives the editor content, the selection, the context, and the latest job error sent by the application. The agent validates SQL with `EXPLAIN` and offers to insert or open SQL; the editor operation is performed by the UI after you confirm. Kapas on another screen does not know what the editor contains.
+When you open the AI panel in **SQL Studio**, the agent is SQL Agent. It receives the editor content, the selection, the context, and the latest job error sent by the application. The agent validates SQL with `EXPLAIN` and offers to insert or open SQL; the editor operation is performed by the UI after you confirm. Kapas on another screen does not know what the editor contains.
 
 If the agent proposes running a statement that writes data, SQL Studio pauses and waits for your confirmation before running it.
 

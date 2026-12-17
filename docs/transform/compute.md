@@ -27,6 +27,14 @@ flowchart LR
     D --> F["Iceberg catalog"]
 ```
 
+Trong **Files**, menu **Add** tạo tệp theo vai trò. Chọn **Transformation (Python)** hoặc **Transformation (SQL)** cho mã pipeline, **Exploration** cho notebook thử nghiệm, **Utility** cho mã dùng chung và **Test** cho kiểm thử. Kiểm tra thư mục đích trước khi tạo. Notebook trong `explorations/` nằm ngoài pipeline.
+
+:::note Điều kiện
+
+Nếu bật trợ lý AI trong workspace, đặt quy ước dự án và mô tả dữ liệu trong `AGENTS.md` ở thư mục gốc. Trợ lý nhận nội dung này làm ngữ cảnh. Tránh ghi thông tin xác thực vào tệp.
+
+:::
+
 ## Điều kiện cần
 
 :::note Điều kiện
@@ -65,13 +73,21 @@ Trong ô chọn Spark, **A new driver for each run** mở driver riêng. **My Sp
 
 Khi thiếu chỗ trong quota cụm, lần chạy cần driver mới có thể chờ ở trạng thái **Waiting for room**. Hàng đợi ưu tiên lịch và Pipeline, sau đó đến lần chạy tương tác và cuối cùng là bảo trì bảng. Dùng **Stop** để hủy lần đang chờ mà bạn đã khởi động. Lần chạy vượt tổng quota bị từ chối ngay. Nếu hết hạn chờ, lần chạy kết thúc với lý do trong chi tiết run.
 
+Trên trang đầu, mở **Cluster and limits** để kiểm tra hàng đợi. Khi có lần chạy chờ chỗ, hàng đợi hiện ngay trên các tab. Trong cùng nhóm ưu tiên, Compute xét theo thứ tự đến và chờ đủ tài nguyên cho cả driver lẫn executor. Người đã chạm giới hạn cá nhân không chặn người khác.
+
+Mở chi tiết lần chạy để phân biệt chờ quota với trường hợp đã được cấp suất nhưng chưa có node đủ CPU hoặc bộ nhớ. Trong **Spark sessions**, kiểm tra project, kích thước và thời gian còn lại của từng phiên. Dừng phiên không dùng để giải phóng tài nguyên.
+
 ### Kết quả, log và Spark UI
 
 Mở **Runs** và chọn một lần chạy để xem trang chi tiết, gồm người chạy, lỗi, bảng đã ghi, chất lượng dữ liệu và thông tin thực thi. Trong workspace, **Issues** trỏ tới vị trí lỗi khi có thông tin dòng. **Output** lọc log theo mức và nguồn, cho phép chọn **Driver** hoặc **Executor** và tải log khi quản trị viên cho phép.
 
 **Run again** dùng mã hiện tại của project cùng loại lần chạy, tệp, tham số và target đã ghi nhận. Với pipeline lỗi đủ điều kiện, **Refresh failed tables** giới hạn lần chạy lại vào các bảng lỗi. **Spark UI** mở giao diện driver đang chạy, kể cả driver của phiên Spark nếu lần chạy dùng phiên. Sau khi driver dừng, lịch sử Spark phụ thuộc vào cấu hình Spark History Server.
 
+Dùng **Spark UI** trực tiếp trên phiên trong **Spark sessions** hoặc trên job đang chạy trong **Streaming jobs**. Đối chiếu các job, stage và executor với mã đang chạy để xác định bước chậm.
+
 ## Notebook
+
+Thêm cell **Code** hoặc **Text**, chọn **Python** hay **SQL** cho mã. Trong **More cell actions**, đặt tiêu đề, tách cell tại con trỏ hoặc chọn **Skip cell** để bỏ qua cell khi chạy hàng loạt. Dùng **Contents** để chuyển nhanh giữa các phần.
 
 1. Mở hoặc tạo tệp `.ipynb` trong **Files**.
 2. Chọn **Connect** để mở phiên Spark. Notebook có sẵn đối tượng `spark`.
@@ -87,12 +103,21 @@ Avatar trên tab cho biết ai đang mở cùng tệp. Tệp văn bản hỗ tr�
 
 Khai báo dataset bằng `@dp.materialized_view`, `@dp.table` hoặc tệp SQL trong thư mục transformation. Với Python, tên hàm là tên dataset và tham chiếu `spark.table("dataset")` giúp pipeline xác định dependency.
 
-Mở chi tiết dataset và chọn **Add check** nếu bạn có quyền sửa. Compute lưu điều kiện vào `expectations.yml`. Bạn cũng có thể chỉnh tệp trực tiếp, ví dụ kiểm tra cột `account_id` của dataset `daily_balance`.
+**Pipeline graph** nhận diện tầng theo tiền tố, từ `prep_` đến `dim_`, `fct_`, `map_`, `bdg_`, rồi `mart_` và `rpt_`. Ví dụ, nếu `fct_transaction` đọc `mart_balance`, đồ thị gợi ý kiểm tra tên và chiều phụ thuộc. Gợi ý này không chặn lần chạy.
+
+Trong chi tiết dataset, người có quyền sửa chọn **Add check**. Dùng biểu thức điều kiện cho từng dòng hoặc chọn **Whole table (metric)** cho biểu thức tổng hợp có ít nhất một ngưỡng trên hoặc dưới. Compute lưu quy tắc vào `expectations.yml`.
+
+Ví dụ sau yêu cầu bảng có ít nhất một dòng. Với điều kiện theo dòng, `mostly` là tỷ lệ tối thiểu phải đạt, lớn hơn 0 và tối đa 1. Ở đây, nếu ít nhất 99% số dòng có mã tài khoản, các dòng thiếu mã vẫn được ghi nhận trong phạm vi cho phép.
 
 ```yaml
 daily_balance:
+  has_rows:
+    metric: count(*)
+    min: 1
+    on_fail: fail
   account_id_present:
     expect: account_id IS NOT NULL
+    mostly: 0.99
     on_fail: fail
 ```
 
@@ -109,6 +134,16 @@ Hoàn nguyên sau khi ghi diễn ra theo từng bảng. Bảng streaming giữ d
 :::
 
 Khi làm mới một phần pipeline, một check phát hiện vi phạm trên bảng không được ghi trong lần chạy này chỉ tạo cảnh báo nếu Compute xác định được bảng không đổi. Lỗi khi thực thi chính check có chế độ `fail`, chẳng hạn tên cột sai, vẫn làm lần chạy thất bại.
+
+### Kiểm tra lại bảng hiện có
+
+Trên trang đầu **Compute Engine**, chọn ô **Failing checks** để mở bảng **Data quality**, rồi chọn check để xem kết quả từng lần chạy, số dòng vi phạm hoặc giá trị đo. Bật **Include dev runs** nếu cần xem thêm kết quả phát triển. Dùng lệnh chạy lại trong bảng chi tiết để kiểm tra tất cả quy tắc của bảng trên cùng target. Thao tác đọc bảng hiện có, không thực thi pipeline hay ghi lại bảng. So sánh với lần trước để xác nhận kết quả sửa dữ liệu.
+
+:::note Điều kiện
+
+Bạn cần quyền chạy Compute và **Can run** trên project. Kiểm tra lại bảng production cần quyền quản lý project hoặc quản trị Compute.
+
+:::
 
 ## Streaming job
 
@@ -133,9 +168,11 @@ Job lỗi có thể tự khởi động lại từ checkpoint theo chính sách 
 
 :::
 
-Lệnh như `dbt build` chạy trong Spark driver riêng. **Compile**, **Preview**, truy vấn, **Explain query plan** và tạo tài liệu chờ phiên Spark của người gọi sẵn sàng. Target `prod` hoặc `production` dùng namespace chính. Các target khác dùng namespace có hậu tố `__dev`. Xem [dbt Studio](dbt-studio.md) để cấu hình connection và target.
+dbt Studio gửi lệnh đến Spark driver. Với `dev`, lệnh tương tác trên **Working copy** có thể dùng phiên Spark của người chạy. **Compile**, **Preview**, truy vấn, **Explain query plan** và tạo tài liệu chờ phiên sẵn sàng. Lần chạy từ HEAD hoặc trên production dùng driver riêng. `dev` ghi vào namespace có hậu tố `__dev`, còn `prod` và `production` dùng namespace chính. Xem [dbt Studio](dbt-studio.md).
 
-**Schedule** tạo một Pipeline với bước Spark chạy pipeline khai báo hoặc một tệp vào production. Kiểm tra múi giờ và lần chạy tiếp theo trong hộp thoại. Bước Spark chạy dưới danh tính người sở hữu Pipeline. Trong hộp thoại Compute, chủ lịch hoặc `dbt-admin` có thể sửa, tạm dừng hoặc xóa lịch. Mở Pipeline để sửa lịch có nhiều bước Spark cùng project.
+**Schedule** tạo một [Pipeline](pipelines.md) với bước Spark chạy pipeline khai báo, tệp hoặc notebook vào production. Kiểm tra múi giờ và lần chạy tiếp theo trong hộp thoại. Bước Spark chạy dưới danh tính người sở hữu Pipeline. Trong hộp thoại Compute, chủ lịch hoặc `dbt-admin` có thể sửa, tạm dừng hoặc xóa lịch. Mở Pipeline để sửa lịch có nhiều bước Spark cùng project.
+
+Với notebook, nhập giá trị widget khi lập lịch. Từ thẻ lịch, kiểm tra kết quả gần nhất hoặc mở **Pipelines** để theo dõi các lần chạy. Với lịch cũ còn tách riêng, **Move to Pipelines** tạo Pipeline chạy theo quyền của bạn và xóa lịch cũ sau khi chuyển.
 
 **Usage** cho quản trị Compute xem toàn cụm và cho người có quyền quản lý xem các project của họ. Báo cáo tính core-giờ và GiB-giờ từ kích thước yêu cầu và thời gian chạy, có thể xuất CSV. Khi đã cấu hình đơn giá, báo cáo thêm chi phí ước tính.
 

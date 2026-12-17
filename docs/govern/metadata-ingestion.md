@@ -40,7 +40,7 @@ Các loại source khác phụ thuộc vào connector có trong image và danh s
 
 :::note Điều kiện
 
-Source Superset cần mô-đun Analytics, địa chỉ Superset của bản triển khai và connector được bật. Khi không có địa chỉ, loại này biến mất khỏi danh sách tạo source và các lần chạy dùng loại này bị chặn.
+Source Superset cần mô-đun Analytics và connector đang bật. Nếu bản triển khai không có địa chỉ Superset, Hanas Catalog tự tắt loại source này dù connector nằm trong danh sách cho phép. Bạn không thể tạo, sửa hoặc chạy source Superset khi đó.
 
 :::
 
@@ -85,7 +85,7 @@ Connector khác có thể trả kết quả kiểm tra khác. Với source chọ
 
 ### Source dbt
 
-Khi source chọn một project dbt Studio, catalog tải các artifact hiện có trước. Lần chạy thu thập thử gọi `dbt docs generate`, rồi tải lại manifest, catalog và thông tin source. Kết quả test dùng `run_results.json` tải trước bước generate nếu tệp có sẵn. Nếu generate hoặc tải lại thất bại, catalog ghi cảnh báo và dùng bản dự phòng. Manifest là bắt buộc.
+Với project dbt Studio, catalog tải artifact hiện có, rồi thử chạy `dbt docs generate` trên target chung và tải lại manifest, catalog và thông tin source. Kết quả test lấy từ `shared_run_results.json` của lần chạy chung gần nhất nếu có. Nếu tạo hoặc tải lại tài liệu thất bại, catalog cảnh báo và dùng bản dự phòng. Manifest là bắt buộc.
 
 :::note Điều kiện
 
@@ -106,28 +106,38 @@ Lần chạy source Hanas theo lịch cần PAT dịch vụ trên Federated Quer
 
 ## Nạp lại metadata theo sự kiện
 
-dbt Studio gửi yêu cầu nạp lại sau lần chạy có kết quả phù hợp, kèm project và các bảng của Federated Query đã ghi thành công. Ingestion lưu bảng đích và lineage sau lần nạp thành công vào đích liên kết với Federated Query; Hanas Catalog định kỳ đọc các thay đổi này từ Ingestion.
+| Nguồn | Cách metadata đến Hanas Catalog |
+|---|---|
+| Ingestion | Sau khi nạp thành công vào đích liên kết với Federated Query, Ingestion lưu bảng, schema khi có và quan hệ từ bảng nguồn qua luồng đến bảng đích. Runner của catalog định kỳ lấy thay đổi. |
+| Compute | Runner của catalog đọc định kỳ danh sách bảng đầu ra, schema và kết quả kiểm tra trong `expectations.yml` từ các lần chạy dùng catalog liên kết. |
+| dbt Studio | Với target `prod` hoặc `production`, runner dbt báo project và các model, seed, snapshot đã ghi thành công vào Federated Query. Test đã chạy cũng kích hoạt cập nhật kể cả khi không đạt. Lần chạy dev không gửi yêu cầu này. |
 
-```mermaid
-flowchart LR
-  DBT["dbt Studio"] -->|"Gửi yêu cầu nạp lại"| CAT["Hanas Catalog"]
-  CAT -->|"Đọc thay đổi định kỳ"| LOAD["Ingestion"]
-  CAT -->|"Đọc metadata trong phạm vi đã duyệt"| QE["Federated Query"]
-```
+Bảng đích phải thuộc container của một source Hanas đã cấu hình. Khi Ingestion hoặc Compute gửi đủ tên source và cột, catalog có thể tạo metadata cơ bản cho bảng mới mà không cần PAT của Federated Query. Với Ingestion, chủ luồng có thể được ghi làm owner kỹ thuật của bảng mới.
 
-Catalog chỉ nạp lại các bảng nằm trong phạm vi container của source Hanas đã cấu hình. Lần nạp lại thường đọc theo thư mục cha của bảng được báo, và dùng toàn bộ phạm vi của source khi số thư mục vượt giới hạn. Catalog gộp yêu cầu, giới hạn tần suất theo source và bỏ qua bảng vừa được nạp; lần chạy theo sự kiện không dọn metadata cũ.
-
-Với project dbt chưa có source metadata tương ứng, catalog có thể tự tạo source dbt khi xử lý yêu cầu đủ điều kiện. Catalog chờ lần nạp lại source Hanas đang xử lý xong trước khi chạy source dbt.
+Lần cập nhật này giữ nguyên schema của bảng đã có. Chạy đầy đủ source Hanas để cập nhật cột, bổ sung metadata hoặc thu thập bảng chưa có thông tin cột. Với project dbt chưa có source, catalog có thể tự tạo source không đặt lịch và gộp các yêu cầu theo project.
 
 :::note Điều kiện
 
-Bật bộ lập lịch của Hanas Catalog và cấu hình PAT dịch vụ để thu thập source Hanas theo sự kiện. Với dbt, runner cần kết nối được Hanas Catalog và tài khoản dịch vụ của catalog cần quyền đọc project trong dbt Studio. Với Ingestion, catalog cần kết nối được dịch vụ Ingestion và token tài khoản dịch vụ cần client role `ingest-changes-reader`. Kiểm tra cấu hình của bản triển khai trước khi dựa vào cơ chế nạp lại tự động.
+Bật bộ lập lịch và cấu hình tài khoản dịch vụ cho runner của catalog. Để đọc thay đổi từ Ingestion và Compute, tài khoản cần kết nối đến từng dịch vụ và client role tương ứng là `ingest-changes-reader` và `compute-changes-reader`. Runner dbt cần kết nối được đến Hanas Catalog. Tài khoản dịch vụ của catalog cần quyền đọc project dbt.
 
 :::
 
+### Khi cập nhật tự động dừng
+
+Mở **Data Governance** › **Metadata ingestion** › **Automatic updates**. Nếu **Metadata sources** có cảnh báo, chọn **See why**. Đối chiếu lần thành công gần nhất, lần kiểm tra gần nhất và chi tiết lỗi của từng dịch vụ.
+
+| Trạng thái | Cách kiểm tra |
+|---|---|
+| **Working** | Kiểm tra **Update queue** và phạm vi source nếu chưa thấy bảng. |
+| **Off** | Kiểm tra địa chỉ dịch vụ và cấu hình tài khoản dịch vụ của runner. |
+| **No report** | Kiểm tra runner đã chạy chưa. Với dbt, kiểm tra lần chạy trên target chung và kết nối từ dbt Studio tới catalog. |
+| **Failing** | Đọc lỗi kết nối hoặc xác thực. Kiểm tra realm Keycloak khi token bị từ chối, và client role khi thiếu quyền. |
+
+**Update queue** hiển thị số yêu cầu theo loại và thời điểm của yêu cầu cũ nhất. Khi yêu cầu chờ quá 15 phút, xem gợi ý tại dòng tương ứng. Sau khi xử lý, chọn **Refresh** để kiểm tra lại.
+
 ## Run History
 
-Mở **Run History** và chọn một lần chạy để xem trạng thái, thời gian, log và báo cáo thu thập. Lần nạp lại theo sự kiện có nhãn **After an ingestion/dbt run**. Một yêu cầu nạp lại đang chờ xử lý có thể chưa có bản ghi lần chạy.
+Mở **Run History** và chọn lần chạy để xem trạng thái, thời gian, log và báo cáo. Lần chạy do sự kiện có nhãn **After an ingestion/dbt run**. Cập nhật trực tiếp metadata cơ bản của bảng không tạo lần chạy source Hanas riêng.
 
 ## Secrets
 
@@ -151,7 +161,7 @@ Trong **Secrets**, tạo giá trị trước khi tham chiếu bằng cú pháp `
 | **Test Connection** thất bại | Đọc lý do trong kết quả kiểm tra, rồi kiểm tra địa chỉ, phiên và quyền đọc tương ứng. |
 | Source Superset không xuất hiện | Kiểm tra mô-đun Analytics, địa chỉ Superset và danh sách connector được bật. |
 | Dataset mới chưa xuất hiện | Kiểm tra phạm vi source Hanas, thông tin xác thực dịch vụ và báo cáo lần chạy. Nếu cần, chạy source thủ công. |
-| Chưa thấy lần nạp lại trong **Run History** | Kiểm tra kết nối giữa các dịch vụ, quyền đọc thay đổi và trạng thái của bộ lập lịch. |
+| Chưa thấy kết quả test dbt | Kiểm tra target, trạng thái test và **Automatic updates**. Test bị bỏ qua giữ kết quả thực gần nhất. |
 
 ## Tiếp theo
 

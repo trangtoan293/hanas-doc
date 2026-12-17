@@ -7,11 +7,11 @@ description: Deploy, configure, and maintain Hanas Data Platform on Kubernetes w
 
 Hanas Data Platform runs on Kubernetes through a single helmfile, with centralized configuration for images, environment, and each deployment. This section is for platform administrators, infrastructure teams, and service operators.
 
-You will find procedures for installation, gateway configuration, identity management, upgrades, and data recovery. The unified installer replaces assembling each component separately.
+This section covers installation, gateway configuration, identity management, upgrades and recovery.
 
 :::note Scope
 
-The content is checked against the installer as of 01/12/2026. Parameters describe declarative configuration; verify the actual deployment state in your own environment.
+This guide reflects the installer and Hanas Console reviewed on 17 December 2026. The installer’s pinned images include the Table Maintenance and Platform health screens; the services behind them are deployed separately.
 
 :::
 
@@ -29,8 +29,14 @@ The content is checked against the installer as of 01/12/2026. Parameters descri
 | [Configure AI models](ai-models.md) | Providers, default models, and endpoints for Kapas. |
 | [Upgrade and rollback](upgrade.md) | Change images, handle migrations, and return to a previous version. |
 | [Backup and recovery](backup-recovery.md) | Backup scope, encryption keys, and dependency-ordered recovery. |
-| [Health checks and monitoring](health-checks.md) | Smoke tests, log events, metrics, and operational signals. |
+| [Health checks and monitoring](health-checks.md) | Smoke test, Platform health, Prometheus alerts and service diagnostics. |
 | [Troubleshooting](troubleshooting.md) | Known symptoms, causes, and fixes. |
+
+:::note Conditions
+
+[Table Maintenance](../query/table-maintenance.md) requires a separately deployed maintenance service, scheduler, optimizer and PostgreSQL. Helmfile does not yet accept `maintenance` in `modules`. To monitor resources in **Platform health**, connect User API to Prometheus. See [Installation](install.md).
+
+:::
 
 ## Three configuration layers
 
@@ -80,7 +86,7 @@ Assign an owner for each scope before accepting an environment. A Ready applicat
 
 :::caution Current limitations
 
-The sample configuration runs a single replica for most components and uses standalone MinIO. The installer does not provide a verified HA runbook, backup/restore procedure, or centralized monitoring for the whole platform.
+The sample configuration runs a single replica for most components and uses standalone MinIO. Test high availability, backup and recovery procedures in your deployment.
 
 :::
 

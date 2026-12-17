@@ -66,6 +66,8 @@ Gate này dựa trên role và kiểm tra phát hành. Nó không tự đồng b
 
 Trong **Publish** của Project IDE, admin xem danh sách dataset, field và relationship draft sẽ gỡ khỏi bản đang phục vụ. Nếu việc gỡ là lỗi chặn duy nhất, xác nhận danh sách để tiếp tục. Nếu có lỗi chặn khác, sửa draft rồi mở preview lại. Có thể dùng **Version history** để đối chiếu và xem revision trước.
 
+Trước khi đánh dấu **I have read the list and agree to remove these resources**, kiểm tra các truy vấn record, metric và quan hệ phụ thuộc. Nếu xoá nhầm, đóng hộp thoại và khôi phục tài nguyên trong draft.
+
 ## Audit
 
 Audit log ghi tenant, người thực hiện, hành động, tài nguyên và chi tiết. Các thao tác quan trọng như gửi, từ chối, import, publish, kích hoạt và action request đều được ghi. Admin đọc audit log qua giao diện hoặc API.
@@ -84,12 +86,12 @@ Bạn có thể xuất định nghĩa thành gói ZIP và nhập vào workspace 
 
 Export ưu tiên revision đã phê duyệt, rồi revision đang phục vụ, rồi draft. Gói không chứa record, phê duyệt action, trạng thái deployment hay thông tin xác thực; hệ thống quét và chặn các key giống secret, nhưng đây là kiểm tra theo tên key, không phải bảo đảm chống rò rỉ cho mọi chuỗi mô tả.
 
-Quy trình import theo giai đoạn:
+Trong Workbench, kiểm tra **Current project**, rồi mở **Import & Export**. Khi draft đang chờ duyệt, bạn vẫn có thể export. Muốn nhập thêm nội dung, hãy rút yêu cầu ở **Check & publish** nếu có quyền.
 
 1. Tải gói lên một import session; chưa có gì thay đổi ở runtime.
 2. Hệ thống đối chiếu tài nguyên theo identity canonical, không theo nhãn hiển thị.
 3. Với mỗi tài nguyên, chọn `CREATE_NEW`, `MATCH_EXISTING` hoặc `SKIP`; có thể áp quyết định hàng loạt.
-4. Xử lý blocker, rồi áp import vào draft. Thao tác ghi atomically vào draft.
+4. Xử lý blocker, rồi áp import vào draft. Hệ thống ghi tất cả thay đổi trong cùng một giao dịch.
 5. Validate, review và publish theo quy trình thông thường.
 
 Bạn cũng có thể import trực tiếp tài liệu YAML hoặc JSON canonical thành draft. Tệp phải là UTF-8, tối đa 5 MiB. Gói ZIP tối đa 20 MiB nén và 50 MiB sau giải nén.

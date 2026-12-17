@@ -13,6 +13,8 @@ Trang này định nghĩa các khái niệm bạn gặp ở nhiều thành phầ
 
 **Cờ tính năng** là công tắc toàn cục do quản trị viên đặt, ví dụ **AI Features** hoặc **Develop**. Cờ điều khiển khả năng sử dụng một tính năng trong phạm vi các mô-đun đã triển khai.
 
+[Platform health](../operate/health-checks.md) là trang giám sát tài nguyên dịch vụ, lần chạy và cảnh báo theo phạm vi quyền của bạn.
+
 ## Dữ liệu và truy vấn
 
 **Source** là kết nối từ Federated Query tới một hệ thống dữ liệu bên ngoài, ví dụ cơ sở dữ liệu quan hệ hoặc object storage. Sau khi thêm source, bạn duyệt và truy vấn dữ liệu mà không sao chép. Xem [Nguồn dữ liệu truy vấn trực tiếp](../connect/data-sources.md).
@@ -30,6 +32,8 @@ Trang này định nghĩa các khái niệm bạn gặp ở nhiều thành phầ
 **Engine** và **queue** là cơ chế phân bổ tài nguyên và điều phối tải cho truy vấn. Xem [Engine, queue và điều phối tải](../query/workload-management.md).
 
 **Bảng Iceberg** là bảng lakehouse theo định dạng Apache Iceberg, hỗ trợ DDL, DML và time travel. Xem [Bảng Iceberg](../query/iceberg-tables.md).
+
+[Table Maintenance](../query/table-maintenance.md) quản lý hai lịch độc lập. Compaction gộp file nhỏ để giảm số file phải đọc. Cleanup loại bỏ snapshot cũ theo thời gian và số lượng cần giữ. Bạn có thể bật thêm tùy chọn dọn file mồ côi.
 
 ## Nạp và xử lý dữ liệu
 

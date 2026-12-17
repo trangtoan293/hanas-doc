@@ -71,7 +71,7 @@ Aggregate charts use the current filters and can use the selected linked dataset
 
 ## Record detail
 
-Open a row to see the detail page: title and identity, a property summary, subtype badges, and the metrics [placed](metrics.md) on the detail page. The action area appears when the object type has actions; see [Actions](actions.md).
+Open a row to see the detail page: title and identity, a property summary, subtype badges, and the metrics [placed](metrics.md) on the detail page. You can submit a change request when the object type has an action with an approval workflow; see [Actions](actions.md).
 
 For snapshot data, pick a date to see the record and metrics for that date. The system suggests the latest date with data.
 
@@ -89,7 +89,7 @@ If the list is empty, check the declared link, join column pairs, and the record
 
 After opening the record graph, find **Business groups** in the **360 Relationships** panel. It lists groups containing the concept that corresponds to the focused object type.
 
-1. Choose a group to expand its member clusters around the focused record.
+1. Select a group. The graph expands all member clusters reachable from the focused record at once. Each cluster fills in as its query completes.
 2. Choose a cluster to inspect records found through mapped links between group members.
 3. Choose **All links** to return to browsing by link type.
 

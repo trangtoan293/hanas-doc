@@ -71,7 +71,7 @@ Biểu đồ dạng aggregate dùng filter hiện tại và có thể dùng data
 
 ## Chi tiết record
 
-Mở một dòng để xem trang chi tiết: tiêu đề và identity, tóm tắt property, subtype badge, và các metric được [đặt](metrics.md) cho trang chi tiết. Khu vực action hiển thị khi object type có action; xem [Action](actions.md).
+Mở một dòng để xem trang chi tiết: tiêu đề và identity, tóm tắt property, subtype badge, và các metric được [đặt](metrics.md) cho trang chi tiết. Bạn có thể gửi yêu cầu thay đổi khi object type có action theo quy trình phê duyệt; xem [Action](actions.md).
 
 Với dữ liệu snapshot, chọn ngày để xem record và metric theo ngày đó. Hệ thống gợi ý ngày mới nhất có dữ liệu.
 
@@ -89,7 +89,7 @@ Nếu danh sách trống, kiểm tra link đã khai báo, cặp cột join và n
 
 Sau khi mở sơ đồ record, tìm **Business groups** trong panel **360 Relationships**. Danh sách hiển thị các group chứa concept ứng với object type đang được chọn.
 
-1. Chọn một group để mở các cụm thành viên quanh record đang xem.
+1. Chọn một group. Sơ đồ mở cùng lúc tất cả cụm thành viên có đường nối từ record đang xem. Dữ liệu từng cụm hiện dần khi truy vấn hoàn tất.
 2. Chọn một cụm để xem record tìm được theo các link đã ánh xạ giữa các thành viên.
 3. Chọn **All links** để quay về chế độ duyệt theo link type.
 

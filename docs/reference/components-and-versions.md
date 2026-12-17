@@ -9,7 +9,7 @@ Trang này liệt kê các thành phần của Hanas Data Platform và image đ�
 
 :::note Phạm vi
 
-Các giá trị dưới đây lấy từ bộ cài cập nhật ngày 30/11/2026. Cấu hình từng bản triển khai có thể ghi đè image, tag hoặc digest.
+Các giá trị dưới đây lấy từ cấu hình Helm đã đối chiếu ngày 17/12/2026. Mỗi bản triển khai có thể ghi đè image, tag hoặc digest.
 
 :::
 
@@ -20,6 +20,7 @@ Các giá trị dưới đây lấy từ bộ cài cập nhật ngày 30/11/2026
 | Hanas Console | Giao diện web và reverse proxy tới các API của nền tảng. |
 | User API | Quản lý người dùng, group và role, đồng thời đồng bộ với Federated Query. Chart Hanas Console cài User API theo mặc định. |
 | Federated Query | Thực thi SQL, quản lý view và Reflection, cung cấp REST API và điểm kết nối cho SQL client. |
+| Platform Health | User API truy vấn Prometheus và quản lý tạm tắt cảnh báo qua Alertmanager khi đã cấu hình. |
 | Keycloak | Quản lý danh tính, đăng nhập một lần và cấp token OIDC. |
 | ZooKeeper | Điều phối các node của Federated Query. |
 | Job khởi tạo | Khởi tạo realm Keycloak và cấu hình Federated Query. Các Job riêng cấp PAT cho Superset hoặc cấu hình route APISIX khi cần. |
@@ -28,9 +29,11 @@ Các giá trị dưới đây lấy từ bộ cài cập nhật ngày 30/11/2026
 
 Bộ cài dùng danh sách `modules` để chọn mô-đun và các mục tương ứng trong Hanas Console. Cấu hình `existing` cho phép dùng lại các dịch vụ được hỗ trợ. Xem [Tham chiếu cấu hình](../operate/configuration.md).
 
+Helmfile chưa nhận `maintenance` trong `modules`. Triển khai riêng các thành phần bảo trì và bộ giám sát. Image Console và User API ghim bên dưới đã có màn hình [Table Maintenance](../query/table-maintenance.md) và [Platform health](../operate/health-checks.md). Hai màn hình này chỉ hoạt động khi đã triển khai dịch vụ bảo trì và Prometheus.
+
 :::
 
-| Mô-đun | Thành phần bộ cài triển khai |
+| Mô-đun | Thành phần |
 |---|---|
 | `governance` | Hanas Catalog, gồm API và tiến trình thu thập metadata. |
 | `ontology` | Ontology API và graph worker. |
@@ -40,6 +43,7 @@ Bộ cài dùng danh sách `modules` để chọn mô-đun và các mục tươn
 | `pipeline` | dbt runner cho engine Pipeline trong project. |
 | `compute` | Compute chạy trong pod dbt runner, Spark Operator ở release riêng và image Apache Spark dùng cho các lần chạy. |
 | `ingestion` | Dịch vụ Ingestion nạp dữ liệu vào lakehouse, với OLake và dlt được đóng gói trong cùng image. |
+| `maintenance` | API `table-maintenance`, bộ lập lịch, optimizer và PostgreSQL 16 trong cấu hình triển khai riêng. |
 
 Cấu hình Lite đi kèm bộ cài có các mô-đun `governance`, `ontology`, `agent`, `analytics` và `dbt`. Compute, Ingestion và Pipeline độc lập nằm ngoài cấu hình này.
 
@@ -57,16 +61,16 @@ MinIO, Iceberg catalog và cấu hình route APISIX có công tắc hạ tầng 
 
 ## Image và tag được ghim
 
-Khối sau trích các trường `repository` và `tag` từ `environments/images.yaml`. Hậu tố `@sha256:…` ghim image theo digest ngay cả khi tag trong registry thay đổi.
+Ví dụ minh họa các tag trong `environments/images.yaml`. Tên repository được chuẩn hóa theo tên sản phẩm. Khi triển khai, lấy đường dẫn image từ bộ cài. Hậu tố `@sha256:…` ghim image theo digest.
 
 ```yaml
 images:
   consoleUi:
     repository: katalysthub/federated-query-ui
-    tag: "20261130-bb31ab8e@sha256:6e0959a7c00462fc70f1a6975fea97d0894b68f6e6149c59e076f44a1b5927ce"
+    tag: "20261216-b2abd8e1@sha256:647b7fb0f9d512f4d4144198226d0492b469b6040520664a30562b8b2296de45"
   consoleUserApi:
     repository: katalysthub/federated-query-user-api
-    tag: "20261130-bb31ab8e@sha256:3d0de350ffa54719f4655aa8eb146e2ab9ba725c372e557a8cfe41ed69885a5b"
+    tag: "20261216-b2abd8e1@sha256:a8f2624e79e33f20b7b694dd06e331ead70f27d9fbe629f0ca7274d28ba97d3a"
   federatedQuery:
     repository: nghnhhquang/federated-query
     tag: "26.1.6"
@@ -84,7 +88,7 @@ images:
     tag: "1.3"
   ontologyApi:
     repository: katalysthub/ontology-api
-    tag: "20261126-d9fe93ac@sha256:50ba0902600c9695658b560e8001fb1acc07715183f4bbb40e87526a9c595930"
+    tag: "20261216-8b591e42@sha256:5926084b7503b6ffe069b76e64f9578b5623ad9240b051abf671dadcbbd579fa"
   ontologyGraphWorker:
     repository: katalysthub/ontology-graph-worker
     tag: "20261126-d9fe93ac@sha256:104aea6fbeba73268399607333661c9e2a538139f59b11878a07703de48487d6"
@@ -92,50 +96,30 @@ images:
     repository: tranphat2911/superset-kt
     tag: "6.1.0-authlib"
   kapas:
-    repository: katalysthub/qwenpaw-kapas
-    tag: "20261127-40d3e018@sha256:e5e87185154e5f758020cdc83c7714d150f8e343b2e720dc1b2a0d8bdf25c678"
+    repository: <kapas-image-repository>
+    tag: "20261216-8c47ea58@sha256:a588732b6e4e98700869c3d4be3b16b4d3589fe203a15eca4ea8a4666efb86cb"
   dbtRunner:
     repository: katalysthub/dbt-studio-runner
-    tag: "20261130-bb31ab8e@sha256:ade822f5a750fe22ba9ed19057e1f7e2e693b02b248cba62e82c871608117899"
+    tag: "20261216-b2abd8e1@sha256:7f37683cb4eac352eceb1569ed3d1ca0d8342fde635d1c8ae23ef07993c8de3b"
   hanasCompute:
     repository: katalysthub/hanas-compute
-    tag: "20261130-bb31ab8e@sha256:21edddccf77e683a1d42b8e9699e28befad7cd649f64db5862639ad4f780642c"
+    tag: "20261216-b2abd8e1@sha256:b397c0cbff488e405d01748f9d0a9aa730b5d9d4104d9a9e805f142d098ff989"
   computeSpark:
     repository: katalysthub/spark-compute
-    tag: "20261113-017c348c@sha256:44b1e207cdc66d050fb622b1b7219cda11831e08470c7a9254210af146e27bae"
+    tag: "20261216-b2abd8e1@sha256:dec4f4e099c95aae9dd3b90b8e6824152ab24cfa6de18bbca0b5a54eea59bbcf"
   hanasCatalog:
     repository: katalysthub/hanas-catalog
-    tag: "20261130-bb31ab8e@sha256:282efd51285c1c77546421b17af2ac7bbb274e11877ba5616465ed7d568850c4"
+    tag: "20261216-b2abd8e1@sha256:bc3a2f9c7ba02ef187224685d151c7dc60e39833e5aef2550080fce8d9e822b7"
   ingestionService:
     repository: katalysthub/ingestion-service
-    tag: "20261130-bb31ab8e@sha256:7774a8d999550b72f7a1a80fd8877df368be0526861b6098cc478bef4dd86bb3"
-  polaris:
-    repository: apache/polaris
-    tag: "1.6.0"
-  polarisAdminTool:
-    repository: apache/polaris-admin-tool
-    tag: "1.6.0"
+    tag: "20261216-b2abd8e1@sha256:b48a19d22b8e18bfc4623835ab6d627aef16f0c296932971f63c00ec91f30908"
 ```
 
 Image tùy chỉnh có thể khai báo `source.revision` để ghi nhận commit dùng khi build. Dùng trường này để đối chiếu mã nguồn của image đã chọn.
 
 :::note Điều kiện
 
-Giao diện quản trị Iceberg catalog cần khai báo image riêng. Ví dụ dưới đây minh họa các khóa cần đặt khi công bố giao diện qua APISIX đã có. Thay các placeholder và cung cấp cấu hình APISIX theo [API gateway và tên miền](../operate/gateway.md).
-
-```yaml
-features:
-  polaris: true
-  apisixRoutes: true
-polaris:
-  console: true
-hosts:
-  polaris: <catalog-admin-host>
-images:
-  polarisConsole:
-    repository: <image-repository>
-    tag: <tag-or-tag-with-digest>
-```
+Giao diện quản trị Iceberg catalog cần image riêng. Bật catalog và giao diện quản trị, khai host công khai, repository và tag cho image này. Để công bố qua APISIX, bật `features.apisixRoutes` và cấu hình [API gateway và tên miền](../operate/gateway.md).
 
 :::
 

@@ -25,6 +25,10 @@ Bản triển khai cần bật mô-đun Ontology. Role `ontology-editor` hoặc 
 
 Metadata dùng để trợ lý đề xuất concept chưa trở thành dataset binding. Hãy kiểm tra property, khóa và quan hệ trước khi đưa đề xuất vào draft. Dùng preview record để kiểm tra grain, join và ngày snapshot qua danh tính của bạn.
 
+Khi có quyền sửa và nhiều workspace, dùng **Current project** để chuyển về tổng quan của workspace khác. Nếu thấy **Viewing published version**, project đang phục vụ nhưng chưa có draft. Chọn **Create new change** để tạo draft từ phiên bản đó.
+
+Để nhập gói cấu hình, chọn **Import a configuration file**. Trang **Import & Export** cho phép bạn [đối chiếu tài nguyên](governance.md) trước khi áp dụng vào draft.
+
 ## Làm việc trong Project IDE
 
 Chọn **Open IDE** trên thẻ project. Trong Workbench, nút **Open IDE** cũng xuất hiện ở trang tổng quan workspace khi bạn có quyền sửa và draft chưa chờ phê duyệt.
@@ -76,7 +80,7 @@ Ontology Assistant cần mô-đun AI Agent, dịch vụ Kapas có model hoạt �
 
 :::
 
-**Ontology Assistant** nằm trong panel AI bên phải IDE. Chat được lưu theo workspace. Bạn có thể yêu cầu agent đọc hoặc sửa file draft, kiểm tra mô hình và chạy SQL chỉ đọc để kiểm tra khóa hoặc join. Kiểm tra các file agent đã sửa trước khi phát hành.
+**Ontology Assistant** nằm trong panel AI bên phải IDE. Khi chuyển workspace, IDE mở chat riêng cho workspace mới. Lịch sử chỉ liệt kê chat của workspace đang mở. Bạn có thể yêu cầu agent đọc hoặc sửa file draft, kiểm tra mô hình và chạy SQL chỉ đọc để kiểm tra khóa hoặc join. Kiểm tra các file agent đã sửa trước khi phát hành.
 
 Dán tối đa bốn ảnh vào một tin nhắn. Console thu nhỏ ảnh lớn trước khi gửi. Dừng phản hồi chat không dừng job trên máy chủ. Dùng **Stop now** trên thanh pipeline hoặc **Stop** trong màn dựng metric để dừng job tương ứng.
 
@@ -84,7 +88,7 @@ Nút **?** mở **User guide**. Chọn **Whole tour** hoặc một phần như *
 
 ## Cấu hình AI
 
-Admin mở **Ontology** > **Settings** > **AI settings**. Trong nhóm LLM của pipeline dựng concept, chọn **DeepSeek** để dùng endpoint của nhà cung cấp hoặc **OpenAI-compatible** để nhập **Base URL**. Nhập **Model** và **API key**, chọn **Save configuration** rồi **Test connection**.
+Admin mở **Ontology** > **Settings** > **AI configuration**. Trong nhóm LLM của pipeline, mở **Provider**. Chọn **DeepSeek** để dùng endpoint của nhà cung cấp hoặc **OpenAI-compatible** để nhập **Base URL**. Nhập **Model** và **API key**, chọn **Save configuration** rồi **Test connection**.
 
 Các thiết lập lưu ở trang này ghi đè giá trị triển khai và được áp dụng qua cơ chế làm mới cấu hình của dịch vụ. Dùng **Restore env** để bỏ ghi đè của trường tương ứng.
 

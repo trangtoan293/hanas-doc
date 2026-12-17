@@ -77,6 +77,8 @@ ALTER TABLE Lakehouse.silver_retail.account
 
 Each write creates more data files and snapshots. Regular maintenance keeps queries fast and storage compact. This is file and snapshot cleanup, which is different from [Reflections](acceleration.md).
 
+If [Table Maintenance](table-maintenance.md) is deployed, schedule compaction and snapshot cleanup in Hanas Console. Use the commands below for manual operations. Check existing schedules to avoid concurrent rewrites.
+
 ```sql
 -- Compact small files
 OPTIMIZE TABLE Lakehouse.silver_retail.transaction

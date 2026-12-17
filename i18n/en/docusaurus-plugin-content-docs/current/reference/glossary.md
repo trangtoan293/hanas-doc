@@ -31,6 +31,8 @@ This glossary explains terms used throughout Hanas Data Platform documentation, 
 
 **Checkpoint**: a marker of the progress of an Ingestion flow, used to resume or rerun. See [Schedules, checkpoints, and reruns](../connect/ingestion-schedules.md).
 
+**Compaction** merges small files in an Iceberg table to reduce the number of files read. See [Table Maintenance](../query/table-maintenance.md).
+
 **Compute**: the environment that runs Spark, PySpark, and notebooks on Kubernetes; in Console it is the **Compute Engine** menu. See [Compute](../transform/compute.md).
 
 **Concept**: a business concept in the Ontology model. See [Ontology concepts](../ontology/concepts.md).
@@ -145,6 +147,8 @@ This glossary explains terms used throughout Hanas Data Platform documentation, 
 
 **Pipeline**: a workflow that orchestrates multiple steps. See [Pipelines](../transform/pipelines.md).
 
+**Platform Health** provides [monitoring](../operate/health-checks.md) in Hanas Console. The **Platform health** page shows service resources, run outcomes and alerts within your access scope.
+
 **Preflight**: a configuration check step before running an Ingestion flow. See [Load data into the lakehouse](../connect/ingestion.md).
 
 **Profile** (query profile): the execution details of a job. See [Job history and query profiles](../query/jobs.md).
@@ -164,6 +168,8 @@ This glossary explains terms used throughout Hanas Data Platform documentation, 
 **Record**: a specific object read from a mapped dataset. See [Ontology concepts](../ontology/concepts.md).
 
 **Reflection**: a precomputed data structure that speeds up queries. See [Accelerate queries with Reflections](../query/acceleration.md).
+
+A **retention policy** specifies how long to keep Iceberg snapshots and how many to retain at minimum. A table can inherit the catalog policy or override it.
 
 **Release** is a named installation of a chart managed by Helm. The installer’s `releases` block allows release names to be overridden. See the [Configuration reference](../operate/configuration.md).
 
@@ -192,6 +198,8 @@ This glossary explains terms used throughout Hanas Data Platform documentation, 
 **Superset**: the open-source BI tool used in Analytics. See [Analytics with Superset](../bi/superset.md).
 
 ## T
+
+**Table Maintenance** is the [Iceberg maintenance module](../query/table-maintenance.md). You can schedule compaction and snapshot cleanup independently and opt in to orphan file removal.
 
 **Tag**: a classification label attached to a data asset. See [Glossary, tags, and ownership](../govern/glossary-and-tags.md).
 

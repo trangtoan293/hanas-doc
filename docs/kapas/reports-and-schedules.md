@@ -13,10 +13,11 @@ Trang này nói về ba việc: lưu kết quả thành báo cáo hoặc dashboa
 |---|---|---|
 | Bảng, biểu đồ trong chat | Hanas Analyst | Hội thoại (hiển thị tạm thời) |
 | Dataset, chart, dashboard trên Superset | Analytics Studio Copilot | Superset |
-| Dashboard theo spec YAML, bản nháp | Dashboard Copilot | Superset (chưa phát hành) |
-| Board trong project dbt | Project Copilot | Thư mục `charts/` của project |
+| Dashboard theo spec YAML, bản nháp | Dashboard Agent | Superset (chưa phát hành) |
+| Trang chứa component trên dữ liệu ontology | Ontology Dashboard | [Dashboard Ontology](../ontology/dashboard.md) của workspace |
+| Board trong project dbt | Data Modeling Agent | Thư mục `charts/` của project |
 
-Dashboard Copilot đọc dataset, đo hình dạng dữ liệu để chọn loại chart, rồi chạy kiểm tra và lint trước khi tạo bản nháp. Loại chart hỗ trợ gồm bar, line, big number, pie, table, treemap và sunburst. Bạn xem bản nháp trong Superset rồi mới phát hành, xem [Superset trong Console](../bi/superset.md).
+Dashboard Agent đọc dataset, đo hình dạng dữ liệu để chọn loại chart, rồi chạy kiểm tra và lint trước khi tạo bản nháp. Loại chart hỗ trợ gồm bar, line, big number, pie, table, treemap và sunburst. Bạn xem bản nháp trong Superset rồi mới phát hành, xem [Superset trong Console](../bi/superset.md).
 
 :::caution Giới hạn hiện tại
 
@@ -28,7 +29,9 @@ Kapas cũng có các skill tạo tệp Word, PDF, Excel, PowerPoint, nhưng chú
 
 ## Trích dẫn số liệu
 
-Hanas Analyst bật trích dẫn truy vấn. Mỗi lần chạy truy vấn có một mã tham chiếu `Qn`, và agent được yêu cầu gắn số trong câu trả lời với nguồn theo dạng `[Qn.TÊN_CỘT]`.
+Hanas Analyst dùng `[Qn]` để dẫn tới kết quả truy vấn và `[Qn.COLUMN]` để chỉ rõ cột. Ví dụ, trong `120 [Q2.TOTAL]`, hãy đối chiếu số 120 với cột `TOTAL` của truy vấn thứ hai. Panel hiển thị mã truy vấn dưới dạng liên kết khi có nguồn tương ứng.
+
+Nếu metric đã khai báo đơn vị, kết quả trả về đã theo đơn vị đó. Với metric tính bằng triệu đồng, bạn không cần chia thêm cho một triệu. Kapas xét cả quy đổi đơn vị và làm tròn khi so sánh số hiển thị với dữ liệu.
 
 Sau khi agent trả lời, Kapas đối chiếu những số có gắn tag với kết quả truy vấn và phân loại:
 
@@ -38,7 +41,7 @@ Sau khi agent trả lời, Kapas đối chiếu những số có gắn tag với
 | `derived` | Số được tính ra từ kết quả. |
 | `unverified` | Không đối chiếu được. |
 
-Mở trích dẫn để xem câu SQL, schema, mã job của Federated Query và danh tính người chạy. Bạn có thể dùng mã job để xem lại ở [Lịch sử job](../query/jobs.md).
+Mở trích dẫn để xem các dòng kết quả nếu có. Mở **SQL & job** để đọc SQL và theo mã job đến [Lịch sử job](../query/jobs.md). Với số `derived`, kiểm tra thêm công thức và bộ lọc.
 
 :::caution Giới hạn hiện tại
 

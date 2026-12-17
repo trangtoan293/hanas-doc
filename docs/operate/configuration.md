@@ -15,7 +15,7 @@ URL nội bộ và public được suy ra từ `hosts`, `scheme`, tên release v
 
 ## Mô-đun
 
-`modules` là danh sách quyết định cả release được cài lẫn menu của Console. Danh sách hợp lệ: `governance`, `ontology`, `agent`, `analytics`, `ingestion`, `pipeline`, `dbt`, `compute`. Danh sách rỗng nghĩa là chỉ phần lõi.
+Helmfile dùng `modules` để chọn release và menu Console. Các ID được hỗ trợ gồm `governance`, `ontology`, `agent`, `analytics`, `ingestion`, `pipeline`, `dbt` và `compute`. Mô-đun `maintenance` chỉ cấu hình riêng trên Console.
 
 | Id | Release được cài | Ghi chú |
 |---|---|---|
@@ -27,6 +27,7 @@ URL nội bộ và public được suy ra từ `hosts`, `scheme`, tên release v
 | `pipeline` | dbt runner | Helm chưa cài orchestration service; dùng engine cũ trong dbt runner. |
 | `compute` | dbt runner, container Compute, Spark Operator và namespace cho Spark | Tự bật dbt runner; cần image Spark và image Compute. |
 | `ingestion` | Ingestion service, PostgreSQL | Cần image, khoá mã hoá và mật khẩu database. |
+| `maintenance` | Không có release | Triển khai `table-maintenance`, bộ lập lịch, optimizer và PostgreSQL riêng. |
 
 Khi có `modules`, helmfile tính lại các công tắc mô-đun tương ứng trong `features`. Ba feature hạ tầng trong bảng bên dưới vẫn dùng giá trị đã khai.
 
@@ -38,6 +39,24 @@ Bộ cài không triển khai orchestration service và Temporal. Pipeline đi k
 
 :::
 
+### Cấu hình ngoài helmfile
+
+:::note Điều kiện
+
+Helmfile từ chối `maintenance` trong `modules`. Sau khi [triển khai dịch vụ riêng](install.md), cấu hình các biến sau. Trên bản cài Helm, chart sinh lại `MODULES` của Console ở mỗi lần sync, nên đặt giá trị qua `valueOverrides.console` trong file môi trường thay vì sửa tay trên container.
+
+:::
+
+| Thành phần | Biến | Cách đặt |
+|---|---|---|
+| Console | `MODULES` | Bổ sung `maintenance` vào danh sách ID phân tách bằng dấu phẩy, ví dụ `governance,ingestion,maintenance`. Biến rỗng bật mọi mô-đun. Helmfile chuyển `modules: []` thành `none` để chỉ bật phần lõi. |
+| Console | `MAINTENANCE_URL` | URL gốc của API bảo trì, bỏ phần `/maintenance-api` khi trỏ trực tiếp tới dịch vụ. |
+| Console | `COMPUTE_SERVICE_URL` | URL gốc của Compute. Qua gateway của Console khác, giữ tiền tố `/compute-api`. |
+| Console | `ORCHESTRATOR_ENABLED`, `ORCHESTRATOR_URL` | Đặt `true` và URL dịch vụ khi dùng Pipeline độc lập với Temporal. Vẫn cần `DBT_RUNNER_URL`. |
+| User API | `PROMETHEUS_URL` | URL Prometheus cho [Platform health](health-checks.md). Để trống khi chưa triển khai giám sát. |
+| Table Maintenance | `INVENTORY_INTERVAL` | Chu kỳ quét toàn bộ, mặc định `PT30M`. Khi chọn namespace, Console lấy danh sách trực tiếp. |
+| Optimizer cục bộ | `OPTIMIZER_PARALLELISM`, `OPTIMIZER_MEMORY`, `OPTIMIZER_MEM_LIMIT` | Số tác vụ song song, heap tính bằng MB và giới hạn bộ nhớ container trong cấu hình Compose. |
+
 ## Feature hạ tầng
 
 Feature hạ tầng nằm ngoài khái niệm mô-đun và luôn khai trong `features`.
@@ -48,12 +67,11 @@ Feature hạ tầng nằm ngoài khái niệm mô-đun và luôn khai trong `fea
 | Iceberg catalog | Tắt | Cài catalog và PostgreSQL riêng. Job bootstrap đăng ký source trong Federated Query tự cài. |
 | `apisixRoutes` | `false` | Bật Job tạo upstream và route APISIX. Cần `apisix.adminUrl` và `apisix.adminKey`. |
 
-Tên khoá YAML của các feature hạ tầng:
+Ví dụ một phần cấu hình hạ tầng. Iceberg catalog mặc định tắt.
 
 ```yaml
 features:
   minio: true
-  polaris: false
   apisixRoutes: false
 ```
 
@@ -128,10 +146,9 @@ Nếu bật `compute` với dbt runner có sẵn, phải khai thêm `existing.co
 | Kapas web | 1 replica, PVC RWO | Có shared state; không tăng replica tuỳ ý. |
 | Kapas mode, cookie secure, xác nhận TLS | `development`, `false`, `false` | Phải đổi đồng bộ khi chuyển sang HTTPS production. |
 
-Ví dụ cấu hình Iceberg catalog và các Job của Federated Query:
+Các khoá con của khối Iceberg catalog dùng cho Job bootstrap Federated Query. Tên khối và vị trí đặt xem trong file môi trường mẫu `environments/deployments/example.yaml` của bộ cài.
 
 ```yaml
-polaris:
   catalog: lakehouse
   bucket: lakehouse
   federatedQuerySource: Lakehouse
@@ -201,14 +218,14 @@ dbtRunner: [appEncryptionKey, postgresPassword, postgresAdminPassword, redisPass
 # Hanas Catalog
 hanasCatalog: [databasePassword, appEncryptionKey, federatedQueryServicePat, dbtStudioClientSecret]
 # Iceberg catalog
-polaris: [databasePassword, rootClientSecret, tokenSecret]
+# databasePassword, rootClientSecret, tokenSecret
 # Ingestion
-ingestion: [databasePassword, appEncryptionKey, datahubToken]
+ingestion: [databasePassword, appEncryptionKey]
 # APISIX
 apisix: [adminKey]
 ```
 
-Các nhóm trên tương ứng: client credentials, Keycloak, Federated Query và S3, Ontology, Superset, Kapas, dbt, Hanas Catalog, Iceberg catalog, Ingestion và gateway.
+Các nhóm trên bao gồm thông tin client, Keycloak, Federated Query và S3, Ontology, Superset, Kapas, dbt, Hanas Catalog, Iceberg catalog, Ingestion và gateway. Kiểm tra thêm token kết nối Hanas Catalog trong cấu hình secret của Ingestion.
 
 Một số khoá chỉ cần khi bật tính năng liên quan, ví dụ PAT của Hanas Catalog cho nguồn chạy theo lịch hay `kapas.defaultModelApiKey` khi khai model mặc định. Ngược lại, helmfile kiểm `clientSecrets` cho mọi client đã khai, nên đừng xoá cả nhóm khi chưa kiểm tra.
 

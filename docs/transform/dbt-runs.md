@@ -75,7 +75,7 @@ Lịch và bước dbt mới mặc định chọn HEAD. Biểu mẫu chuyển sa
 
 :::caution Giới hạn hiện tại
 
-Dùng **Working copy** cho DuckDB và **Compute Engine (Spark)**. Hai loại target này chưa chạy được bản HEAD theo cơ chế trên.
+Với DuckDB, chọn **Working copy** vì tệp dữ liệu nằm trong workspace. **Compute Engine (Spark)** hỗ trợ HEAD và chạy bản đã commit trên driver riêng.
 
 :::
 
@@ -90,6 +90,8 @@ Trong **Orchestrate** → **Runs**, lọc theo dự án, trạng thái, command 
 | **Logs** | Log của lần chạy, có cập nhật trực tiếp khi run hoạt động. |
 | **run_results.json** | Artifact kết quả, nếu lần chạy tạo được. |
 
+Khi **Runs** nhận thấy một lần chạy trong danh sách vừa thành công, bị hủy hoặc lỗi, chuông sẽ thông báo, trừ khi bạn đang xem chi tiết lần chạy đó. Thông báo chỉ xuất hiện khi trang **Runs** đang mở.
+
 Chọn **Cancel run** khi run đang chạy. Bạn có thể nhập lý do trước khi xác nhận. Chi tiết run đã hủy hiển thị người hủy và lý do nếu đã ghi nhận. Lỗi hoặc hủy giữa chừng có thể để lại dữ liệu đã ghi. Kiểm tra node thành công trước khi chạy lại. Bước dbt trong Pipeline có thể tạo thêm run nếu yêu cầu được gửi lại trước khi Pipeline lưu được mã run, nên hãy kiểm tra lịch sử trước khi thử lại.
 
 ## Tạo lịch dbt
@@ -97,25 +99,43 @@ Chọn **Cancel run** khi run đang chạy. Bạn có thể nhập lý do trư�
 1. Mở **dbt Studio** → **Orchestrate** → **Schedules**, rồi chọn **New schedule**.
 2. Nhập **Schedule name** và chọn **Project**, **Command**, **Target environment** và **Model selector** theo phạm vi cần chạy.
 3. Chọn **Code to run**. Kiểm tra target có hỗ trợ chế độ đã chọn.
-4. Nhập **Cron expression** theo UTC và kiểm tra các mốc tiếp theo. Ví dụ `0 2 * * *` là 09:00 tại Việt Nam.
+4. Chọn **Time zone** và nhập **Cron expression**. Với múi giờ mặc định `Asia/Ho_Chi_Minh`, `0 9 * * *` chạy lúc 09:00 hằng ngày. Kiểm tra các mốc tiếp theo, nhất là với lịch cũ dùng UTC.
 5. Điền **Webhook URL** nếu muốn nhận POST khi run theo lịch không thành công.
 6. Bật **Active**, chọn **Create schedule** và kiểm tra lần chạy tự động đầu tiên.
 
-Lịch mới chạy tại mốc cron tiếp theo sau khi runner nhận lịch. **Run now** chạy command, selector và target đã lưu bằng **Working copy**, dưới danh tính người bấm. Để kiểm tra HEAD và quyền chạy nền, xem lần chạy tự động. Khi tạm dừng hoặc bật lại lịch dùng HEAD, hãy sửa **Active** trong **Edit schedule** và kiểm tra **Code to run** trước khi lưu. Các nút **Pause** và **Resume** trên thẻ hiện có thể đặt lại chế độ mã.
+Nếu để trống target, lịch và Step dbt trong Pipeline ưu tiên `prod`, rồi `production`. Nếu không có target chung, hãy kiểm tra target mặc định của profile.
 
-:::note Điều kiện
+Lịch bắt đầu ở mốc cron tiếp theo sau khi runner nhận lịch. **Run now** dùng lệnh, selector, target và **Code to run** đã lưu, nhưng chạy dưới danh tính người bấm. Thẻ lịch ghi nhận lần chạy này và giữ nguyên mốc cron tiếp theo. Kiểm tra lần chạy tự động để xác nhận quyền của người tạo lịch.
 
-Khi bản triển khai có Pipeline engine, dùng **Schedule with a Pipeline** để ghép dbt với ingestion, SQL hoặc Compute trong cùng lịch.
+:::caution Giới hạn hiện tại
+
+**Pause** và **Resume** trên thẻ lịch có thể đặt lại chế độ mã. Với lịch dùng HEAD, đổi **Active** trong **Edit schedule** và kiểm tra **Code to run** trước khi lưu.
 
 :::
 
-## Tối ưu và thu thập metadata
+:::note Điều kiện
 
-Runner có thể bỏ qua node đã được chứng minh không đổi. Với bảng Iceberg, quyết định dựa thêm vào metadata snapshot khi đọc được. Dùng `--rebuild-unchanged` để yêu cầu build lại hoặc `--full-refresh` khi cần làm mới toàn bộ.
+Khi bản triển khai có Pipeline engine, dùng [**Schedule with a Pipeline**](pipelines.md) để ghép dbt với ingestion, SQL hoặc Compute trong cùng lịch.
+
+:::
+
+## Khi nào dbt bỏ qua model
+
+`dbt run` và `dbt build` so sánh từng node với lần build thành công gần nhất của node đó. Với view và seed, runner kiểm tra định nghĩa, kể cả cấu hình và macro liên quan. Với bảng, incremental và snapshot trên Federated Query, runner còn đối chiếu snapshot Iceberg của đầu vào và đích. Nếu không đọc được snapshot, đầu vào thay đổi hoặc một dependency được build lại, runner thực thi node.
+
+`dbt build` vẫn chạy test của model không đổi trước khi build model phụ thuộc. **Run** trên một model trong IDE luôn yêu cầu build lại. Trong **Terminal**, dùng `--rebuild-unchanged` để bỏ qua tối ưu này hoặc `--full-refresh` khi cần làm mới toàn bộ.
+
+## Xem chất lượng dữ liệu
+
+Mẫu Data Vault có các test `dbt_expectations` cho số dòng, định dạng và tập giá trị hợp lệ. Điều chỉnh ngưỡng theo bảng, rồi chạy `dbt test` hoặc `dbt build`.
+
+1. Mở **dbt Studio** → **Quality** để xem kết quả mới nhất của từng test theo dự án và target. Bật **Include dev runs** nếu dự án có nhiều target và bạn cần xem cả `dev`.
+2. Mở test lỗi để so sánh lịch sử từng lần chạy. Đối chiếu cột, số vi phạm và thông báo với SQL của test.
+3. Sửa dữ liệu hoặc quy tắc rồi chạy lại riêng test trên cùng target nếu bạn có role dbt editor. Dùng chuông thông báo để mở lần chạy lỗi và kiểm tra lần chạy sau đã khắc phục lỗi hay chưa.
 
 :::note Điều kiện
 
-Khi dbt runner kết nối với Hanas Catalog, lệnh có ghi dữ liệu có thể gửi yêu cầu cập nhật metadata sau khi chạy. Yêu cầu chạy nền và dùng kết quả node thành công để xác định relation Federated Query cần thu thập. Tra cứu bảng trong catalog sau khi yêu cầu được xử lý.
+Khi tích hợp Hanas Catalog, chỉ lần chạy trên `prod` hoặc `production` gửi yêu cầu cập nhật metadata. Runner báo các bảng đã build thành công trên Federated Query. Test đã thực thi, kể cả test lỗi, cũng kích hoạt cập nhật assertion của dự án. Quá trình đồng bộ chạy nền.
 
 :::
 
@@ -130,7 +150,7 @@ Trường `publish_schema` của lịch chưa thực hiện publish bảng Icebe
 | Hiện tượng | Cách kiểm tra |
 |---|---|
 | Lịch dùng mã cũ | Đối chiếu commit trong log với HEAD của nhánh đang mở trong workspace. |
-| Lịch không chạy hoặc lỗi xác thực | Kiểm tra **Active**, cron UTC, lần chạy tiếp theo và credential của người tạo. |
+| Lịch không chạy hoặc lỗi xác thực | Kiểm tra **Active**, cron và múi giờ, lần chạy tiếp theo và credential của người tạo. |
 | Run chờ hoặc bị từ chối do tải | Kiểm tra lần chạy đang hoạt động và giới hạn đồng thời của runner hoặc Compute. |
 
 ## Tiếp theo

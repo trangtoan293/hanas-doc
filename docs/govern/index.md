@@ -31,9 +31,16 @@ flowchart LR
   SRC["Nguồn metadata"] --> ING["Thu thập metadata"]
   DBT["Lần chạy dbt"] -->|"Gửi yêu cầu nạp lại"| ING
   LOAD["Lần chạy Ingestion"] -->|"Catalog đọc thay đổi"| ING
+  COMP["Lần chạy Compute"] -->|"Bảng và kết quả kiểm tra"| ING
   ING --> CAT["Hanas Catalog"]
   CAT --> V["Tìm kiếm, chi tiết dataset và lineage"]
 ```
+
+## Kiểm tra một bảng trước khi sử dụng
+
+1. Mở trang [chi tiết dataset](catalog.md) và đối chiếu thời điểm cập nhật với lần nạp gần nhất. Khi dịch vụ [Table Maintenance](../query/table-maintenance.md) nhận diện được bảng và bạn có quyền xem, panel bên phải hiển thị trạng thái bảo trì.
+2. Xem **Quality** để đọc kết quả test dbt và kiểm tra Compute. Nếu một kiểm tra lỗi, lần theo [lineage](lineage.md) để xác định bảng đầu vào cần xem xét.
+3. Khi bảng hoặc kết quả mới chưa xuất hiện, nhờ admin kiểm tra **Metadata ingestion** › **Automatic updates**. Trang này cho biết lần cập nhật thành công gần nhất và nguyên nhân gián đoạn.
 
 ## Các trang trong mục
 

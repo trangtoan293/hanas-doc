@@ -23,7 +23,8 @@
           "pipeline",
           "store-iceberg",
           "store-parquet",
-          "store-object"
+          "store-object",
+          "maint"
         ],
         "note": "Dữ liệu nguồn được nạp vào bảng Iceberg, rồi chuẩn hóa bằng dbt hoặc Spark."
       },
@@ -280,7 +281,7 @@
       "id": "ing-batch",
       "type": "backend",
       "label": "Batch",
-      "sublabel": "OLake · dlt · NiFi",
+      "sublabel": "OLake · dlt",
       "pos": [
         300,
         318
@@ -330,6 +331,20 @@
       "size": [
         450,
         50
+      ]
+    },
+    {
+      "id": "maint",
+      "type": "backend",
+      "label": "Table Maintenance",
+      "sublabel": "gộp file · dọn snapshot",
+      "pos": [
+        40,
+        487
+      ],
+      "size": [
+        170,
+        56
       ]
     }
   ],
@@ -497,6 +512,13 @@
       "variant": "emphasis",
       "fromSide": "right",
       "toSide": "top"
+    },
+    {
+      "from": "maint",
+      "to": "store-iceberg",
+      "label": "gộp file",
+      "fromSide": "right",
+      "toSide": "left"
     }
   ],
   "cards": [
@@ -506,7 +528,7 @@
       "items": [
         "Stream: CDC từ cơ sở dữ liệu và Kafka",
         "Batch: full load, REST API, file theo lịch",
-        "dbt Studio và Spark chuẩn hóa dữ liệu"
+        "dbt Studio, Spark chuẩn hóa; Table Maintenance gộp file"
       ]
     },
     {

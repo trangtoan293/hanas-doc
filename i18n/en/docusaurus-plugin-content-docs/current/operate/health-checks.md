@@ -2,10 +2,41 @@
 title: Health checks and monitoring
 sidebar_label: Health checks
 sidebar_position: 11
-description: Use the smoke test, read log events, collect metrics, and watch operational signals for Hanas Data Platform.
+description: Monitor services and alerts in Platform health, verify deployments and diagnose failures on Hanas Data Platform.
 ---
 
 Use this page to verify Hanas Data Platform after an installation or upgrade, then monitor it during operation.
+
+## Monitor services in Platform health
+
+:::note Conditions
+
+Open **Operations** › **Platform health** in Hanas Console. Access requires Federated Query `ADMIN` or one of the data engineering roles `dbt-editor`, `dbt-admin`, `compute-user` or `compute-admin` on the dbt client or realm.
+
+The Console and User API images pinned in the installer include this page. Deploy Prometheus separately, set `PROMETHEUS_URL` on User API and load the alert rule groups. Configure Alertmanager to enable silences.
+
+:::
+
+:::caution Current limitations
+
+The Helm installer does not include Prometheus or set `PROMETHEUS_URL`, so the page reports monitoring as off until you deploy monitoring separately. The current monitoring bundle reads container metrics through Docker on a single host and does not support Kubernetes: the **Services** list, restart counts, per-container alerts and Docker disk analysis do not reflect pods.
+
+:::
+
+1. In **Summary**, select 1 hour, 6 hours, 24 hours or 7 days. Check when data starts and when the page last refreshed. Use **Pause** to hold the view during an investigation, then **Resume**.
+2. Check failed runs over the last 24 hours. Console reads outcomes from each module’s API with your session. Where permitted, select **Mine only** or **Everyone** to change the scope for dbt and Pipelines. A `≥` indicates that the list reached its loading limit. Totals may be incomplete if a module fails to respond.
+3. Open **Services** and sort by CPU, memory or restarts. Read the sparklines on each row, then select a service to compare current usage, peaks and limits. CPU and memory charts preserve the peak within each sampling interval.
+4. Compare the Federated Query and Keycloak HTTP probes with the time of failure. Probes measure availability and latency. If the probes succeed but queries fail, check **Jobs**, executors and Reflections within your access rights.
+
+Data engineers see only Hanas containers. Federated Query administrators also see other containers on the host, object-specific alerts and Docker disk usage. When a disk fills up, open **What fills the disk (Docker)** and compare images, containers, volumes and build cache. Reclaimable space is an estimate. Identify volumes holding persistent data before cleanup.
+
+### Interpret and silence alerts
+
+Under **Alerts**, distinguish a `pending` condition still within its waiting period from a firing alert. Read the summary and response guidance in Vietnamese or English according to your Console language. Check the number of loaded rule groups before treating an empty list as a healthy system.
+
+For planned work, a Federated Query administrator selects **Silence**, sets a duration and enters a reason. This hides matching alerts for everyone. Use **Lift silence** to end it early. Check **Alert history** for the chosen range and review the silence history to see who acted and when.
+
+The **Home** panel lists unresolved run failures from the past 24 hours. Open the **Notifications** bell for more failures within your scope. See [Sharing and notifications](../govern/sharing.md).
 
 ## Smoke test
 
@@ -41,7 +72,7 @@ These cases cover what the smoke test does not. Add them to acceptance.
 5. With `governance`: run a metadata source, check lineage, and verify per-role visibility.
 6. With `ingestion`: run a flow into a test target, then check status, logs, and checkpoints.
 7. With `compute`: create a test Spark run, check driver, executors, quota, and admission policy; stop it and confirm logs remain readable.
-8. With `polaris`: create an Iceberg table in SQL Studio, check snapshots and time travel, and confirm the catalog admin UI sign-in works.
+8. If the Iceberg catalog is enabled, read a sample table and check its snapshots. Try signing in to the admin UI if that UI is also enabled.
 9. Restore a backup into a separate environment and repeat the cases above. A dump file is not proof the backup works.
 
 The dbt probe is mostly TCP, so Ready does not prove business dependencies work.
@@ -71,12 +102,15 @@ Example queries in a central log system:
 
 ## Metrics
 
-The dbt runner, Compute, and Ingestion expose `/actuator/prometheus`. The Iceberg catalog has a separate management port for health checks, not a Prometheus endpoint. The chart creates no ServiceMonitor, so configure scraping with your monitoring stack.
+Scrape `/actuator/prometheus` internally for dbt runner, Compute, Ingestion and the standalone orchestrator when deployed. Check each scrape target in Prometheus. The Iceberg catalog uses a separate management port for health probes.
 
 Useful metrics:
 
 | Metric | Source | Use |
 |---|---|---|
+| `dbt_runs_finished_total{kind,status,trigger}` | dbt runner | Distinguish dbt and in-project Pipeline outcomes by trigger. |
+| `orchestrator_runs_finished_total{status,trigger}` | Orchestration service | Track standalone Pipeline outcomes by trigger. |
+| `ingest_freshness_allowed_seconds` | Ingestion | Schedule-based lag allowance for each flow. |
 | `compute_runs_active` | Compute | Active runs and sessions against the concurrency limit. |
 | `compute_runs_finished_total{status,trigger}` | Compute | Failure rate by trigger, separating watched and unattended runs. |
 | `compute_stream_jobs_running` | Compute | Running streaming jobs. |
@@ -84,7 +118,18 @@ Useful metrics:
 | `ingest_watermark_lag_seconds{lane}` | Ingestion | Watermark lag against the source. |
 | `ingest_runs_active{status}` | Ingestion | Queued or running runs. |
 
-Sample alert rules for Compute and Ingestion are in the product's technical documentation. They are a starting point; tune thresholds to your SLA.
+### Bundled Prometheus rule groups
+
+| Group | Signals |
+|---|---|
+| `platform` | Missing containers, memory pressure, restarts, JVM heap, disk usage reaching 85% or 95%, scrape failures. |
+| `dbt` | Scheduled dbt failures and in-project Pipeline failures. |
+| `orchestrator` | Standalone Pipeline failures triggered by cron or an upstream run. |
+| `endpoints` | Unavailable or slow Federated Query or Keycloak endpoints. |
+| `ingestion` | Repeated failures, stopped flows, stale data, stream lag or queue growth. |
+| `compute` | Failed runs, high utilization or a drop in running streaming jobs. |
+
+For batch flows, `IngestionStale` fires when watermark lag exceeds the schedule-based allowance for 10 continuous minutes. Check the last two scheduled occurrences, even if runs succeeded without bringing in new complete data. Paused and manual-only flows do not raise this alert.
 
 :::note Condition
 
@@ -109,6 +154,8 @@ When sharing logs for support, never include Secret contents.
 
 ## Collecting diagnostics
 
+Administrators can open **Settings** › **System** › **Support** › **Platform diagnostics**. Check Federated Query and enabled services including Ingestion, the orchestrator, dbt runner, Compute and Hanas Catalog. Use **Copy report** and review the contents before sharing.
+
 Use the bundled script instead of gathering logs by hand:
 
 ```bash
@@ -121,7 +168,7 @@ A release that fails during `helmfile sync` runs the script once automatically. 
 
 :::caution Current limitations
 
-The installer has no centralized monitoring, dashboards, or alerting. Deploy your own monitoring stack and define alert thresholds.
+Helmfile does not deploy the monitoring stack. The sample Alertmanager configuration stores silences without delivering external notifications. Configure and test receivers before relying on them for on-call coverage.
 
 :::
 

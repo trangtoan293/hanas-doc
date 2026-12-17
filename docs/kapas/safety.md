@@ -39,7 +39,7 @@ Mỗi người dùng có không gian làm việc, lịch sử chat và memory ri
 
 ## SQL chỉ đọc
 
-Các tool truy vấn của Hanas Analyst và SQL Copilot chỉ chấp nhận câu lệnh `SELECT` hoặc `WITH`:
+Các tool truy vấn của Hanas Analyst và SQL Agent chỉ chấp nhận câu lệnh `SELECT` hoặc `WITH`:
 
 1. Từ khóa thay đổi dữ liệu hoặc quyền (như `INSERT`, `UPDATE`, `DELETE`, `DROP`, `CREATE`, `ALTER`, `TRUNCATE`, `MERGE`, `GRANT`, `REVOKE`) bị chặn.
 2. Câu lệnh thiếu `LIMIT` được thêm `LIMIT 100`.
@@ -62,21 +62,23 @@ Khi không gian thực thi từ xa tắt, bạn không nên mô tả triển kha
 
 Hầu hết agent dữ liệu của Hanas tắt shell, Python, file và trình duyệt trong template. Hanas Analyst khai báo không đầy đủ nên có thể dùng một số tool mặc định như chạy Python; quản trị viên nên rà soát tool bật cho từng agent trong Kapas Console.
 
+Khi bạn chọn một ontology, Kapas dùng workspace của chat cho các tool đọc ontology. Quyền đọc bảng vẫn do Federated Query kiểm tra. Với Pipeline Agent, yêu cầu sửa có thể lưu ngay bản nháp đang mở. Hãy kiểm tra bản nháp trước khi publish.
+
 ## Phê duyệt và kiểm soát tool
 
-Kapas có cơ chế chính sách cho tool với các kết quả cho phép, từ chối, hỏi xác nhận. Mỗi agent có mức phê duyệt mặc định và mỗi cuộc trò chuyện có thể chọn mức riêng bằng nút ở chân ô nhập:
+Mở **Tool Execution Security** dưới ô nhập trong panel AI để chọn mức phê duyệt cho chat hiện tại. Nếu bạn chưa chọn, panel hiển thị mức mặc định của agent.
 
 | Mức | Hành vi |
 |---|---|
-| **Strict** | Mọi lời gọi tool đều cần phê duyệt. |
-| **Smart** | Tool rủi ro thấp tự chạy; tool rủi ro trung bình trở lên cần phê duyệt. |
-| **Auto** | Chỉ tool được đánh dấu cần phê duyệt mới hỏi; mặc định của phần lớn agent. |
-| **Off** | Không hỏi; lớp kiểm tra phê duyệt bị bỏ qua. |
+| **Strict Mode** | Mọi lời gọi tool đều cần phê duyệt. |
+| **Smart Mode** | Tool rủi ro thấp tự chạy; tool rủi ro trung bình trở lên cần phê duyệt. |
+| **Auto Mode** | Chỉ tool được đánh dấu cần phê duyệt mới hỏi; mặc định của phần lớn agent. |
+| **Off Mode** | Không hỏi; lớp kiểm tra phê duyệt bị bỏ qua. |
 
 Một số điểm cần biết:
 
 - Chỉ dẫn "luôn hỏi trước khi tạo" trong prompt chỉ định hướng cho mô hình, không phải cổng bắt buộc.
-- Nhiều tool ghi mặc định ở chế độ cho phép. Nếu mức phê duyệt đặt là **Off**, kiểm tra quyền bị bỏ qua hoàn toàn.
+- **Off Mode** cho mọi lời gọi tool chạy thẳng, không qua chính sách duyệt của Kapas; sandbox vẫn áp dụng. Dịch vụ đích kiểm tra quyền theo danh tính mà tool dùng (xem bảng danh tính ở trên).
 - Ứng dụng nhúng nhận sự kiện yêu cầu phê duyệt qua SSE và phải hiển thị cho người dùng, xem [Kapas API](../develop/kapas-api.md).
 
 Nếu cần cổng xác nhận chắc chắn cho thao tác ghi, hãy đặt mức phê duyệt ở cấp triển khai hoặc agent và kiểm thử trước khi dùng thật.
@@ -103,7 +105,7 @@ Kapas có module guardrails (che PII, kiểm tra đầu vào và đầu ra) và 
 1. Dùng SSO Keycloak cho mọi người dùng Kapas; không dùng tài khoản dùng chung.
 2. Giữ quyền dữ liệu chặt tại Federated Query; xem như Kapas có đúng quyền của người dùng đang hỏi.
 3. Rà soát tool bật cho từng agent; tắt tool không cần.
-4. Đặt mức phê duyệt mặc định phù hợp; hạn chế để người dùng chọn **Off** với agent có tool ghi.
+4. Đặt mức phê duyệt mặc định phù hợp; hạn chế để người dùng chọn **Off Mode** với agent có tool ghi.
 5. Với tích hợp nhúng, kiểm tra host gửi đúng token người dùng cuối.
 6. Theo dõi mức dùng token và lịch sử job tại Federated Query để audit.
 

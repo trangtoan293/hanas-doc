@@ -1,7 +1,7 @@
 ---
 title: Accelerate queries with Reflections
 sidebar_label: Reflections
-sidebar_position: 4
+sidebar_position: 5
 description: Use Raw and Aggregation Reflections to speed up repeated queries, configure refresh, and monitor status.
 ---
 

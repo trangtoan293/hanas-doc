@@ -41,7 +41,7 @@ Nhóm **System** > **Preferences** có các công tắc toàn cục: **AI Featur
 
 - Tài khoản có quyền quản trị (role `admin`) và role `realm-management` với quyền quản lý user để thao tác trên Keycloak.
 - Hanas Console, User API, Keycloak và Federated Query đang hoạt động.
-- Với mô-đun tương ứng: role `ontology-admin`, `ingest-admin` hoặc quyền quản trị của Hanas Catalog.
+- Tùy mô-đun, cần `ontology-admin`, `ingest-admin`, `maintenance-admin` hoặc quyền quản trị Hanas Catalog.
 
 Nếu token thiếu role `realm-management`, giao diện hiện cảnh báo và thao tác tạo, sửa, xoá user sẽ bị Keycloak trả `403`.
 
@@ -71,6 +71,24 @@ Tab **Roles** còn có chức năng đồng bộ thành viên role từ Keycloak
 Gán role theo ứng dụng, ví dụ `ontology-editor` cho người thiết kế ontology, `dbt-editor` cho người chạy dbt, `data-governance-editor` cho người quản trị metadata, `compute-user` cho người chạy Spark. Danh sách role đầy đủ nằm ở [Xác thực và SSO](identity.md).
 
 Khi bật giao diện quản trị Iceberg catalog, cấp role ứng dụng và tạo principal trùng tên đăng nhập trong catalog. Job bootstrap tạo principal cho tài khoản quản trị ban đầu.
+
+### Kiểm tra quyền bảo trì và giám sát
+
+:::note Điều kiện
+
+Khi có mô-đun `maintenance`, tạo hoặc kiểm tra realm role `maintenance-viewer` và `maintenance-admin` trong Keycloak. Kiểm tra cả role kế thừa từ các composite role trước khi cấp quyền.
+
+:::
+
+- Để người dùng sửa lịch một bảng, kiểm tra quyền `ALTER` trên bảng trong Federated Query. Người bật lịch đầu tiên không có quyền sở hữu riêng. `maintenance-viewer` mở rộng phạm vi đọc tới mọi catalog.
+- Chỉ cấp `maintenance-admin` cho người cần quản lý mọi bảng, đổi chính sách giữ snapshot, quản lý optimizer hoặc rollback.
+- Với **Platform health**, thử bằng tài khoản có `dbt-editor`, `dbt-admin`, `compute-user` hoặc `compute-admin` trên realm hoặc client dbt. Kiểm tra riêng quyền tạm tắt cảnh báo bằng tài khoản Federated Query `ADMIN`.
+
+:::caution Giới hạn hiện tại
+
+Khi Federated Query không kiểm soát truy cập và bỏ qua danh sách quyền, mọi người dùng có thể sửa lịch trên bảng họ thấy. Kiểm tra bằng tài khoản hạn chế trước khi bật [Table Maintenance](../query/table-maintenance.md).
+
+:::
 
 ## Kiểm tra quyền
 

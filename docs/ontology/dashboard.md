@@ -20,7 +20,7 @@ Bản triển khai cần bật mô-đun Ontology. Để tạo hoặc sửa compo
 1. Mở **Ontology** > **Dashboard** trong Hanas Console.
 2. Chọn **Open dashboard** cho project đã publish. Console mở trực tiếp khi chỉ có một project có deployment active.
 3. Chọn **Edit**. Chế độ này mở danh sách **Components** và các công cụ chỉnh sửa tile trên trang.
-4. Mở panel AI và yêu cầu **Ontology Dashboard** dựng component. Ví dụ, yêu cầu một bảng số lượng tài khoản mở theo tháng, chọn được chi nhánh.
+4. Mở panel **AI Agent** dùng chung và yêu cầu **Ontology Dashboard** dựng component. Ví dụ, yêu cầu một bảng số lượng tài khoản mở theo tháng, chọn được chi nhánh.
 5. Kiểm tra component đã lưu trong **Components**. Nếu agent chưa đặt component lên trang, chọn **Add to dashboard** hoặc kéo component vào lưới.
 
 Component gồm mã hiển thị, thư viện khai báo và truy vấn chính nếu cần. Mỗi tile là một vị trí của component trên trang. Bạn có thể kéo tiêu đề để đổi thứ tự hoặc chọn kích thước trong **Tile width** và **Tile height**. Layout được lưu tự động. Chọn **Done** để trở về chế độ xem toàn trang.
@@ -56,9 +56,19 @@ WHERE ({{branch}} IS NULL OR branch_code = {{branch}})
 
 Với `dashboard.query` trong tile, SQL mặc định trả tối đa 200 dòng và có thể yêu cầu tối đa 500 dòng. Truy vấn `list` giới hạn 200 dòng mỗi lượt, còn `aggregate` giới hạn 500 nhóm.
 
-Runtime trả cờ `truncated` để component ghi chú khi kết quả có thể chưa đầy đủ: giao diện không tự gắn nhãn cắt lên tile. Khi yêu cầu component, nêu rõ cần hiển thị ghi chú này và tính tổng hoặc tỷ lệ bằng truy vấn tổng hợp riêng. Với danh sách phân trang, component có thể dùng `next_cursor` để lấy trang tiếp theo.
+Khi `truncated` là `true`, component cần ghi chú rằng kết quả có thể chưa đầy đủ. Với `list`, cờ này cho biết còn trang tiếp theo qua `next_cursor`. Với `aggregate`, cờ bật khi số nhóm đạt giới hạn. Hãy yêu cầu agent hiển thị ghi chú và tính tổng hoặc tỷ lệ bằng truy vấn riêng trên toàn bộ dữ liệu.
 
 Mỗi tile gọi tối đa 10 truy vấn trong 10 giây và mỗi lời gọi chờ tối đa 30 giây; vượt các giới hạn này tile nhận lỗi thay vì treo.
+
+## External action trên tile (Preview)
+
+Một component có thể khai báo các action được phép gọi bằng `dashboard.action`. Console kiểm tra tên action theo danh sách đã khai báo. Chức năng này tách biệt với `dashboard.query`, vốn chỉ đọc dữ liệu theo quyền người xem.
+
+:::note Điều kiện
+
+Ontology cần dịch vụ writeback để kiểm tra quyền khi lưu component có khai báo action. Bản Console hiện tại chưa bật chạy external action trên tile. Nếu chỉ cần xem dữ liệu, hãy bỏ khai báo action. Xem [Action và yêu cầu thay đổi](actions.md).
+
+:::
 
 ## Cách ly và thư viện
 

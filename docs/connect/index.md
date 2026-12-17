@@ -24,6 +24,8 @@ flowchart LR
   Q --> S["SQL Studio"]
 ```
 
+**Connections** tập hợp nguồn Federated Query, lakehouse và các kết nối chỉ dùng cho Ingestion. Xem số luồng đang dùng kết nối trước khi sửa. Nếu chọn REST API, hãy kiểm tra cách API trả danh sách bản ghi và phân trang để nạp đủ dữ liệu.
+
 Với bảng database tương thích, mở **Load into Lakehouse** từ panel chi tiết để chuyển sang wizard với nguồn và bảng đã chọn. Dữ liệu đích cập nhật theo kết quả từng run, kể cả khi nguồn được đọc bằng CDC.
 
 :::note Điều kiện
@@ -38,8 +40,10 @@ Bản triển khai cần bật mô-đun Ingestion để hiển thị **Ingestion
 |---|---|
 | [Nguồn dữ liệu truy vấn trực tiếp](./data-sources.md) | Thêm source, cấu hình metadata, định dạng tệp và xem trước bảng. |
 | [Tải tệp lên](./file-upload.md) | Lưu tệp cục bộ thành dataset trong home space từ **SQL Studio**. |
-| [Nạp dữ liệu vào lakehouse (Ingestion)](./ingestion.md) | Chọn engine, kiểm tra nguồn và đích, cấu hình bảng và chia sẻ luồng nạp. |
+| [Nạp dữ liệu vào lakehouse (Ingestion)](./ingestion.md) | Chọn mục tiêu nạp, kiểm tra nguồn và đích, cấu hình bảng và chia sẻ luồng. |
 | [Lịch chạy, checkpoint và chạy lại](./ingestion-schedules.md) | Đặt lịch, theo dõi watermark, đọc log và khôi phục run thất bại. |
+
+Để chạy dbt sau khi nạp thành công, đặt hai Step trong cùng một [Pipeline](../transform/pipelines.md) dùng engine Temporal. Kiểm tra lịch riêng của luồng để tránh chạy trùng.
 
 ## Tiếp theo
 

@@ -23,9 +23,9 @@ flowchart LR
 
 :::note Requirements
 
-The Pipeline module and access to **Dev Tools** determine whether **Pipelines** appears. This guide uses the Temporal engine. Enable it in Console and deploy the orchestration service with Temporal and PostgreSQL. The current Helm bundle deploys the legacy engine through the dbt service. With only the legacy engine, **Pipelines** opens a canvas associated with a dbt or Compute project.
+The Pipeline module and access to **Dev Tools** determine whether **Pipelines** appears. This guide uses the Temporal engine. Enable it in Console and deploy the orchestration service with Temporal and PostgreSQL. With only the legacy engine, **Pipelines** opens a canvas associated with a dbt or Compute project. The Helm installer does not yet install the orchestration service or Temporal, so Helm installs have only the legacy engine.
 
-To create a Pipeline, you need the editor role. The owner or a Pipeline administrator edits the definition, schedule, notifications, and execution identity. See [Sharing and notifications](../govern/sharing.md) for permissions to view, run, or take ownership.
+Creating a Pipeline requires the editor role. Editors with **Can edit** can change, test, and publish the draft. Only the owner or an administrator can change schedules, notifications, and execution identity or delete the Pipeline. See [Sharing and notifications](../govern/sharing.md).
 
 :::
 
@@ -40,11 +40,11 @@ To create a Pipeline, you need the editor role. The owner or a Pipeline administ
 7. Choose **Publish** to make the draft available for regular runs.
 8. Choose **Run now**, then open the run in **Runs** to follow the results.
 
-**Run now**, schedules, and backfills use the published version. To try a saved draft, the owner or an administrator can choose **Run the draft** from the menu next to **Run now**. On Steps that offer **Test this task**, you can run the Step by itself with its current settings and sample **Start** inputs. The test has no results from preceding Steps and can write real data.
+**Run now**, schedules, and backfills use the published version. Editors can choose **Run the draft** next to **Run now** to try the saved draft. Testing an individual Step uses its current settings and sample **Start** inputs. This test has no upstream results and can write real data.
 
 | Step | Main settings |
 |---|---|
-| **Ingestion** | Select a flow in **Ingestion flow**. The Step starts the flow and waits for its result. Later Steps can use `rows_written`. |
+| **Ingestion** | Select a flow in **Ingestion flow**. The Step runs the flow as the Pipeline owner and waits for its result. Later Steps can use `rows_written`. |
 | **dbt** | Select a project, command, target, and selector. New Steps select the committed version by default. See [Run and schedule dbt](dbt-runs.md) for code version options. |
 | **SQL (Hanas)** / **SQL loop** | Enter a SQL statement, or enter a query that returns a list and a statement to process each item. |
 | **Python** | Select a project and configure Python code or a file. |
@@ -54,22 +54,41 @@ To create a Pipeline, you need the editor role. The owner or a Pipeline administ
 
 :::note Requirements
 
-**dbt** and **Python** Steps require the dbt Studio module. **Ingestion** requires the Ingestion module and a flow owned by the Pipeline owner. To add **Spark**, you need the Compute module and permission to run Compute. To execute the Step, the Pipeline owner needs permission to run Compute and **Can edit** access to the project. Spark Steps use the production target by default. See [Compute](compute.md).
+**dbt** and **Python** Steps require the dbt Studio module. **Ingestion** requires the Ingestion module. Choose a flow owned by the Pipeline owner or check [direct run access](../connect/ingestion-schedules.md) if the owners differ. If **Spark** is disabled, read the reason in the menu. Adding it requires Compute and the `compute-user` role or higher. To execute the Step, the Pipeline owner needs permission to run Compute and **Can edit** access to the project. Spark Steps use the production target by default. Notebook schedules created in Compute pass widget values to the `.ipynb` file. See [Compute](compute.md).
 
 :::
 
-## Branches, retries, and reruns
+## Inputs, branches, and results
 
-Use **Run if** to decide how to evaluate dependencies. **All dependencies succeeded** is the default for new processing Steps. Use **None failed, at least one succeeded** to join condition branches, **All done (any outcome)** for cleanup, or **At least one failed** for error handling. A Step directly attached to an unselected condition branch is skipped. **If/else condition** takes the first matching branch. Place `ELSE` last to handle cases where no condition matches.
+1. On **Start**, define a numeric input called `min_rows` with a default for scheduled runs.
+2. Add **If/else condition** after **Ingestion**. Select the flow's `rows_written`, the `≥` operator, and **Variable to compare with** to compare it with `min_rows` from **Start**. You can also compare with a constant or an earlier Step's output.
+3. Connect the branch with enough data to dbt. Put `ELSE` last for insufficient data. The first matching branch wins.
+4. Use **Insert variable** in supported fields. On the **Returned result** end node, use **Add output** to name a result and select a value from an earlier Step.
 
-In **Retries & timeout**, enable **Retry on failure** for recoverable failures. **Max attempts (incl. the first)** includes the initial attempt. You can set the wait, backoff coefficient, and per-attempt timeout. The engine ends the Step on a timeout or permanent error. An **on failure** edge is evaluated only after the Step has finished with an error following the applicable attempts.
+In **Task graph**, each **Depends on** row specifies an earlier Step and a required outcome such as **succeeded**, **failed**, or a branch. Normally all rows must match. Where branches rejoin, the editor automatically allows unselected branches to be skipped if at least one branch succeeds and none fail.
 
-In **Runs**, open a run to inspect Step statuses, outputs, and logs by attempt. **Re-run** creates a new run and reuses successful results when the Step configuration and its dependencies qualify for reuse. **Rerun from here** forces the selected Step and downstream Steps to run again. Check that data writes can safely be repeated before retrying or backfilling.
+### Work on the canvas
+
+In **Advanced canvas**, right-click a node or arrow to open its action menu. Drag Steps into a Group to move them together. An incoming arrow connects to all Steps with no internal predecessors. An outgoing arrow starts at every Step with no internal successors. For example, two independent Steps in a Group inherit the same incoming dependency. The next Step waits for both results.
+
+When running on the canvas, follow live node states and open the run panel to track progress. Under **Runs**, select a run and Step, then open **Output** to see the returned values.
+
+## Retries and partial reruns
+
+Under **Retries & timeout**, enable **Retry on failure** for temporary errors. **Max attempts (incl. the first)** counts the initial attempt. Set the wait and timeout per attempt. An **on failure** arrow leads to error handling once the Step has failed and no applicable retries remain.
+
+**Re-run** creates a new run. Review and edit parameters before confirming. The Pipeline can reuse successful results when the configuration, dependencies, and upstream results qualify.
+
+:::caution Current limitations
+
+Changing parameters can still leave earlier results in place. If you change the data date, select **Rerun from here** on the first Step that must be recalculated to rerun it and its dependents. Check for duplicate writes first.
+
+:::
 
 ## Schedules and notifications
 
 1. Open **Tasks** and turn on **Schedule & notifications** if the side panel is hidden.
-2. Under **Schedule & triggers**, choose **Add schedule** or **Edit**.
+2. Under **Schedule**, choose **Add schedule** or **Edit**.
 3. Choose a frequency or enter a cron expression. Set a date range and an overlap policy if needed.
 4. Choose **Save**.
 5. Check the time zone and upcoming run times in the summary. The Console schedule editor saves schedules with the engine's default time zone.
@@ -77,7 +96,13 @@ In **Runs**, open a run to inspect Step statuses, outputs, and logs by attempt. 
 
 **Backfill** previews scheduled dates in a time range before you confirm the runs. The Pipeline needs a cron schedule and a published version. If **Start** has a required input, give it a default so scheduled runs can start.
 
-**Schedule with a Pipeline** in the Ingestion, dbt Studio, and Compute scheduling screens opens the **Pipelines** list. Create and configure the Pipeline there. Opening the link keeps existing schedule settings. If the Pipeline takes over ingestion scheduling, set the flow to **Manual only** to avoid duplicate runs.
+**Schedule with a Pipeline** in Ingestion and dbt Studio opens **Pipelines** and leaves independent schedules intact. When switching over, set the flow to **Manual only** and pause the corresponding dbt schedule to avoid duplicate runs. [Compute](compute.md) creates a single-Step Spark Pipeline when you save a new schedule.
+
+:::note Requirements
+
+When Kapas is enabled and you have the relevant access, use [Pipeline Agent](../kapas/agents.md) to explain a run, review schedules, or edit a draft. Review changes before publishing.
+
+:::
 
 ## Execution identity and service accounts
 
@@ -103,7 +128,7 @@ Ingestion and Spark Steps require **Runs as** to be **Pipeline owner**. The engi
 | An ingestion flow is paused or has an active run | Open the flow to resume it or check its own schedule and current run. |
 | **Spark** is unavailable or a Spark Step is rejected | Check the Compute role, project access, and **Runs as** identity. |
 | A scheduled run uses an earlier configuration | Check the published version in **Versions**. |
-| A Step is skipped | Check the selected condition branch and the Step's **Run if** rule. |
+| A Step is skipped | Check the selected condition branch and the Step's **Depends on** rule. |
 
 ## Next steps
 

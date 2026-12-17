@@ -88,6 +88,23 @@ Compute khởi tạo quota requests `16 CPU`, `64Gi RAM`, tối đa `40` pod. Li
 
 Khi nâng release, chart đọc lại spec của ResourceQuota và LimitRange đã tồn tại. Để đổi hạn mức, dùng **Settings** > **System** > **Compute** hoặc cập nhật hai tài nguyên trong namespace Compute.
 
+## Tài nguyên cho bảo trì và giám sát
+
+:::note Điều kiện
+
+Mô-đun `maintenance` dùng [dịch vụ triển khai riêng](install.md). Các giá trị dưới đây lấy từ cấu hình Compose mẫu. Bản triển khai hiện có ở dạng Docker Compose, chưa có cấu hình Kubernetes.
+
+:::
+
+| Thành phần | Cấu hình tham chiếu |
+|---|---|
+| API `table-maintenance` | Giới hạn bộ nhớ `1g` |
+| Bộ lập lịch bảo trì | JVM heap tối đa 2048 MB |
+| Optimizer cục bộ | Heap 4096 MB, giới hạn container `6g`, 2 tác vụ song song |
+| PostgreSQL 16 | Volume bền vững cho trạng thái bộ lập lịch và lịch sử thay đổi |
+
+Tính thêm dung lượng tạm cho file mới vì snapshot cũ có thể vẫn tham chiếu file trước khi gộp. Theo dõi số lần chạy chờ, CPU và bộ nhớ trong **Settings** › **Optimizers** của Table Maintenance. Khi bật [Platform health](health-checks.md), dự trù riêng tài nguyên cho Prometheus, Alertmanager và các exporter.
+
 ## Cách dùng số liệu để sizing
 
 Cộng request theo số replica thực tế của từng release đã chọn. Tính thêm tài nguyên đỉnh của Job, init container, rollout, workload Spark và thành phần hạ tầng của cụm.

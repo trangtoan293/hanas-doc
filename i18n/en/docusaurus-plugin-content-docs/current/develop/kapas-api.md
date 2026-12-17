@@ -89,11 +89,15 @@ curl -N -X POST "https://<kapas-host>/api/agents/project-copilot/embed/chat" \
   }'
 ```
 
-A template can require `meta.app` parameters; for example, Project Copilot needs `project_id`. Every template accepts `meta.app` after its type and characters are checked.
+A template can require `meta.app` parameters; for example, Data Modeling Agent needs `project_id`. Every template accepts `meta.app` after its type and characters are checked.
+
+Display names can differ from template IDs. The example uses `project-copilot` for Data Modeling Agent. For a template without a binding, such as Dashboard Agent, supply both `agent_id` and `session_id` to `ensure`. Omitting either ID or calling `resolve` for an unbound template returns HTTP 400.
+
+To scope ontology queries, send the published workspace slug in `meta.app.workspace` on every turn, for example `{"app":{"workspace":"retail"}}` inside `meta`. Kapas uses this value in preference to a workspace supplied by the model to an ontology read tool. Check access and keep the workspace consistent throughout the chat.
 
 :::note Requirements
 
-The embed channel exists only on agents that declare the `embed` channel: all system agents except Hanas Analyst. Hanas Analyst is used only in Kapas Console.
+Use this API only with agents that enable the `embed` channel. Hanas Analyst supports Console chat but does not declare the embed channel.
 
 :::
 

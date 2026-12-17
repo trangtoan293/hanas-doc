@@ -2,10 +2,41 @@
 title: Kiểm tra sức khỏe và giám sát
 sidebar_label: Kiểm tra sức khỏe
 sidebar_position: 11
-description: Cách dùng smoke test, đọc sự kiện log, thu thập metrics và theo dõi các tín hiệu vận hành của Hanas Data Platform.
+description: Theo dõi dịch vụ và cảnh báo trên Platform health, kiểm tra sau triển khai và chẩn đoán lỗi trên Hanas Data Platform.
 ---
 
 Trang này giúp bạn xác nhận Hanas Data Platform hoạt động sau cài đặt hoặc nâng cấp, rồi theo dõi trạng thái hằng ngày.
+
+## Theo dõi trên Platform health
+
+:::note Điều kiện
+
+Mở **Operations** › **Platform health** trong Hanas Console. Trang dành cho quản trị viên Federated Query (`ADMIN`) và data engineer có một trong các role `dbt-editor`, `dbt-admin`, `compute-user`, `compute-admin` trên client dbt hoặc realm.
+
+Image Console và User API ghim trong bộ cài đã có trang này. Triển khai Prometheus riêng, đặt `PROMETHEUS_URL` cho User API và nạp các nhóm luật cảnh báo. Cấu hình Alertmanager để dùng chức năng tạm tắt cảnh báo.
+
+:::
+
+:::caution Giới hạn hiện tại
+
+Bộ cài Helm chưa kèm Prometheus và chưa đặt `PROMETHEUS_URL`, nên trang báo chưa bật cho tới khi bạn triển khai giám sát riêng. Bộ giám sát hiện có đọc số liệu container qua Docker trên một máy chủ, chưa hỗ trợ Kubernetes: danh sách **Services**, số lần khởi động lại, cảnh báo theo container và phân tích đĩa Docker chưa phản ánh các pod.
+
+:::
+
+1. Trong **Summary**, chọn khoảng 1 giờ, 6 giờ, 24 giờ hoặc 7 ngày. Kiểm tra thời điểm bắt đầu có dữ liệu và lần làm mới gần nhất. Dùng **Pause** để giữ nguyên số liệu khi điều tra, sau đó chọn **Resume**.
+2. Kiểm tra các lần chạy lỗi trong 24 giờ. Console lấy kết quả từ API của từng mô-đun bằng phiên của bạn. Khi có quyền, dùng **Mine only** hoặc **Everyone** để đổi phạm vi dbt và Pipeline. Ký hiệu `≥` cho biết danh sách đã chạm giới hạn tải. Nếu một mô-đun không phản hồi, tổng số có thể thiếu.
+3. Mở **Services** và sắp xếp theo CPU, bộ nhớ hoặc số lần khởi động lại. Đọc biểu đồ nhỏ trên từng dòng rồi chọn dịch vụ để so sánh giá trị hiện tại, đỉnh và giới hạn. Biểu đồ CPU và bộ nhớ giữ giá trị đỉnh trong từng khoảng lấy mẫu.
+4. Đối chiếu probe HTTP của Federated Query và Keycloak với thời điểm lỗi. Probe đo khả năng phản hồi và độ trễ. Nếu probe thành công nhưng truy vấn vẫn lỗi, kiểm tra **Jobs**, executor và Reflection trong phạm vi bạn được xem.
+
+Data engineer chỉ thấy các container của Hanas. Quản trị viên Federated Query còn thấy các container khác trên máy, cảnh báo riêng từng đối tượng và phân tích đĩa Docker. Khi đĩa sắp đầy, mở **What fills the disk (Docker)**, so sánh image, container, volume và build cache. Dung lượng có thể thu hồi là ước tính. Xác minh volume nào đang giữ dữ liệu trước khi dọn.
+
+### Đọc và tạm tắt cảnh báo
+
+Trong **Alerts**, phân biệt cảnh báo đang chờ đủ thời gian (`pending`) và cảnh báo đã kích hoạt. Đọc tóm tắt và hướng dẫn xử lý bằng tiếng Việt hoặc tiếng Anh theo ngôn ngữ Console. Kiểm tra số nhóm luật đã nạp trước khi kết luận hệ thống bình thường.
+
+Khi bảo trì theo kế hoạch, quản trị viên Federated Query chọn **Silence**, đặt thời hạn và nhập lý do. Cảnh báo khớp điều kiện sẽ bị ẩn với mọi người. Dùng **Lift silence** để kết thúc sớm. Xem **Alert history** theo khoảng đã chọn và kiểm tra lịch sử tạm tắt để biết ai đã thực hiện và khi nào.
+
+Trên **Home**, panel lỗi liệt kê các lần chạy chưa phục hồi trong 24 giờ. Mở chuông **Notifications** để xem thêm các lỗi thuộc phạm vi của bạn. Xem [Chia sẻ và thông báo](../govern/sharing.md).
 
 ## Smoke test
 
@@ -71,12 +102,15 @@ Ví dụ truy vấn theo run trên hệ thống log tập trung:
 
 ## Metrics
 
-Thu thập `/actuator/prometheus` của dbt runner, Compute và Ingestion từ mạng nội bộ. Cấu hình scrape trong hệ thống giám sát và xác nhận từng endpoint trả metrics. Cổng quản trị Iceberg catalog còn phục vụ các probe sức khỏe riêng.
+Thu thập `/actuator/prometheus` qua mạng nội bộ của dbt runner, Compute, Ingestion và dịch vụ điều phối riêng nếu có. Kiểm tra từng đích scrape trong Prometheus. Iceberg catalog dùng cổng quản trị riêng cho probe sức khỏe.
 
 Một số metrics hữu ích:
 
 | Metric | Nguồn | Dùng để |
 |---|---|---|
+| `dbt_runs_finished_total{kind,status,trigger}` | dbt runner | Phân biệt lần chạy dbt và Pipeline trong project theo kết quả và cách kích hoạt. |
+| `orchestrator_runs_finished_total{status,trigger}` | Dịch vụ điều phối | Theo dõi kết quả Pipeline độc lập theo trigger. |
+| `ingest_freshness_allowed_seconds` | Ingestion | Ngưỡng trễ theo lịch của từng luồng. |
 | `compute_runs_active` | Compute | Số run và session đang chạy so với giới hạn đồng thời. |
 | `compute_runs_finished_total{status,trigger}` | Compute | Tỷ lệ run lỗi theo trigger, tách run có người theo dõi và run tự động. |
 | `compute_stream_jobs_running` | Compute | Số streaming job đang chạy. |
@@ -84,7 +118,18 @@ Một số metrics hữu ích:
 | `ingest_watermark_lag_seconds{lane}` | Ingestion | Độ trễ watermark so với nguồn. |
 | `ingest_runs_active{status}` | Ingestion | Số run đang chờ hoặc đang chạy. |
 
-Bộ quy tắc cảnh báo mẫu cho Compute và Ingestion nằm trong tài liệu kỹ thuật của sản phẩm. Chúng là điểm khởi đầu, cần điều chỉnh ngưỡng theo tải và mục tiêu vận hành của bạn.
+### Các nhóm luật Prometheus có sẵn
+
+| Nhóm | Tín hiệu |
+|---|---|
+| `platform` | Container mất tín hiệu, thiếu bộ nhớ, khởi động lại, JVM heap, đĩa dùng từ 85% hoặc 95%, lỗi scrape. |
+| `dbt` | Lần chạy dbt theo lịch hoặc Pipeline trong project gặp lỗi. |
+| `orchestrator` | Pipeline độc lập lỗi khi chạy theo cron hoặc do bước nguồn kích hoạt. |
+| `endpoints` | Federated Query hoặc Keycloak không phản hồi hoặc phản hồi chậm. |
+| `ingestion` | Lỗi liên tiếp, luồng dừng, dữ liệu cũ, stream trễ hoặc hàng đợi tăng. |
+| `compute` | Lần chạy lỗi, tải cao hoặc số streaming job đang chạy giảm. |
+
+Với batch, `IngestionStale` kích hoạt khi độ trễ watermark vượt ngưỡng theo lịch liên tục 10 phút. Kiểm tra hai kỳ chạy gần nhất, kể cả khi trạng thái thành công nhưng chưa có dữ liệu hoàn chỉnh mới. Luồng tạm dừng hoặc chỉ chạy thủ công không phát cảnh báo này.
 
 :::note Điều kiện
 
@@ -109,6 +154,8 @@ Khi xuất log để báo lỗi, không đưa nội dung Secret vào báo cáo.
 
 ## Thu thập chẩn đoán
 
+Quản trị viên mở **Settings** › **System** › **Support** › **Platform diagnostics**. Kiểm tra Federated Query và các dịch vụ đã bật, gồm Ingestion, dịch vụ điều phối, dbt runner, Compute và Hanas Catalog. Dùng **Copy report** và rà soát nội dung trước khi chia sẻ.
+
 Khi cần gửi cho người hỗ trợ, dùng script có sẵn thay vì tự gom log:
 
 ```bash
@@ -121,7 +168,7 @@ Release nào lỗi trong `helmfile sync` cũng tự chạy script này một l�
 
 :::caution Giới hạn hiện tại
 
-Bộ cài chưa có hệ thống monitoring, dashboard và alerting tập trung. Bạn cần triển khai công cụ giám sát riêng và tự định nghĩa ngưỡng cảnh báo.
+Helmfile chưa triển khai bộ giám sát. Cấu hình Alertmanager mẫu lưu các lần tạm tắt nhưng chưa gửi thông báo ra ngoài. Hãy cấu hình nơi nhận và thử gửi trước khi trực vận hành.
 
 :::
 

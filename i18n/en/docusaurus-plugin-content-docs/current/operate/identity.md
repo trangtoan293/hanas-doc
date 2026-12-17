@@ -39,14 +39,24 @@ Assign the roles for the enabled modules. Some applications use a separate role-
 | Compute | `compute-user` or `compute-admin`, plus the dbt permissions needed for project operations. |
 | Hanas Catalog | `data-governance-viewer`, `data-governance-editor`, `data-governance-admin`. Asset visibility also depends on data permissions. |
 | Ingestion | `ingest-viewer`, `ingest-admin`. Flow permissions also depend on ownership and sharing. |
+| Table Maintenance | The `maintenance-viewer` realm role reads all catalogs. `maintenance-admin` manages catalogs, schedules, optimizers and rollback. Other users edit schedules with table-level `ALTER`. |
+| Platform Health | Federated Query `ADMIN` or `dbt-editor`, `dbt-admin`, `compute-user`, `compute-admin` on the dbt client or realm. Only Federated Query `ADMIN` can silence alerts. |
 | Superset | `superset_admin` maps to Admin and `superset_user` maps to Gamma in the installer configuration. |
 | Iceberg catalog management UI | The `service_admin` role provides administration. The user needs a principal matching `preferred_username` and an appropriate catalog principal role. |
 
 By default, the seed Job adds client roles to the composite `admin` realm role. Review its grants and the `keycloakSeed.compositeAdmin.skipClients` exclusions before assigning this role. When enabled, the `groups` mapper puts full group paths in tokens, supporting flows such as sharing an ingestion with a group.
 
+:::note Conditions
+
+For separately deployed maintenance services, verify both realm roles in Keycloak and the token’s `realm_access.roles` claim. The installer does not provision maintenance roles yet. See [User management](user-management.md).
+
+:::
+
 ## Sign-in and token exchange
 
 The browser signs in through Keycloak. With a locally installed Federated Query deployment, OAuth is routed through the coordinator that issued the state and returns to the Console. Other applications validate Keycloak tokens against their configured issuer, audience, and roles.
+
+For an existing Federated Query deployment, the installer selects `exchange` mode. Console uses Authorization Code with PKCE and receives the code at `/login/sso/landing` on its own domain. It obtains a Keycloak token and exchanges it for a Federated Query token at `/oauth/token`. If sign-in fails, check the public client’s redirect URI, issuer and first `aud` entry.
 
 Superset uses OAuth for sign-in and can exchange a token with Federated Query under the user's identity. The PAT Job prepares the actor PAT for a local Superset installation. When using Ontology and Kapas together, check exchange permissions and audiences for calls in both directions. In the Console, **Settings** > **Integrations** > **External Tokens** manages external token settings. Personal access tokens are under **Access Tokens** in the account menu.
 

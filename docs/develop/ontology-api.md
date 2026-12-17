@@ -111,6 +111,8 @@ Endpoint mở rộng đồ thị `graph/expand` cần bật tính năng graph t�
 | POST | `/api/v1/runtime/object-types/{type_name}/metrics/aggregate` | Tính một metric theo filter và ngữ cảnh. |
 | POST | `/api/v1/runtime/object-types/{type_name}/{pk}/metrics` | Tính các metric cho một record và ngày chọn. |
 
+Nếu API trả HTTP 422 với mã `metric_dimension_unpinned`, hãy nhóm theo từng chiều được báo hoặc lọc mỗi chiều về một giá trị. Xem [Metric](../ontology/metrics.md).
+
 ## Workspace authoring
 
 Tiền tố `/workspaces/{workspace}`. Yêu cầu `ontology-editor`, trừ khi ghi chú khác.
@@ -187,7 +189,26 @@ Tiền tố `/api/v1/system`, yêu cầu `ontology-admin`.
 | GET | `/action-requests/external` | Request đã duyệt cho worker. |
 | POST | `/action-requests/{request_id}/claim`, `/complete`, `/fail`, `/retry` | Vòng xử lý của worker. |
 
-Endpoint thực thi action kiểu cũ bị chặn; xem [Action](../ontology/actions.md).
+Với action dùng `approval_external_pull`, gọi trực tiếp endpoint invoke cũ trả HTTP 409. Các action khác nhận HTTP 422 vì ghi trực tiếp (writeback) đang tắt trên toàn nền tảng. Gửi [action request](../ontology/actions.md) và theo dõi kết quả của worker.
+
+## Component dashboard và external action (Preview)
+
+Các đường dẫn dưới đây dùng tiền tố `/api/v1/ontology`. Truyền workspace của dashboard và token người dùng.
+
+| Method | Path | Chức năng |
+|---|---|---|
+| POST | `/dashboard-components` | Tạo component, kiểm tra truy vấn và danh sách `actions`. |
+| PUT | `/dashboard-components/{component_id}` | Cập nhật định nghĩa và kiểm tra lại khai báo. |
+| POST | `/dashboard-components/{component_id}/data` | Chạy truy vấn chính đã lưu với giá trị tham số trang. |
+| POST | `/dashboard-sql/run` | Chạy SQL chỉ đọc theo quyền người gọi cho `dashboard.query`. |
+
+Trường `actions` nhận tối đa 10 tên khác nhau, ví dụ `["update_contact"]`. Tên phải khớp `[a-z][a-z0-9_]{0,62}`. Bỏ trường này khi component chỉ đọc dữ liệu.
+
+:::note Điều kiện
+
+Ontology chuyển token người gọi đến dịch vụ writeback để kiểm tra action đã publish, đang bật, đúng workspace và được phép chạy. Nếu kiểm tra thất bại hoặc dịch vụ không khả dụng, API trả HTTP 422 với mã `dashboard_action_unavailable`. Lưu component không thực thi action. Console hiện chưa bật thao tác chạy từ tile.
+
+:::
 
 ## Agent
 

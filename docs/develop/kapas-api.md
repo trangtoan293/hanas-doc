@@ -89,11 +89,15 @@ curl -N -X POST "https://<kapas-host>/api/agents/project-copilot/embed/chat" \
   }'
 ```
 
-Template có thể quy định tham số `meta.app` bắt buộc, ví dụ Project Copilot cần `project_id`. Template nào cũng nhận `meta.app` đã kiểm tra kiểu và ký tự.
+Template có thể quy định tham số `meta.app` bắt buộc, ví dụ Data Modeling Agent cần `project_id`. Template nào cũng nhận `meta.app` đã kiểm tra kiểu và ký tự.
+
+Tên hiển thị và ID template có thể khác nhau. Ví dụ trên dùng `project-copilot` cho Data Modeling Agent. Nếu template không khai báo binding, như Dashboard Agent, hãy truyền cả `agent_id` và `session_id` cho `ensure`. Khi thiếu hai ID này hoặc gọi `resolve` cho template không có binding, API trả HTTP 400.
+
+Để giới hạn truy vấn ontology, gửi slug của workspace đã publish trong `meta.app.workspace` ở mỗi lượt, ví dụ `{"app":{"workspace":"retail"}}` trong `meta`. Kapas ưu tiên giá trị này hơn tham số workspace do mô hình truyền cho tool đọc ontology. Ứng dụng cần kiểm tra quyền và giữ cùng workspace trong suốt cuộc trò chuyện.
 
 :::note Điều kiện
 
-Kênh nhúng chỉ có ở các agent khai báo kênh `embed`: tất cả agent hệ thống trừ Hanas Analyst. Hanas Analyst chỉ dùng trong Kapas Console.
+Chỉ dùng API này với agent đã bật kênh `embed`. Hanas Analyst hỗ trợ chat trong Console nhưng không khai báo kênh nhúng.
 
 :::
 

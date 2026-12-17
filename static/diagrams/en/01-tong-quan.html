@@ -5058,6 +5058,7 @@
         <path data-edge-from="src-api" data-edge-to="ing-batch" data-edge-key="12" data-edge-id="api-batch" data-composition-points="220,366;300,366" d="M 220 366 L 300 366" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         <path data-edge-from="ing-batch" data-edge-to="store-iceberg" data-edge-label="write Iceberg" data-edge-key="13" data-edge-id="batch-lake" data-composition-points="395,398;395,444;511,444;511,490" d="M 395 398 L 395 436 Q 395 444 403 444 L 503 444 Q 511 444 511 452 L 511 490" class="a-emphasis" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
         <path data-edge-from="ing-stream" data-edge-to="store-iceberg" data-edge-label="write Iceberg" data-edge-key="14" data-edge-id="stream-lake" data-composition-points="490,216;525,216;525,490" d="M 490 216 L 517 216 Q 525 216 525 224 L 525 490" class="a-emphasis" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+        <path data-edge-from="maint" data-edge-to="store-iceberg" data-edge-label="compacts" data-edge-key="15" data-composition-points="210,515;300,515" d="M 210 515 L 300 515" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
 
         <!-- Components -->
         <g id="node-pipeline" data-node-id="pipeline" data-node-label="Pipeline" tabindex="0" role="button" aria-label="Focus Pipeline, orchestrate by schedule and dependency, Architecture component" aria-pressed="false" data-node-kind="messagebus" data-node-sublabel="orchestrate by schedule and dependency" data-node-tag="orchestration" data-node-context="Architecture component">
@@ -5254,15 +5255,15 @@
         <text data-detail="context" x="395" y="230" class="t-muted" font-size="9" text-anchor="middle">OLake · CDC · Kafka</text>
         </g>
 
-        <g id="node-ing-batch" data-node-id="ing-batch" data-node-label="Batch" tabindex="0" role="button" aria-label="Focus Batch, OLake · dlt · NiFi, Ingestion" aria-pressed="false" data-node-kind="backend" data-node-sublabel="OLake · dlt · NiFi" data-node-context="Ingestion">
-          <title>Batch · OLake · dlt · NiFi · Ingestion</title>
+        <g id="node-ing-batch" data-node-id="ing-batch" data-node-label="Batch" tabindex="0" role="button" aria-label="Focus Batch, OLake · dlt, Ingestion" aria-pressed="false" data-node-kind="backend" data-node-sublabel="OLake · dlt" data-node-context="Ingestion">
+          <title>Batch · OLake · dlt · Ingestion</title>
           <rect x="300" y="318" width="190" height="80" rx="6" class="c-mask"/>
           <rect x="300" y="318" width="190" height="80" rx="6" class="c-backend" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(306 324) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
           <text data-node-label="" data-detail-anchor="" x="395" y="356" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Batch</text>
-        <text data-detail="context" x="395" y="372" class="t-muted" font-size="9" text-anchor="middle">OLake · dlt · NiFi</text>
+        <text data-detail="context" x="395" y="372" class="t-muted" font-size="9" text-anchor="middle">OLake · dlt</text>
         </g>
 
         <g id="node-store-object" data-node-id="store-object" data-node-label="Object storage" tabindex="0" role="button" aria-label="Focus Object storage, S3-compatible, Data Store" aria-pressed="false" data-node-kind="database" data-node-sublabel="S3-compatible" data-node-context="Data Store">
@@ -5299,6 +5300,17 @@
           </g>
           <text data-node-label="" data-detail-anchor="" x="525" y="513" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Apache Iceberg</text>
         <text data-detail="context" x="525" y="529" class="t-muted" font-size="9" text-anchor="middle">table format · catalog</text>
+        </g>
+
+        <g id="node-maint" data-node-id="maint" data-node-label="Table Maintenance" tabindex="0" role="button" aria-label="Focus Table Maintenance, compaction · snapshot cleanup, Architecture component" aria-pressed="false" data-node-kind="backend" data-node-sublabel="compaction · snapshot cleanup" data-node-context="Architecture component">
+          <title>Table Maintenance · compaction · snapshot cleanup · Architecture component</title>
+          <rect x="40" y="487" width="170" height="56" rx="6" class="c-mask"/>
+          <rect x="40" y="487" width="170" height="56" rx="6" class="c-backend" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(46 493) scale(0.6875)">
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="125" y="513" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Table Maintenance</text>
+        <text data-detail="context" x="125" y="529" class="t-muted" font-size="9" text-anchor="middle">compaction · snapshot cleanup</text>
         </g>
 
         <!-- Connection labels -->
@@ -5343,6 +5355,10 @@
         <g data-detail="context" data-edge-from="ing-stream" data-edge-to="store-iceberg" data-edge-label="write Iceberg" data-edge-key="14" data-edge-id="stream-lake">
           <rect x="488.8" y="333" width="72.4" height="14" rx="3" class="c-mask"/>
           <text x="525" y="343" class="t-backend" font-size="8" text-anchor="middle">write Iceberg</text>
+        </g>
+        <g data-detail="context" data-edge-from="maint" data-edge-to="store-iceberg" data-edge-label="compacts" data-edge-key="15">
+          <rect x="230.8" y="495" width="48.4" height="14" rx="3" class="c-mask"/>
+          <text x="255" y="505" class="t-muted" font-size="8" text-anchor="middle">compacts</text>
         </g>
 
         <!-- Boundary labels (foreground masks keep routes out of titles) -->
@@ -5572,7 +5588,7 @@
         <ul>
           <li>&bull; Stream: database CDC and Kafka</li>
           <li>&bull; Batch: full loads, REST APIs, files on a schedule</li>
-          <li>&bull; dbt Studio and Spark standardize data</li>
+          <li>&bull; dbt Studio, Spark transform; Table Maintenance compacts</li>
         </ul>
       </div>
 

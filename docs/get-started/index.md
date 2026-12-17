@@ -32,6 +32,8 @@ flowchart LR
 
 Quickstart dùng dữ liệu mẫu do đội triển khai chuẩn bị. Reflection thuộc Federated Query và cần quyền tương ứng. Analytics và Kapas cần thêm mô-đun tương ứng.
 
+Sau khi nạp dữ liệu, mở [Table Maintenance](../query/table-maintenance.md) để kiểm tra file nhỏ và lịch dọn snapshot nếu có mô-đun này. Khi lần chạy gặp lỗi, dùng [Platform health](../operate/health-checks.md) để đối chiếu thời điểm lỗi với tải dịch vụ nếu bạn có quyền giám sát.
+
 ## Chuẩn bị trước khi thao tác
 
 Bạn cần địa chỉ Hanas Console, tài khoản và phạm vi dữ liệu được cấp quyền sử dụng. Để thêm source hoặc lưu view, bạn cần thêm quyền tại Federated Query và vị trí lưu đích.

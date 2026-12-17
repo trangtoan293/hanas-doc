@@ -32,6 +32,8 @@ flowchart LR
 
 The quickstart uses sample data prepared by the deployment team. Reflections are a Federated Query feature and require the appropriate permissions. Analytics and Kapas also require their respective modules.
 
+After loading data, use [Table Maintenance](../query/table-maintenance.md) to check small files and snapshot schedules if the module is available. If a run fails and you have monitoring access, compare its timing with service load in [Platform health](../operate/health-checks.md).
+
 ## Before you begin
 
 You need the Hanas Console address, an account, and the data scope you are authorized to use. To add a source or save a view, you also need permissions in Federated Query and on the destination location.

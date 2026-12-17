@@ -72,13 +72,18 @@ Mỗi template khai báo cách ghép phiên từ ngữ cảnh ứng dụng:
 
 | Agent | Phiên | Ngữ cảnh `meta.app` |
 |---|---|---|
-| Ontology Assistant | một phiên chính | có thể kèm `current_type`, `current_pk` |
-| Project Copilot | một phiên cho mỗi project | `project_id` bắt buộc |
-| SQL Copilot | một phiên chính | nội dung editor do host gửi |
+| Ontology Assistant, Ontology Dashboard | mỗi agent một phiên chính | `workspace` của project đang mở |
+| Data Modeling Agent | một phiên cho mỗi project | `project_id` bắt buộc |
+| SQL Agent | một phiên chính | nội dung editor và `workspace` tuỳ chọn |
+| Dashboard Agent | host cấp `agent_id` và `session_id` | `workspace` tuỳ chọn |
+| Pipeline Agent | một phiên chính | trạng thái màn hình Pipeline từ host |
+| Hanas All Mighty | một phiên chính | không cần |
 | Analytics Studio, Catalog Steward | mỗi agent một phiên chính | tùy chọn |
 | Concept, Mapping Copilot | một phiên chính | cần thêm workspace, run, draft |
 
 Binding chỉ phân vùng phiên trong cùng người dùng, không tạo chat dùng chung giữa nhiều người.
+
+Với tool đọc ontology, gửi cùng slug trong `meta.app.workspace` ở mọi lượt. Binding cố định không tự tách lịch sử theo workspace. Khi người dùng đổi workspace, hãy tách cuộc trò chuyện và kiểm tra lại quyền trước khi gửi ngữ cảnh mới.
 
 ### Backend proxy (Python, FastAPI)
 

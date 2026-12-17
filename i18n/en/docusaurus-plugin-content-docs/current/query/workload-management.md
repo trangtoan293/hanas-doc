@@ -1,7 +1,7 @@
 ---
 title: Engines, queues, and workload management
 sidebar_label: Workload management
-sidebar_position: 6
+sidebar_position: 7
 description: Manage engines, queues, and query routing rules, with a screen for monitoring node activity.
 ---
 

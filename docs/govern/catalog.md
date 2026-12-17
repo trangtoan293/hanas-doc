@@ -45,10 +45,22 @@ Các tab và nội dung hiển thị phụ thuộc vào loại tài sản và me
 | **Documentation** | Mô tả và các liên kết tài liệu liên quan. |
 | **Lineage** | Quan hệ upstream và downstream. Xem [Lineage](lineage.md). |
 | **Properties** | Các thuộc tính của dataset do nguồn cung cấp. |
-| **Quality** | Assertion từ nguồn và lịch sử kết quả của từng assertion, khi có dữ liệu. |
+| **Quality** | Assertion, kết quả test dbt và kiểm tra Compute cùng lịch sử từng lần kiểm tra. |
 | **Runs** | Lịch sử job có dataset này là đầu ra, khi catalog có bản ghi lần chạy. |
 
 Panel bên phải tóm tắt owner, tag, term và thông tin liên quan. Khi catalog liên kết được một model dbt với bảng đích, trang có thể hiển thị metadata của hai bản ghi mà bạn có quyền xem.
+
+### Lần cập nhật và bảo trì bảng
+
+Với bảng Iceberg, **Last Updated** ưu tiên thời điểm snapshot mới nhất khi đọc được. Nếu bạn có quyền xem luồng Ingestion liên kết, **Loaded by flow** dẫn tới luồng và hiển thị trạng thái, thời gian của lần chạy gần nhất. Hai mốc có thể khác nhau khi một job khác ghi vào bảng.
+
+:::note Điều kiện
+
+Mục **Table maintenance** ở panel bên phải cần mô-đun Table Maintenance và quyền xem bảng. Dịch vụ tìm bảng theo namespace và tên. Nếu nhiều catalog có bảng trùng tên, hãy kiểm tra tên catalog trước khi mở.
+
+:::
+
+Xem trạng thái, vấn đề cần xử lý, số file dữ liệu, kích thước trung bình và lịch chạy kế tiếp nếu có. Chọn **Open in Table maintenance** để xem chi tiết. Nếu bạn có quyền sửa và lịch chưa bật, chọn **Turn on maintenance** để [thiết lập bảo trì](../query/table-maintenance.md).
 
 ### Chỉnh sửa metadata
 
@@ -58,9 +70,19 @@ Editor có thể sửa mô tả dataset trong **Documentation** và sửa mô t�
 
 Admin có thể xóa thực thể khỏi catalog sau khi kiểm tra bản xem trước. Phạm vi có thể gồm các thực thể liên kết và tài sản nằm trong container. Catalog chặn xóa khi phạm vi chứa tài sản ngoài quyền xem của người thực hiện.
 
-### Assertion
+### Đọc kết quả trong Quality
 
-Hanas Catalog hiển thị assertion và lịch sử kiểm tra đã thu thập, ví dụ kết quả test của dbt. Dùng **Quality** để xem kết quả assertion và **Runs** để kiểm tra lần chạy tạo dataset khi có thông tin tương ứng.
+1. Mở **Quality** › **Summary** để xem trạng thái các nhóm assertion của dataset.
+2. Trong **Assertions**, lọc theo trạng thái, rồi chọn một kiểm tra để xem lịch sử. Đối chiếu với **Runs** khi cần tìm job tạo dữ liệu.
+3. Với test dbt, **Warning** màu vàng biểu thị lỗi mức thấp, chẳng hạn test có `severity: warn`. **Failing** biểu thị kiểm tra không đạt. Test bị bỏ qua (`skipped`) giữ kết quả thực gần nhất, nên hãy xem cả thời điểm kiểm tra.
+
+Để so sánh nhiều project, mở **Quality** trong dbt Studio hoặc **Data quality** trong Compute Engine. Bảng kiểm tra ưu tiên các mục lỗi và cho phép tìm theo tên, quy tắc, bảng hoặc cột. Chọn một mục để xem lịch sử và [các đầu vào đang lỗi](lineage.md).
+
+:::note Điều kiện
+
+Trong **Quality** của dbt Studio, người có role dbt editor có thể chạy lại riêng test đã chọn. Trong Compute, **Run this table's checks** chạy các kiểm tra của bảng trên cùng target mà không chạy lại pipeline, cần quyền chạy trên project. Với target production, cần quyền quản lý project hoặc quyền admin.
+
+:::
 
 ## Xử lý sự cố
 

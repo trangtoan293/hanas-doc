@@ -13,10 +13,11 @@ This page covers three tasks: saving results as a report or dashboard, verifying
 |---|---|---|
 | Table or chart in chat | Hanas Analyst | The conversation (temporary display) |
 | Dataset, chart, dashboard on Superset | Analytics Studio Copilot | Superset |
-| Dashboard from a YAML spec, draft | Dashboard Copilot | Superset (unpublished) |
-| Board in a dbt project | Project Copilot | The project's `charts/` folder |
+| Dashboard from a YAML spec, draft | Dashboard Agent | Superset (unpublished) |
+| Page with components over ontology data | Ontology Dashboard | The workspace’s [Ontology dashboard](../ontology/dashboard.md) |
+| Board in a dbt project | Data Modeling Agent | The project's `charts/` folder |
 
-Dashboard Copilot reads the dataset, measures the data shape to choose a chart type, then runs validation and lint before creating a draft. Supported chart types are bar, line, big number, pie, table, treemap, and sunburst. You review the draft in Superset before publishing, see [Superset in Console](../bi/superset.md).
+Dashboard Agent reads the dataset, measures the data shape to choose a chart type, then runs validation and lint before creating a draft. Supported chart types are bar, line, big number, pie, table, treemap, and sunburst. You review the draft in Superset before publishing, see [Superset in Console](../bi/superset.md).
 
 :::caution Current limitations
 
@@ -28,7 +29,9 @@ Kapas also has skills that create Word, PDF, Excel, and PowerPoint files, but th
 
 ## Figure citations
 
-Hanas Analyst has query citations enabled. Each query run has a reference ID `Qn`, and the agent is required to tie figures in the answer to their source in the form `[Qn.COLUMN_NAME]`.
+Hanas Analyst uses `[Qn]` for a query result and `[Qn.COLUMN]` for a specific column. For example, check `120 [Q2.TOTAL]` against the `TOTAL` column of the second query. The panel turns a reference into a link when the source is available.
+
+A metric result already uses its declared unit. If the unit is millions, do not divide the result by a million again. Kapas accounts for scaling and rounding when comparing displayed numbers with query results.
 
 After the agent answers, Kapas compares the tagged figures against the query results and classifies them:
 
@@ -38,7 +41,7 @@ After the agent answers, Kapas compares the tagged figures against the query res
 | `derived` | The figure is computed from the result. |
 | `unverified` | It could not be matched. |
 
-Open the citation to see the SQL statement, the schema, Federated Query job ID, and the identity of the user who ran it. You can use the job ID to review it in [Job history](../query/jobs.md).
+Open the citation to inspect available result rows. Expand **SQL & job** to read the SQL and follow the job ID to [Job history](../query/jobs.md). For a `derived` figure, review the formula and filters too.
 
 :::caution Current limitations
 

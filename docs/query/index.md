@@ -34,6 +34,7 @@ flowchart LR
 | [SQL Editor](sql-studio.md) | Soạn và chạy SQL từ menu Workspaces, context, nhiều statement, Save as View. |
 | [Workspace, folder và view](spaces-and-views.md) | Tổ chức semantic layer theo bronze, silver, gold và phân quyền. |
 | [Bảng Iceberg](iceberg-tables.md) | DDL, DML, bảo trì và time travel. |
+| [Bảo trì bảng Iceberg](table-maintenance.md) | Tìm bảng cần xử lý, lập lịch gộp file, dọn snapshot và kiểm tra lần chạy. |
 | [Tăng tốc với Reflection](acceleration.md) | Raw và Aggregation Reflection, refresh, theo dõi. |
 | [Lịch sử job](jobs.md) | Lọc job, xem SQL, thời gian và profile. |
 | [Engine, queue và điều phối tải](workload-management.md) | Quản lý tài nguyên và định tuyến truy vấn. |

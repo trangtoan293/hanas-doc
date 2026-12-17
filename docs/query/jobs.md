@@ -1,7 +1,7 @@
 ---
 title: Lịch sử job và profile truy vấn
 sidebar_label: Jobs
-sidebar_position: 5
+sidebar_position: 6
 description: Xem lịch sử job của Federated Query, lọc theo trạng thái và người dùng, đọc chi tiết SQL, thời gian, profile và hủy job.
 ---
 

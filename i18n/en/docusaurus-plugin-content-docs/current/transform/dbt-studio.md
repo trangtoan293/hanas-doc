@@ -23,8 +23,9 @@ The deployment needs the dbt module and dbt runner. You need a `dbt-viewer`, `db
 
 1. Open **dbt Studio** → **Projects** and select **New project**. Use **Restore from backup** if you have a backup package.
 2. Enter the **Project name** and choose `dbt init`, the Data Vault template, or **Clone from Git repository**. For private repositories, use a PAT for HTTPS or a private key for SSH.
-3. Set initial sharing. The form defaults to **Everyone with a dbt role: edit**. Choose **Only me** or **Everyone with a dbt role: view** to restrict access.
-4. Select **Create project**, then check the connection and target before running dbt.
+3. If the project runs on the platform's Federated Query, under **Where tables go** choose a Lakehouse source and **Folder** to override the default location. If the folder does not exist, read the warning; for a Lakehouse source, **Create project** stays disabled until you choose an existing folder.
+4. The default, **Everyone with a dbt role: view**, lets anyone with a dbt role read the project. Choose **Only me** for a private project or **Everyone with a dbt role: edit** for shared editing.
+5. Select **Create project**, then check the connection and target before running dbt.
 
 The `dbt init` option removes the example models and their tests. In an empty project, **Build All** can complete without building any models. For the Data Vault template, review the business keys and history rules before use.
 
@@ -41,7 +42,9 @@ The overview counts **Models** from available manifests and reports projects wit
 
 ## Work in the IDE
 
-The top bar shows the project, Git branch, and target. The file tree and **Source Control** are on the left. The editor offers **Preview**, **Compile**, **Run**, and **Args** for a model. See the results in **Query**, **Compiled SQL**, or **Terminal**. If someone else holds the edit session, the IDE opens in read-only mode.
+The top bar shows the project, Git branch, and target. The file tree and **Source Control** are on the left. The editor offers **Preview**, **Compile**, **Run**, and **Args** for a model. See the results in **Query**, **Compiled SQL**, or **Terminal**. Multiple editors can work on the same project and edit a SQL model together in real time. Files such as `profiles.yml` and `package-lock.yml` are excluded from live editing. If synchronization stops, compare your local copy with the saved version before writing again.
+
+**Preview** and inline SQL queries can return cached results. Check the retrieval time and refresh the preview when you need current data.
 
 The right rail contains the dbt command menu, **Project settings**, and the docs button. The docs button changes from **Generate and view dbt docs** to **View dbt docs** after generation. You can share the docs page link with anyone who has view access to the project. The IDE's **Delete Project** button is available to `dbt-admin` and sits outside the command menu.
 
@@ -73,37 +76,52 @@ from {{ source('bronze_retail', 'account') }}
 
 ## Connections, targets, and table locations
 
-The `dev` target uses the project connection. A `dbt-admin` manages connections, attaches the project connection, configures additional targets, and can regenerate `profiles.yml`. Federated Query administration does not grant the dbt admin role.
+The `dev` target uses the project connection. The form defaults to the platform Federated Query connection. When both engines are available, you can select Spark for a compatible project. The advanced connection picker is normally hidden. A `dbt-admin` manages connections, attaches the project connection, configures additional targets, and can regenerate `profiles.yml`. Federated Query administration does not grant the dbt admin role.
 
 :::note Requirements
 
-The platform Federated Query connection uses the caller's identity. In PAT mode, Hanas Console obtains a per-user PAT from your signed-in session when you open dbt Studio. In token exchange mode, the runner uses the Keycloak flow. Scheduled runs use the schedule creator's identity and the deployment's authentication requirements.
+The platform Federated Query connection uses the caller's identity. For Keycloak over HTTP in PAT mode, Hanas Console obtains a per-user PAT from your signed-in session when you open dbt Studio. In token exchange mode, the runner uses the Keycloak flow. Scheduled runs use the schedule creator's identity and the deployment's authentication requirements.
+
+When runner isolation is enabled, project code runs under a separate Unix account from the service process.
 
 :::
 
-A **Compute Engine (Spark)** target runs commands that need a warehouse in a Spark driver. **Compile**, **Preview**, and docs generation wait for a Spark session. The first operation may wait for resources. See [Compute](compute.md) for namespaces and execution behavior.
+A **Compute Engine (Spark)** target runs commands that need a warehouse in a Spark driver. **Compile**, **Preview**, and docs generation wait for a Spark session. The first operation may wait for resources. To develop on Spark, use Compute for `dev`. Additional Compute targets must be named `prod` or `production`. See [Compute](compute.md) for namespaces and execution behavior.
 
 ### Where tables go
 
 Under **Project settings** → **General** → **Where tables go**, users with edit access select a Federated Query target, the Lakehouse source, and a **Folder**, then select **Save location**. The line above the editor shows the destination for the selected target.
 
-Table, incremental, seed, and snapshot outputs use a storage location such as `<source>.<folder>`. A model's schema, when set, is appended according to the adapter's rules. Views use the connection's space. A model's `database` setting does not change the table storage location.
+For Studio-managed profiles on a Federated Query connection that uses individual identities, the target determines the destination.
 
-The location falls back from the target to the project if they use the same connection, then to the connection. The final default is shared `$scratch`, where identically named models may overwrite each other. New projects on a platform connection with a configured Lakehouse receive their own folder. When the project manages its own `profiles.yml`, that profile controls the destination. Studio-managed profiles carry the `# managed-by: dbt-studio` marker.
+| Target | Tables, incremental models, seeds, and snapshots | Views |
+|---|---|---|
+| `dev` and other nonproduction targets | `$scratch.<folder>__dev_<user>` | Project folder in your personal space |
+| `prod`, `production` | Shared `<source>.<folder>` | Project folder in the shared space |
+
+The adapter may append the model schema. The model's `database` setting does not change table placement. Production runs require write access to the shared destination.
+
+Studio checks the target location first, then the project location for the same connection, then the connection itself. Watch for a shared `$scratch` warning when no Lakehouse is configured. If you manage `profiles.yml` yourself, check the destination for each target in that file.
 
 ## Work with Git
 
 1. Open **Source Control**, review the diff, and stage the files for one change.
-2. Enter a message and select **Commit**.
+2. Review **Staged Changes**, enter a message, and select **Commit**. If nothing is staged, the commit includes all changes.
 3. Sync the branch from the remote before selecting **Push** if the remote has newer commits. Resolve conflicts, stage the resolved files, and finish the merge.
 
-Git PATs and SSH keys are stored per user and project. Only a `dbt-admin` can initialize Git or change the configured remote. Git operations that modify the project require edit access and an edit session.
+Git writes require edit access. The team shares the current branch and workspace changes. Coordinate with other editors before switching branches under **Branches**. Use **Stash changes** to set aside uncommitted work and **Stashes** to apply it again. Check the remote if **Pull** or **Push** is disabled.
+
+Git PATs and SSH keys are stored per user and project. Only a `dbt-admin` can initialize Git or change the remote.
+
+## Back up and restore
+
+In **Projects**, select **Backup** on the project card to download the code and configuration. The archive excludes Git history, logs, `target`, and `dbt_packages`. Select **Restore from backup** and upload the archive to create a new project. Review restore warnings and verify connections, targets, variables, and schedules before running it.
 
 ## Troubleshooting
 
 | Symptom | What to check |
 |---|---|
-| The IDE is read-only | Check your role, project access, and the edit-session message. |
+| The IDE is read-only | Check your role and project access. |
 | Compile cannot resolve a source or ref | Check the declared names and installed packages. |
 | Changing the table location has no effect | Check the target, whether Studio manages the profile, and the fully qualified table name after the next run. |
 
